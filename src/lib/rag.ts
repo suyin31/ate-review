@@ -10,7 +10,7 @@ export interface RetrievedChunk extends Omit<SearchChunk, 'priority' | 'stageCod
   stageCode: string | null
   score: number
 }
-interface Manifest { shards: { file: string; keywords: string[] }[] }
+interface Manifest { tokenBuckets: number; sourceShards: Record<string, number[]>; shards: { file: string }[] }
 interface Chunk extends Omit<SearchChunk, 'stageCode'> { keywords: string[]; stageCode: string | null }
 
 const sourceLabels: Record<string, string> = {
@@ -30,18 +30,50 @@ export function tokenize(query: string): string[] {
   return [...tokens]
 }
 
-export async function retrieve(query: string, { k = 5, context }: { k?: number; context?: RetrievalContext } = {}): Promise<RetrievedChunk[]> {
+// 倒排表按词条首字符分桶，键统一小写后合并；懒加载并缓存。
+let tokenIndex: Promise<Map<string, number[]>> | null = null
+function loadTokenIndex(buckets: number): Promise<Map<string, number[]>> {
+  tokenIndex ??= Promise.all(Array.from({ length: buckets }, (_, n) => getJson<Record<string, number[]>>('search/token-shards-' + n + '.json')))
+    .then(parts => {
+      const index = new Map<string, number[]>()
+      for (const part of parts) for (const [token, shards] of Object.entries(part)) {
+        const key = token.toLowerCase()
+        const old = index.get(key)
+        index.set(key, old ? [...new Set([...old, ...shards])] : shards)
+      }
+      return index
+    })
+    .catch(e => { tokenIndex = null; throw e })
+  return tokenIndex
+}
+
+export interface RetrieveOptions {
+  k?: number
+  context?: RetrievalContext
+  // 倒排表没命中、需要加载全部分片时回调，界面据此提示「正在翻资料」。
+  onFullScan?: () => void
+}
+
+export async function retrieve(query: string, { k = 5, context, onFullScan }: RetrieveOptions = {}): Promise<RetrievedChunk[]> {
   const tokens = tokenize(query)
   const limit = Math.floor(k)
   if (!tokens.length || !(limit > 0)) return []
   const manifest = await getJson<Manifest>('search/manifest.json')
-  const ranked = manifest.shards.map(shard => {
-    const keywords = new Set(shard.keywords.map(word => word.toLowerCase()))
-    return { file: shard.file, hits: tokens.filter(t => keywords.has(t)).length }
-  }).sort((a, b) => b.hits - a.hits)
-  const shards = await Promise.all(ranked.slice(0, 3).map(s => getJson<{ chunks: Chunk[] }>('search/' + s.file)))
+  const index = await loadTokenIndex(manifest.tokenBuckets)
+  const hitCounts = new Map<number, number>()
+  for (const t of tokens) for (const shard of index.get(t) ?? []) hitCounts.set(shard, (hitCounts.get(shard) ?? 0) + 1)
   const refs = new Set([context?.testItemId, context?.codeId])
   if (context?.stationOrder !== undefined) refs.add('S' + String(context.stationOrder).padStart(2, '0'))
+  let picked: number[]
+  if (hitCounts.size) {
+    picked = [...hitCounts].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 6).map(([shard]) => shard)
+    for (const ref of refs) if (ref) picked.push(...manifest.sourceShards[ref] ?? [])
+    picked = [...new Set(picked)]
+  } else {
+    onFullScan?.()
+    picked = manifest.shards.map((_, i) => i)
+  }
+  const shards = await Promise.all(picked.map(i => getJson<{ chunks: Chunk[] }>('search/' + manifest.shards[i].file)))
   const candidates: RetrievedChunk[] = []
   for (const { chunks } of shards) {
     for (const c of chunks) {
@@ -51,6 +83,7 @@ export async function retrieve(query: string, { k = 5, context }: { k?: number; 
       const bonus = refs.has(c.sourceId) ? 3 : 0
       if (!hits && !bonus) continue
       const score = hits + 2 * tokens.filter(t => title.includes(t)).length - c.priority * 0.15 + bonus
+      if (score < 0) continue
       candidates.push({ id: c.id, title: c.title, heading: c.heading, text: c.text,
         sourceType: sourceLabels[c.sourceType.toLowerCase()] ?? c.sourceType, sourceId: c.sourceId,
         stageCode: c.stageCode ?? null, score })

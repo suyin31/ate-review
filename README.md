@@ -1,4 +1,17 @@
-# ATE 复习网站 · 数据层（第一阶段交付）
+# ATE 复习台
+
+线上地址：**https://suyin31.github.io/ate-review/**
+
+顶策 50 期集训的复习站：7 个真实项目阶段（P1 基础 → P7 MS8000 与量产数据分析）为主线，四大维度（机台 / 芯片 / 测试项 / 注意事项）随时切换，4 张可点按的交互电路与时序图解，41 道自测题 + `ts-fsrs` 间隔重复复习，外加一个可自带 API Key 的本地 RAG 助教。
+
+- 技术栈：Vite + React 19 + TypeScript + Tailwind v4，`ts-fsrs`，`marked`
+- 数据：`src/data/*.json`（29 站笔记 / 25 篇课堂精讲 / 16 个测试项 / 33 段真实测试代码 / 23 条冲突核对 + 2026-12-01 原厂核实定论）
+- 改完数据：`npm run prepare-data && npm run build`，再把 `dist` 推到 `gh-pages` 分支
+- 设计规范：`DESIGN.md`；工程契约：`SPEC.md`
+
+## 数据层说明（第一阶段）
+
+这一层只做数据：把 Notion 学习笔记、Drive 的课程蒸馏和 Drive「ATE 知识库」整理成前端可以直接吃、也能被网站内置 AI 做本地 RAG 检索的静态文件。前端页面还没写。
 
 这一层只做数据：把 Notion 学习笔记、Drive 的课程蒸馏和 Drive「ATE 知识库」整理成前端可以直接吃、也能被网站内置 AI 做本地 RAG 检索的静态文件。前端页面还没写。
 

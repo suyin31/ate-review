@@ -29,3 +29,5 @@ Thumbs.db
 
 # 构建时生成的数据分片（由 npm run prepare-data 从 src/data 重新生成）
 public/data/
+screenshots/
+work/

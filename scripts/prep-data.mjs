@@ -45,7 +45,27 @@ for(let from=0;from<chunks.length;from+=320){
   write('search/'+file.slice(0,-5),{from,to,chunks:part})
   shards.push({file,from,to,count:part.length,keywords:[...freq].sort((a,b)=>b[1]-a[1]).slice(0,120).map(([k])=>k),stages:[...new Set(part.map(c=>c.stageCode).filter(Boolean))],sources})
 }
-write('search/manifest',{chunks:chunks.length,shards})
+// 倒排表：keywords 中长度 ≥2 的词条（原样保留）→ 出现过的分片序号（升序去重），不截断。
+// 单文件约 450KB 超出预算，按词条首字符（小写后码位 % TOKEN_BUCKETS）拆成 token-shards-<n>.json。
+const TOKEN_BUCKETS=4,tokenShards=Array.from({length:TOKEN_BUCKETS},()=>({}))
+chunks.forEach((c,i)=>{
+  const shard=Math.floor(i/320)
+  for(const k of new Set(c.keywords)){
+    if(Array.from(k).length<2)continue
+    const bucket=tokenShards[k.toLowerCase().codePointAt(0)%TOKEN_BUCKETS]
+    const list=Object.hasOwn(bucket,k)?bucket[k]:(bucket[k]=[])
+    if(list[list.length-1]!==shard)list.push(shard)
+  }
+})
+tokenShards.forEach((bucket,n)=>write('search/token-shards-'+n,bucket))
+// 页面上下文（站点/测试项/代码）对应块所在分片，检索时强制并入。
+const sourceShards={}
+chunks.forEach((c,i)=>{
+  if(!['station','testItem','code'].includes(c.sourceType))return
+  const list=sourceShards[c.sourceId]??=[],shard=Math.floor(i/320)
+  if(list[list.length-1]!==shard)list.push(shard)
+})
+write('search/manifest',{chunks:chunks.length,tokenBuckets:TOKEN_BUCKETS,sourceShards,shards})
 const counts={stations:stations.length,quizzes:quiz.length,chunks:chunks.length,distills:distillations.length,testItems:tests.length,codeSnippets:snippets.length,conflicts:cross.conflictSummary.count}
 write('meta',{generatedAt:meta.generatedAt,counts,conflictSummary:cross.conflictSummary})
-console.log(counts,shards.length+' shards',functions.size+' functions')
+console.log(counts,shards.length+' shards',functions.size+' functions',tokenShards.reduce((n,b)=>n+Object.keys(b).length,0)+' tokens')

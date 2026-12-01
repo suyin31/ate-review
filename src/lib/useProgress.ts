@@ -5,15 +5,21 @@ import { rateCard, ratingPatch } from './fsrs'
 import { exportProgress, importProgress, loadProgress, PROGRESS_CHANGE, PROGRESS_KEY, saveProgress } from './storage'
 import type { StationState } from './storage'
 
-// 页面在停留满五秒或用户主动标记时调用，可传入自测结果对应的评分。
-function setStationState(id: string, state: StationState, rating: Grade = Rating.Good) {
-  const now = new Date()
-  const at = now.toISOString()
+// 浏览类操作（停留满五秒、点状态胶囊）只记 state / lastViewedAt 和一条 view 事件，不碰 FSRS 卡。
+// 不传 state 时表示自动浏览：标为「学习中」，但已掌握的站不降级。
+function markVisited(id: string, state?: StationState) {
+  const at = new Date().toISOString()
   saveProgress(p => {
-    const review = ratingPatch(p, 'st:' + id, rating, now)
-    return { ...review, stations: { [id]: { state, updatedAt: at, lastViewedAt: at } },
-      events: [...review.events, { type: 'view', at, ref: id }] }
+    const current = p.stations[id]?.state
+    const nextState = state ?? (current === 'mastered' ? 'mastered' : 'learning')
+    return { stations: { [id]: { state: nextState, updatedAt: at, lastViewedAt: at } },
+      events: [...p.events, { type: 'view', at, ref: id }] }
   })
+}
+
+// 只在明确评分时调用（自测答完整轮、复习页评分），写 st: 站卡。
+function rateStation(id: string, rating: Grade) {
+  rateCard('st:' + id, rating)
 }
 
 function recordQuiz(id: string, correct: boolean, grade?: Grade) {
@@ -53,6 +59,6 @@ export function useProgress() {
       window.removeEventListener('storage', external)
     }
   }, [refresh])
-  return { progress, setStationState, recordQuiz, addMark, removeMark, rate: rateCard, refresh,
+  return { progress, markVisited, rateStation, recordQuiz, addMark, removeMark, rate: rateCard, refresh,
     importData: importProgress, exportData: exportProgress }
 }

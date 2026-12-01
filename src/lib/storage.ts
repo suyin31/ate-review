@@ -23,42 +23,53 @@ export interface AiSettings {
 }
 const empty = (): Progress => ({ version: 1, stations: {}, cards: {}, quiz: {}, marks: {}, events: [] })
 const object = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
-const fields = (v: unknown, keys: string): v is Record<string, unknown> =>
-  object(v) && Object.keys(v).every(k => keys.split(' ').includes(k))
-const date = (v: unknown) => typeof v === 'string' && Number.isFinite(Date.parse(v))
-const count = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
-const dict = (v: unknown, test: (row: unknown) => boolean, pattern?: RegExp) =>
-  object(v) && Object.entries(v).every(([key, row]) => (!pattern || pattern.test(key)) && test(row))
+const CORRUPT_PREFIX = 'ate-review:progress:corrupt:'
+const PREIMPORT_PREFIX = 'ate-review:progress:preimport:'
+const KEEP_CORRUPT = 3
 
+// 只校验必需字段的类型；未知字段一律放行。
 function valid(v: unknown): v is Progress {
-  return fields(v, 'version stations cards quiz marks events') && v.version === 1 &&
-    dict(v.stations, s => fields(s, 'state updatedAt lastViewedAt') &&
-      ['new', 'learning', 'mastered'].includes(String(s.state)) && date(s.updatedAt) &&
-      (s.lastViewedAt === undefined || date(s.lastViewedAt)), /^S\d+$/) &&
-    dict(v.cards, c => fields(c, 'due last_review stability difficulty elapsed_days scheduled_days learning_steps reps lapses state') &&
-      date(c.due) && (c.last_review === undefined || date(c.last_review)) &&
-      ['stability', 'difficulty'].every(k => typeof c[k] === 'number' && Number.isFinite(c[k]) && c[k] >= 0) &&
-      ['elapsed_days', 'scheduled_days', 'learning_steps', 'reps', 'lapses', 'state'].every(k => count(c[k])) &&
-      Number(c.state) <= 3, /^(st:S\d+|q:S\d+:\d+)$/) &&
-    dict(v.quiz, q => fields(q, 'attempts wrongCount lastCorrect') && count(q.wrongCount) &&
-      (q.lastCorrect === undefined || typeof q.lastCorrect === 'boolean') && Array.isArray(q.attempts) &&
-      q.attempts.every(a => fields(a, 'at correct') && date(a.at) && typeof a.correct === 'boolean'), /^S\d+:\d+$/) &&
-    dict(v.marks, rows => Array.isArray(rows) && rows.every(m => fields(m, 'at quote note') &&
-      date(m.at) && typeof m.quote === 'string' && (m.note === undefined || typeof m.note === 'string'))) &&
-    Array.isArray(v.events) && v.events.every(e => fields(e, 'at type ref') && date(e.at) &&
-      typeof e.type === 'string' && ['view', 'quiz', 'rate', 'mark', 'import'].includes(e.type) && typeof e.ref === 'string')
+  return object(v) && object(v.stations) && object(v.cards) && object(v.quiz) && object(v.marks) && Array.isArray(v.events)
+}
+
+// 取出能读的部分：类型不对或缺失的必需字段补默认值，未知字段原样保留。
+function recover(v: unknown): Progress {
+  if (!object(v)) return empty()
+  const d = empty()
+  return { ...v, version: 1,
+    stations: object(v.stations) ? v.stations : d.stations,
+    cards: object(v.cards) ? v.cards : d.cards,
+    quiz: object(v.quiz) ? v.quiz : d.quiz,
+    marks: object(v.marks) ? v.marks : d.marks,
+    events: Array.isArray(v.events) ? v.events : d.events } as Progress
+}
+
+function backupKeys(prefix: string) {
+  const keys: string[] = []
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i)
+    if (k?.startsWith(prefix)) keys.push(k)
+  }
+  return keys.sort((a, b) => Number(a.slice(prefix.length)) - Number(b.slice(prefix.length)))
+}
+
+// 原样备份损坏的进度，只保留最近 3 份；与最近一份相同时不重复写。
+function backupCorrupt(raw: string) {
+  try {
+    const last = backupKeys(CORRUPT_PREFIX).at(-1)
+    if (last === undefined || localStorage.getItem(last) !== raw) localStorage.setItem(CORRUPT_PREFIX + Date.now(), raw)
+    const keys = backupKeys(CORRUPT_PREFIX)
+    for (const k of keys.slice(0, Math.max(0, keys.length - KEEP_CORRUPT))) localStorage.removeItem(k)
+  } catch (e) { console.error('无法备份损坏的学习进度', e) }
 }
 
 export function loadProgress(): Progress {
   const raw = localStorage.getItem(PROGRESS_KEY)
   if (raw === null) return empty()
-  try {
-    const value: unknown = JSON.parse(raw)
-    if (valid(value)) return value
-  } catch { /* 保留无法解析的原文，供恢复。 */ }
-  localStorage.setItem('ate-review:progress:corrupt', raw)
-  localStorage.removeItem(PROGRESS_KEY)
-  return empty()
+  let value: unknown
+  try { value = JSON.parse(raw) } catch { backupCorrupt(raw); return empty() }
+  if (!valid(value)) backupCorrupt(raw)
+  return recover(value)
 }
 
 function write(progress: Progress) {
@@ -69,12 +80,19 @@ function write(progress: Progress) {
 }
 
 type Patch = Partial<Omit<Progress, 'version'>>
-export function saveProgress(patch: Patch | ((current: Progress) => Patch)) {
-  const current = loadProgress()
-  const update = typeof patch === 'function' ? patch(current) : patch
-  write({ ...current, stations: { ...current.stations, ...update.stations },
-    quiz: { ...current.quiz, ...update.quiz }, cards: { ...current.cards, ...update.cards },
-    marks: { ...current.marks, ...update.marks }, events: update.events ?? current.events })
+/** 写盘失败（如存储已满）只记录日志、返回 false，不抛到 UI。 */
+export function saveProgress(patch: Patch | ((current: Progress) => Patch)): boolean {
+  try {
+    const current = loadProgress()
+    const update = typeof patch === 'function' ? patch(current) : patch
+    write({ ...current, stations: { ...current.stations, ...update.stations },
+      quiz: { ...current.quiz, ...update.quiz }, cards: { ...current.cards, ...update.cards },
+      marks: { ...current.marks, ...update.marks }, events: update.events ?? current.events })
+    return true
+  } catch (e) {
+    console.error('学习进度保存失败', e)
+    return false
+  }
 }
 
 export function exportProgress(): File {
@@ -89,7 +107,12 @@ export async function importProgress(file: Blob) {
   try { data = JSON.parse(await file.text()) } catch { throw new Error('无法读取进度文件，请选择 JSON 备份') }
   if (!object(data) || data.version !== 1) throw new Error('不支持此进度文件版本')
   if (!valid(data.progress)) throw new Error('进度文件结构有误，请检查备份')
-  const progress = data.progress
+  const progress = recover(data.progress)
+  const current = localStorage.getItem(PROGRESS_KEY)
+  if (current !== null) {
+    try { localStorage.setItem(PREIMPORT_PREFIX + Date.now(), current) }
+    catch { throw new Error('无法备份当前进度（存储空间不足？），已取消导入') }
+  }
   progress.events.push({ at: new Date().toISOString(), type: 'import', ref: 'v1' })
   write(progress)
 }
@@ -99,7 +122,8 @@ export function loadAiSettings(): AiSettings {
   try {
     const s = JSON.parse(localStorage.getItem(aiKey) ?? 'null')
     if (object(s) && ['openai','deepseek','anthropic','custom'].includes(String(s.preset)) &&
-      ['baseUrl','model','apiKey'].every(k => typeof s[k] === 'string') && typeof s.temperature === 'number') return s as unknown as AiSettings
+      ['baseUrl','model','apiKey'].every(k => typeof s[k] === 'string') && typeof s.temperature === 'number' && !Number.isNaN(s.temperature))
+      return { ...(s as unknown as AiSettings), temperature: Math.min(2, Math.max(0, s.temperature)) }
   } catch { /* 已损坏的设置使用默认值。 */ }
   return defaults
 }

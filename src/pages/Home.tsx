@@ -44,14 +44,14 @@ export default function Home() {
       <figcaption>晶圆 → 探针 → 阶跃响应：这条线路就是你要刷的顺序</figcaption></figure></section>
     <section className="home-section"><SectionHeading title="七个项目阶段" description="从基础知识开始，按机台和芯片进入对应阶段。"/>
       {error ? <EmptyState title="阶段资料没加载出来"><button onClick={() => { setError(false); retry(attempt+1) }}>点这里重试</button></EmptyState> :
-      !resources ? <p role="status">正在整理阶段资料…</p> : <div className="stage-grid">{cross.stages.map(stage => {
+      !resources ? <p role="status">正在整理阶段资料…</p> : <div className="stage-grid">{cross.stages.map((stage, i) => {
         const members = stations.filter(s => s.stage.code === stage.code)
         const orders = new Set(members.map(s => s.order))
         const [distills, tests] = resources.map(rows => rows.filter(r => r.relatedStationOrders.some(n => orders.has(n))).length)
         const learned = members.filter(s => progress.stations[s.id]?.state === 'mastered').length
         return <PaperCard key={stage.code} className="stage-card"><Link className="stage-card-link" to={'/stage/'+stage.code}>
           <div className="stage-card-head"><span className="stage-number">{stage.code}</span><div className="stage-card-text"><h3>{stage.name.split(' · ').pop()}</h3>
-          <p className="stage-card-model">{models[stage.code]}</p><small className="stage-card-facts">{members.length} 站 · {distills} 篇精讲 · {tests} 个测试项</small></div></div>
+          <p className="stage-card-model">{models[stage.code]}</p>{i === 0 && <p className="stage-card-goal">{stage.goal}</p>}<small className="stage-card-facts">{members.length} 站 · {distills} 篇精讲 · {tests} 个测试项</small></div></div>
           <div className="mastery">{learned}/{members.length} 已掌握<ProgressBar value={learned} total={members.length}/></div>
         </Link></PaperCard>
       })}</div>}

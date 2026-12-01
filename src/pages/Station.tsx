@@ -14,9 +14,8 @@ import KelvinDiagram from '../components/diagrams/KelvinDiagram'
 import LdoDropoutDiagram from '../components/diagrams/LdoDropoutDiagram'
 import OpenDrainDiagram from '../components/diagrams/OpenDrainDiagram'
 import { loadConflicts, loadDistillIndex, loadStation, loadTestItems } from '../lib/data'
-import { rateCard } from '../lib/fsrs'
 import { stateLabel } from '../lib/format'
-import { loadProgress, saveProgress } from '../lib/storage'
+import { saveProgress } from '../lib/storage'
 import type { StationState } from '../lib/storage'
 import { useProgress } from '../lib/useProgress'
 import type { Conflict, DimensionKey, DistillSummary, QuizItem, Station as StationData, TestItem } from '../types'
@@ -44,17 +43,15 @@ export default function Station() {
 
 function StationView({ data: [station, tests, distills, conflicts] }: { data: Loaded }) {
   const { stations, cross } = useOutletContext<ShellData>()
-  const { progress, setStationState, addMark } = useProgress()
+  const { progress, markVisited, addMark } = useProgress()
   const id = station.id
   const state = progress.stations[id]?.state ?? 'new'
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      // 读最新存储：计时期间用户可能已手动改成已掌握，已掌握不降级。
-      if (loadProgress().stations[id]?.state !== 'mastered') setStationState(id, 'learning')
-    }, 5000)
+    // 停留满五秒只记浏览；markVisited 在写入时读最新存储，已掌握不降级，也不写 FSRS 卡。
+    const timer = setTimeout(() => markVisited(id), 5000)
     return () => clearTimeout(timer)
-  }, [id, setStationState])
+  }, [id, markVisited])
 
   const sorted = [...stations].sort((a, b) => a.order - b.order)
   const at = sorted.findIndex(s => s.id === id)
@@ -75,7 +72,7 @@ function StationView({ data: [station, tests, distills, conflicts] }: { data: Lo
     <nav className="breadcrumb" aria-label="位置"><Link to={'/stage/' + station.stage.code}>{station.stage.code} · {stageName}</Link><span aria-hidden="true">/</span><span>第 {station.order} 站</span></nav>
     <h1>{station.title}</h1>
     <div className="study-meta">
-      <button className="status-pill" data-state={state} onClick={() => setStationState(id, nextState[state])}
+      <button className="status-pill" data-state={state} onClick={() => markVisited(id, nextState[state])}
         title={'点按切换为「' + stateLabel(nextState[state]) + '」'}>{stateLabel(state)}</button>
       {station.dimensions.map((d, i) => <Link key={d} to={'/dim/' + d}>{station.dimensionLabels[i]}</Link>)}
       {!!relatedDistills.length && <button className="text-button" onClick={toRelated}>{relatedDistills.length} 篇精讲</button>}
@@ -140,7 +137,7 @@ function RelatedGroup({ title, empty, children }: { title: string; empty: string
 }
 
 function QuizRound({ stationId, items }: { stationId: string; items: QuizItem[] }) {
-  const { recordQuiz } = useProgress()
+  const { recordQuiz, rateStation } = useProgress()
   const [results, setResults] = useState<Grade[]>([])
   const index = results.length
   function rate(grade: Grade) {
@@ -152,7 +149,7 @@ function QuizRound({ stationId, items }: { stationId: string; items: QuizItem[] 
       const right = all.filter(isCorrect).length
       const stationGrade = right === all.length ? (all.every(g => g === Rating.Easy) ? Rating.Easy : Rating.Good)
         : right * 2 >= all.length ? Rating.Hard : Rating.Again
-      rateCard('st:' + stationId, stationGrade)
+      rateStation(stationId, stationGrade)
     }
   }
   if (index >= items.length) {
