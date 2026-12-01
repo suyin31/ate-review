@@ -1,3 +1,4 @@
+import { siteConfig } from '../../config/site'
 import { forwardRef, useEffect, useRef, useState, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react'
 import HTMLFlipBook from 'react-pageflip'
 import registry from '../../data/v2/registry.json'
@@ -128,7 +129,7 @@ export default function BookStage({ onEnter }: { onEnter: (blockId?: string) => 
           className={'book-wrap book-shadow' + (narrow ? ' is-narrow' : '') + closed}
           style={narrow ? undefined : { transform: page === 0 ? 'translateX(-25%)' : 'translateX(0)' }}
         >
-          <div className="book-body" aria-hidden="true" />
+          <div className="book-body" aria-hidden="true"><span className="book-edge-bottom" /></div>
           <HTMLFlipBook
             key={narrow ? 'portrait' : 'landscape'}
             ref={book}
@@ -161,7 +162,7 @@ export default function BookStage({ onEnter }: { onEnter: (blockId?: string) => 
               <span className="bs-kicker">EDITION 02</span>
               <h1 className="bs-cover-title">ATE 芯片测试<br />复习手册</h1>
               <p className="bs-cover-sub">七个项目 · 三颗芯片 · 一张桌子的复习台</p>
-              <img className="bs-wafer" src={BASE + 'assets/hero-ate-wafer.png'} alt="" draggable={false} />
+              <img className="bs-wafer book-hero" src={BASE + 'assets/hero-ate-wafer.png'} alt="" draggable={false} />
               <span className="bs-hint">点击或拖动右侧翻页 →</span>
             </Page>
 
@@ -211,7 +212,7 @@ export default function BookStage({ onEnter }: { onEnter: (blockId?: string) => 
 
             <Page className="bs-back" hard>
               <p className="bs-motto">把每一个读数，都当成芯片在说话。</p>
-              <p className="bs-source">数据来源：TLV70233、GX100 / GX1831、74LS138 官方数据手册与顶策 50 期课程笔记整理</p>
+              <p className="bs-source">{siteConfig.sourceNote}</p>
             </Page>
           </HTMLFlipBook>
         </div>

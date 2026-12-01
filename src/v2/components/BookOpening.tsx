@@ -1,3 +1,4 @@
+import { siteConfig } from '../../config/site'
 import { useEffect, useRef, useState } from 'react'
 import '../styles/book.css'
 
@@ -34,7 +35,7 @@ export default function BookOpening({ onOpen }: { onOpen: () => void }) {
           {(['near', 'mid', 'far'] as const).map(seg => (
             <div key={seg} className={'book-seg book-seg-' + seg}>
               <div className="book-cover">
-                <span className="book-edition">EDITION 02 · 顶策 50 期</span>
+                <span className="book-edition">{siteConfig.edition} · {siteConfig.program}</span>
                 <h1
                   className="book-title"
                   style={{ fontSize: '33px', lineHeight: 1.28, fontWeight: 700, whiteSpace: 'normal', width: '230px', left: '36px', top: '150px', margin: 0, letterSpacing: '0' }}

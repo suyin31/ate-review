@@ -12,11 +12,13 @@
   box-sizing: border-box;
   background-color: #2a2420;
   background-image:
+    radial-gradient(60% 40% at 35% 0%, rgba(255, 246, 230, 0.10), transparent),
     radial-gradient(ellipse 70% 55% at 50% 0%, rgba(255, 214, 160, 0.28), rgba(255, 214, 160, 0) 70%),
     radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.62) 100%),
+    radial-gradient(ellipse 70% 70% at 100% 100%, rgba(0, 0, 0, 0.20), transparent),
     var(--desk-img);
-  background-size: cover, cover, cover;
-  background-position: center top, center, center;
+  background-size: cover, cover, cover, cover, cover;
+  background-position: center top, center top, center, center, center;
   background-repeat: no-repeat;
 }
 
@@ -60,7 +62,11 @@
   left: 0;
   right: 0;
   border-radius: 2px;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), 0 60px 120px rgba(0, 0, 0, 0.35);
+  /* 两层贴合接触影 + 一层环境影 */
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    0 18px 30px rgba(0, 0, 0, 0.35),
+    0 60px 90px rgba(0, 0, 0, 0.3);
   pointer-events: none;
   z-index: 0;
   transition: left 0.5s ease, right 0.5s ease;
@@ -80,21 +86,39 @@
   background: linear-gradient(to right, #CFC7B6, #E6DFD0, #BDB4A2);
 }
 
-/* 纸口：6px，2px 白 / 1px 灰 */
+/* 纸口：8px，三层重复渐变（页纹 / 细页缝 / 上下收边） */
 .book-body::after {
   content: '';
   position: absolute;
-  top: 3px;
-  bottom: 3px;
-  right: -6px;
-  width: 6px;
+  top: 2px;
+  bottom: 2px;
+  right: -8px;
+  width: 8px;
   border-radius: 0 2px 2px 0;
-  background: repeating-linear-gradient(to right, #fff 0 2px, #c8c1b3 2px 3px);
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0) 6%, rgba(0, 0, 0, 0) 94%, rgba(0, 0, 0, 0.22)),
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0) 0 3px, rgba(120, 108, 90, 0.18) 3px 4px),
+    repeating-linear-gradient(to right, #FBF8F1 0 1px, #E4DCCB 1px 2px);
+  box-shadow: inset 2px 0 3px rgba(0, 0, 0, 0.12);
+}
+
+/* 底部书页阴影线：4px */
+.book-edge-bottom {
+  position: absolute;
+  left: 0;
+  right: -8px;
+  bottom: -4px;
+  height: 4px;
+  border-radius: 0 0 2px 2px;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.35)),
+    repeating-linear-gradient(to bottom, #EFE8DA 0 1px, #CFC6B4 1px 2px);
 }
 
 /* 封底合上时书脊在右侧 */
 .is-closed-back .book-body::before { left: auto; right: -14px; border-radius: 0 3px 3px 0; background: linear-gradient(to left, #CFC7B6, #E6DFD0, #BDB4A2); }
-.is-closed-back .book-body::after { right: auto; left: -6px; border-radius: 2px 0 0 2px; }
+.is-closed-back .book-body::after { right: auto; left: -8px; border-radius: 2px 0 0 2px; }
+.is-closed-back .book-edge-bottom { left: -8px; right: 0; }
 
 .bs-book { position: relative; z-index: 1; margin: 0 auto; }
 
@@ -183,12 +207,35 @@
   font-family: var(--font-ui);
 }
 
-/* 封面 */
+/* 封面：冷压棉纸纹理，铺满并以正片叠底压在纸色与印刷之上 */
+.bs-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .045' numOctaves='2' seed='7' result='a'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='3' result='b'/%3E%3CfeBlend in='a' in2='b' mode='multiply'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='.7' intercept='.45'/%3E%3CfeFuncG type='linear' slope='.7' intercept='.43'/%3E%3CfeFuncB type='linear' slope='.7' intercept='.4'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  background-repeat: repeat;
+}
+
+/* 标题：烫印压凹 */
 .bs-cover-title {
   margin: 96px 0 0;
   font-size: 32px;
   line-height: 1.3;
   font-weight: 700;
+  color: #1C1917;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 -1px 0 rgba(0, 0, 0, 0.08);
+}
+
+/* 封面插画直接印在纸面上 */
+.book-hero {
+  mix-blend-mode: multiply;
+  background: transparent;
+  border: 0;
 }
 
 .bs-cover-sub {
