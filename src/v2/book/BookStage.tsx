@@ -125,7 +125,7 @@ export default function BookStage({ onEnter }: { onEnter: (blockId?: string) => 
 
       <div className="desk-center">
         <div
-          className={'book-shadow' + (narrow ? ' is-narrow' : '') + closed}
+          className={'book-wrap book-shadow' + (narrow ? ' is-narrow' : '') + closed}
           style={narrow ? undefined : { transform: page === 0 ? 'translateX(-25%)' : 'translateX(0)' }}
         >
           <div className="book-body" aria-hidden="true" />
@@ -136,12 +136,12 @@ export default function BookStage({ onEnter }: { onEnter: (blockId?: string) => 
             style={{}}
             startPage={page}
             size={narrow ? 'stretch' : 'fixed'}
-            width={420}
-            height={580}
-            minWidth={300}
-            maxWidth={420}
+            width={narrow ? 340 : 420}
+            height={narrow ? 520 : 580}
+            minWidth={narrow ? 280 : 300}
+            maxWidth={narrow ? 340 : 420}
             minHeight={420}
-            maxHeight={580}
+            maxHeight={narrow ? 520 : 580}
             drawShadow={true}
             flippingTime={800}
             usePortrait={narrow}

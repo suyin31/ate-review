@@ -17,10 +17,14 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: report['page_errors'].append(str(e)))
 
     pg.goto(BASE, wait_until='networkidle'); pg.wait_for_timeout(1500)
-    ok('封面存在', pg.locator('.book').count() == 1)
+    ok('书桌舞台存在', pg.locator('.desk').count() == 1, pg.locator('.desk').count())
     pg.screenshot(path=f'{OUT}/desktop-01-cover.png')
-    pg.get_by_role('button', name='翻开').first.click(); pg.wait_for_timeout(1600)
-    ok('翻开后进入首页', pg.get_by_text('接着刷').count() > 0 or pg.get_by_text('学习首页').count() > 0)
+    # flip one page
+    pg.mouse.click(808, 766); pg.wait_for_timeout(1500)
+    pg.screenshot(path=f'{OUT}/desktop-01b-spread.png')
+    # enter list mode
+    pg.get_by_text('跳过开场').first.click(); pg.wait_for_timeout(1200)
+    ok('进入列表首页', pg.get_by_text('接着刷').count() > 0 or pg.get_by_text('学习目录').count() > 0)
     pg.screenshot(path=f'{OUT}/desktop-02-home.png')
 
     body = pg.inner_text('body')
