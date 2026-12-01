@@ -53,3 +53,8 @@
   .v-search {width:100%}
 }
 .v-source {max-width:100%;overflow-x:auto;white-space:pre;font-family:var(--font-mono)}
+.v-desk-screen {position:fixed;inset:0;z-index:900;overflow:hidden;overscroll-behavior:none}
+.v-back-row {display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-16)}
+.v-desk-back {display:inline-block;margin:0 0 var(--s-8);padding:0;border:0;background:none;color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer}
+.v-back-row .v-desk-back {margin:0}
+.v-desk-back:hover {color:var(--ink);text-decoration:underline}

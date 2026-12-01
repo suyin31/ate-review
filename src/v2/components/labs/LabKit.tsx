@@ -23,7 +23,22 @@ export function Slider({label,value,min,max,step,unit,change}: {label:string;val
 export function Circuit({title,children}: {title:string;children:ReactNode}) {
   return <svg className="lab-circuit" viewBox="0 0 300 180" role="img" aria-label={title}>{children}</svg>
 }
-export function Wire({d,color=gray}: {d:string;color?:string}) {return <path d={d} fill="none" stroke={color} strokeWidth="2"/>}
+export function Wire({d,color=gray,active=false}: {d:string;color?:string;active?:boolean}) {
+  return <path d={d} fill="none" stroke={active?blue:color} strokeWidth="1.8" strokeLinecap={active?'round':undefined} style={active?{filter:'drop-shadow(0 0 2px rgba(43,91,132,.35))'}:undefined}/>
+}
+export type SymbolType = 'resistor'|'cap'|'nmos'|'pmos'|'opamp'|'gnd'|'vcc'
+const SYMBOLS: Record<SymbolType,string> = {
+  resistor: 'M0 -18v5l-5 3 10 5 -10 5 10 5 -10 5 5 3v5',
+  cap: 'M0 -14v11M-10 -3h20M-10 3h20M0 3v11',
+  nmos: 'M-12 0h6M-6 -10v20M-2 -12v24M-2 -9h8v-9M-2 9h8v9M2 6l4 3 -4 3',
+  pmos: 'M-14 0h4M-8 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M-4 -10v20M0 -12v24M0 -9h8v-9M0 9h8v9M6 -12l-4 3 4 3',
+  opamp: 'M-14 -8h4M-14 8h4M-10 -15v30l24 -15zM14 0h4M-7 -8h4M-7 8h4M-5 6v4',
+  gnd: 'M0 -6v6M-9 0h18M-5.5 4h11M-2 8h4',
+  vcc: 'M0 6v-10M-5 -1l5 -5 5 5M-8 -6h16',
+}
+export function Symbol({type,x,y,scale=1}: {type:SymbolType;x:number;y:number;scale?:number}) {
+  return <path d={SYMBOLS[type]} transform={`translate(${x} ${y})${scale===1?'':` scale(${scale})`}`} fill="none" stroke={gray} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+}
 export function Flow({d,current}: {d:string;current:number}) {
   if (current < 0.001) return null
   const duration = 2 / current
@@ -39,33 +54,50 @@ export function Scope({label,traces,marks=[],levels=[],cursor,wide=false,scroll,
   useEffect(()=>{
     const canvas=ref.current!
     const draw=()=>{
-      const w=canvas.clientWidth,h=110,r=devicePixelRatio
+      const w=canvas.clientWidth,h=132,plotH=h-18,r=devicePixelRatio
       if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)}
       const ctx=canvas.getContext('2d')
       if(!ctx||!w)return
       ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h)
       const css=getComputedStyle(canvas)
       const color=(token:string)=>css.getPropertyValue(token).trim()
-      const y=(v:number)=>h-12-v*(h-24)
-      ctx.strokeStyle=color('--line-strong');ctx.lineWidth=1;ctx.setLineDash([3,4])
+      const y=(v:number)=>plotH-10-v*(plotH-20)
+      ctx.lineWidth=1
+      ctx.strokeStyle='rgba(28,27,24,.08)';ctx.beginPath()
+      for(let i=1;i*40<w;i++)if(i%4){const gx=i*40+.5;ctx.moveTo(gx,0);ctx.lineTo(gx,plotH)}
+      for(let j=1;j*40<plotH;j++)if(j%4){const gy=j*40+.5;ctx.moveTo(0,gy);ctx.lineTo(w,gy)}
+      ctx.stroke()
+      ctx.strokeStyle='rgba(28,27,24,.16)';ctx.beginPath()
+      for(let i=0;i*40<=w;i+=4){const gx=i*40+.5;ctx.moveTo(gx,0);ctx.lineTo(gx,plotH)}
+      for(let j=0;j*40<=plotH;j+=4){const gy=j*40+.5;ctx.moveTo(0,gy);ctx.lineTo(w,gy)}
+      ctx.moveTo(0,plotH+.5);ctx.lineTo(w,plotH+.5)
+      ctx.stroke()
+      ctx.strokeStyle=color('--line-strong');ctx.setLineDash([3,4])
       ctx.beginPath()
       for(const level of levels){ctx.moveTo(0,y(level));ctx.lineTo(w,y(level))}
-      for(const x of marks){ctx.moveTo(x*w,4);ctx.lineTo(x*w,h-4)}
+      for(const x of marks){ctx.moveTo(x*w,4);ctx.lineTo(x*w,plotH-4)}
       ctx.stroke();ctx.setLineDash([])
-      if(cursor!==undefined){ctx.strokeStyle=color('--ink-3');ctx.beginPath();ctx.moveTo(cursor*w,0);ctx.lineTo(cursor*w,h);ctx.stroke()}
+      if(cursor!==undefined){ctx.strokeStyle=color('--ink-3');ctx.beginPath();ctx.moveTo(cursor*w,0);ctx.lineTo(cursor*w,plotH);ctx.stroke()}
       if(shade && traces.length===2){
         ctx.beginPath()
         for(let i=0;i<=w;i++)ctx.lineTo(i,y(traces[0].at(i/w)))
         for(let i=w;i>=0;i--)ctx.lineTo(i,y(traces[1].at(i/w)))
         ctx.closePath();ctx.fillStyle=color('--accent');ctx.globalAlpha=.18;ctx.fill();ctx.globalAlpha=1
       }
+      ctx.lineJoin='round';ctx.lineCap='round'
       for(const trace of traces){
-        ctx.beginPath();ctx.strokeStyle=color(trace.token);ctx.lineWidth=2
+        ctx.beginPath()
         for(let i=0;i<=w;i++){const v=y(trace.at(i/w));if(i===0)ctx.moveTo(i,v);else ctx.lineTo(i,v)}
-        ctx.stroke()
+        ctx.strokeStyle=color(trace.token)
+        ctx.save();ctx.globalAlpha=.2;ctx.lineWidth=3;ctx.stroke();ctx.restore()
+        ctx.lineWidth=1.8;ctx.stroke()
       }
-      ctx.fillStyle=color('--ink');ctx.font='12px '+css.getPropertyValue('--font-mono')
-      for(const tick of ticks)ctx.fillText(tick.text,Math.min(w-45,tick.x*w+3),h-1)
+      ctx.strokeStyle='rgba(28,27,24,.22)';ctx.lineWidth=1;ctx.beginPath()
+      for(let i=0;i*40<=w;i++){const gx=i*40+.5;ctx.moveTo(gx,plotH);ctx.lineTo(gx,plotH+(i%4===0?5:3))}
+      for(const tick of ticks){const tx=tick.x*w;ctx.moveTo(tx,plotH);ctx.lineTo(tx,plotH+4)}
+      ctx.stroke()
+      ctx.fillStyle=color('--ink-2');ctx.font='11px '+css.getPropertyValue('--font-mono')
+      for(const tick of ticks)ctx.fillText(tick.text,Math.min(w-45,tick.x*w+3),h-4)
     }
     draw()
     const observer=new ResizeObserver(draw);observer.observe(canvas)

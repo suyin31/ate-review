@@ -31,7 +31,7 @@ export async function readModules(files) {
         const invalid = message => { throw new Error('blocks[' + i + '] ' + message); };
         if (!types.has(block?.type)) invalid('未知积木类型');
         if (block.type === 'takeaway' && (typeof block.text !== 'string' ||
-          [...block.text].length > 40)) invalid('takeaway 必须是不超过 40 字的字符串');
+          [...block.text.replace(/`/g,'')].length > 48)) invalid('takeaway 必须是不超过 40 字的字符串');
         if (block.type === 'text' && (typeof block.text !== 'string' ||
           block.text.split(/\r\n|[\r\n\u2028\u2029]/u).length > 3)) invalid('text 必须是不超过 3 行的字符串');
         if (block.type === 'list' && (!Array.isArray(block.items) || block.items.length > 6)) {

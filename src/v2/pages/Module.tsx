@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useCatalog } from '../AppShell'
 import Breadcrumb from '../components/Breadcrumb'
+import DeskBack from '../components/DeskBack'
 import DataTable from '../components/DataTable'
 import Inline from '../components/Inline'
 import LabCard from '../components/LabCard'
@@ -33,7 +34,7 @@ function Content({ entry }: { entry: Entry }) {
   useEffect(() => { if (value) localStorage.setItem(lastKey, entry.id) }, [value, entry.id])
   const block = blocks.find(b => b.id === entry.blockId)!
   const index = modules.indexOf(entry)
-  return <article className="v-reader"><Breadcrumb block={block} entry={entry} /><h1>{entry.title}</h1><p>{entry.question}</p>
+  return <article className="v-reader"><DeskBack /><Breadcrumb block={block} entry={entry} /><h1>{entry.title}</h1><p>{entry.question}</p>
     {value ? <>{value.blocks.map((b, i) => b.type === 'takeaway' ? <Takeaway key={i} text={b.text} /> :
       b.type === 'lab' ? <LabCard key={i} {...b} /> :
       <details className="v-section" key={i} open={i === 1}><summary><Inline text={sectionTitle(b)} /></summary>{renderBrick(b)}</details>)}

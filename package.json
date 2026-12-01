@@ -15,6 +15,7 @@
     "marked": "^18.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-pageflip": "^2.0.3",
     "react-router-dom": "^7.9.4",
     "ts-fsrs": "^5.2.1"
   },
