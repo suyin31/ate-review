@@ -100,3 +100,8 @@ export async function retrieve(query: string, { k = 5, context, onFullScan }: Re
   }
   return results
 }
+
+// Normalize legacy references before presenting retrieved material in the module reader.
+export function moduleWording(text: string) {
+  return text.replace(/第\s*[\d一二三四五六七八九十百]+\s*站/g, '课程资料').replace(/stations?/gi, '模块')
+}

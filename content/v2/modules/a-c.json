@@ -1,0 +1,358 @@
+{
+  "id": "a-c",
+  "blockId": "b1",
+  "layer": "chip",
+  "platform": null,
+  "title": "用 C 读懂工位循环",
+  "question": "循环下标一变，结果写进哪个数组元素？",
+  "minutes": 7,
+  "status": "pending",
+  "blocks": [
+    {
+      "type": "takeaway",
+      "tone": "core",
+      "text": "单层循环用来挨个测多个通道。"
+    },
+    {
+      "type": "text",
+      "text": "测试代码只用四种基础数据类型和定长数组来存数，完全不用复杂的指针。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "计数用 int（整数），普通小数用 float（单精度浮点），分档编号用 unsigned char（无符号字节），多工位测量值用 sfloat（MSL专用的多站点小数，自动为每个工位存一份结果）",
+        "像 sfloat volt_buf[8] 就是准备8个格子存8路电压",
+        "函数定义前后的两个 void 分别代表“不返回结果”和“不接收参数”，写全能让编译器帮忙拦截传参错误"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "用 if 条件语句对比实测值和合格标准，把芯片分进不同的 bin（好坏分档筐号）。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "单一条件用 if，多区间分档用 if / else if / else（比如低于 2.0 V、2.0–4.0 V、高于 4.0 V 分别归入不同档位）",
+        "组合条件里 && 表示“两边同时达标才算过”，|| 表示“满足任意一边就算中”",
+        "教学示例常用 bin 1 代表合格、bin 99 或 98 代表不合格，量产时具体编号以实际测试方案为准"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "2.0 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "4.0 V",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "单层循环用来挨个测多个通道，双层循环用来在量产多站点（同时测多颗芯片）下逐站逐路扫描。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "单层 for 示例对 8 个 DVI（数字电压电流源）通道逐一施加 10 mA / 3.3 V、延时 200 µs 后测电压，高于 3.5 V 或低于 3.0 V 判入 bin 99",
+        "双层 for 示例跑 4 站 × 6 通道，外层配 activate_one_site() 切换工位，内层让 XVI 源施加 5 mA / 2.5 V、延时 150 µs，低于 2.3 V 记 99、高于 2.7 V 记 98、中间记 1，循环跑完必须调 restore_site_status() 恢复工位状态"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "10 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "3.3 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "200 µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "3.5 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "3.0 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2.5 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "150 µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2.3 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2.7 V",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "每个测试项都遵循“引头文件、初始化、循环加电延时读数、判限记数”的标准流程。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "程序开头先引入 Multisite_lib.h、vType.h、SC_STATUS.h 三个头文件，经 dc_init 初始化后，在循环里依次执行 dc_force（加电）、delay_us（延时等待稳定）、dc_measure（读数），再用 if 判限并通过 data_log 记录分档",
+        "总入口示例 USER_MAIN_TEST 会对 14 个通道逐个施加 0.01 A / 5.0 V、延时 300 µs 测电流，并根据 test_mode 为 0、1 或其他值切换不同演示分支"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "0.01 A",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5.0 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "300 µs",
+          "kind": "val"
+        },
+        {
+          "label": "标志",
+          "value": "SC_STATUS",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "USER_MAIN_TEST",
+          "kind": "flag"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "教学示例主要用来理清逻辑思路，真正上机写代码时参数格式必须严格对照编程手册。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "教学伪代码与真机手册有多处差异：dc_force 实际要传 pinmap 里定义的引脚名（如 DVI_9_0）而不是 DVI[ch_idx] 数组",
+        "档位常量没有 POWER_V，而是 POWER_UNIT、POWER_MILLI 这类数量级",
+        "data_log 标准原型有 6 个参数（末尾需加不超过 12 字符的 notes 备注）且要传单个数值 result[site][ch]",
+        "至于 adresult 等未在示例出现的写法，均以平台实测代码与 07 手册第五、十一节原型为准"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "标志",
+          "value": "POWER_V",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "POWER_UNIT",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "POWER_MILLI",
+          "kind": "flag"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "数据类型与变量",
+        "本例只用 4 种类型：int（计数、数量）、float（单精度浮点）、unsigned char（分档 bin 编号）、sfloat（MSL 的 per-site 浮点，存测量结果）。",
+        "变量只有局部普通变量和定长一维／二维数组，没有任何指针。sfloat volt_buf[8] 就是 8 个通道的读数格子。",
+        "void 有两个位置：前面的 void 表示函数不返回数据，括号里的 void 表示形参为空，调用时不能传参；规范写法能让编译器帮你拦住传错参。",
+        "判断与分档",
+        "单条件用 if，多区间分档用 if / else if / else，例如低于 2.0 V、2.0–4.0 V、高于 4.0 V 分别进不同 bin。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "&& 是两边同时成立才真，|| 是任一边成立即真；分档条件写错一个符号，合格品就可能被判成坏品。",
+        "教学示例里的分档结果常用 bin 1（合格）、99／98（不合格），具体 bin 号以实际测试方案为准。",
+        "循环：单层与双层",
+        "单层 for 是单维度遍历：8 个 DVI 通道逐个 force 10 mA／3.3 V、延时 200 µs、测电压，超 3.5 V 或低于 3.0 V 就记 bin 99。",
+        "双层 for 是量产多 site 的核心：外层遍历站点、内层遍历通道，配 activate_one_site() 切换站点、循环结束用 restore_site_status() 恢复。",
+        "双层示例：4 站 × 6 通道，XVI force 5 mA／2.5 V、延时 150 µs，低于 2.3 V 记 99、高于 2.7 V 记 98、中间记 1。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "测试骨架与测试特有写法",
+        "最小骨架：三个头文件（Multisite_lib.h、vType.h、SC_STATUS.h）→ dc_init → for 遍历 → dc_force／delay_us／dc_measure → if 判限 → data_log 分 bin。",
+        "总入口示例 USER_MAIN_TEST：14 通道逐个 force 0.01 A／5.0 V、延时 300 µs、测电流，再按 test_mode 为 0／1／其他切换不同演示函数。",
+        "adresult 这类写法不在本教学示例原文中出现，落到真程序时以所用平台的实测代码与手册原型为准，不要凭名字猜参数。",
+        "教学示例与手册冲突：思路照示例，语法照手册",
+        "示例写 dc_force(DVI[ch_idx], ...)，手册要求传 pinmap 里定义的 pin 名（如 DVI_9_0），不是 DVI[] 数组。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "手册没有 POWER_V，power 常量是量级（POWER_UNIT／POWER_MILLI 等）；data_log 手册原型是 6 个参数，多一个 notes（≤12 字符）。",
+        "data_log 应传标量 result[site][ch]，不是一整行 result[site]；示例里未定义的 measure／volt 是笔误。"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "2.0 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "4.0 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "3.3 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "200 µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "3.5 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "3.0 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2.5 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "150 µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2.3 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2.7 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.01 A",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5.0 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "300 µs",
+          "kind": "val"
+        },
+        {
+          "label": "标志",
+          "value": "SC_STATUS",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "USER_MAIN_TEST",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "POWER_V",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "POWER_UNIT",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "POWER_MILLI",
+          "kind": "flag"
+        }
+      ]
+    }
+  ],
+  "testRefs": [],
+  "codeRefs": [],
+  "sourceRefs": [
+    {
+      "path": "src/data/stations.json",
+      "locator": "S05"
+    }
+  ]
+}

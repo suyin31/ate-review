@@ -1,0 +1,346 @@
+{
+  "id": "a-timing",
+  "blockId": "b1",
+  "layer": "chip",
+  "platform": null,
+  "title": "等待、边沿与触发",
+  "question": "继电器刚切换就取样会读到什么？启动时间起止是哪两个边沿？",
+  "minutes": 7,
+  "status": "pending",
+  "blocks": [
+    {
+      "type": "takeaway",
+      "tone": "core",
+      "text": "百微秒级的启动过程太快，只有 T06 必须动用 QTMU 硬件卡表计时。"
+    },
+    {
+      "type": "text",
+      "text": "量程必须包住设定值，上电扛完冲击再切小档精测微安级电流。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "8200 机台的测量档位跟着 Set（激励设置）量程走，设 300mA 却选 200mA 档会直接打满，选太大档测小电流又会被底噪淹没",
+        "标准操作是先用 20mA 档扛住上电瞬间的冲击电流，等稳定后再切到 200µA 档去测约 35µA 的小电流",
+        "例如 T02 关断电流 iq_shdn 在 100MA 档符号乱跳，切到 1MA 档后就稳稳停在 0.9µA（同项 iq_noload 约 33µA、iq_load 为 322.890µA）"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "300mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "200mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "20mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "200µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "35µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.9µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "33µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "322.890µA",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "把通电流的线和量电压的线分开，彻底绕开引线与接触电阻压降。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "四线开尔文（消除导线电阻误差的四线接法）将 Force（施加电压电流的激励线，分高低电位 HF/LF）与 Sense（只做采样的检测线，分高低电位 HS/LS）独立走线",
+        "Sense 端输入阻抗极高，几乎没有电流流过，线上压降约等于 0",
+        "TLV70233 的 IN 与 OUT 脚在 300mA 大电流下，以及 T03 的 Vout、VDROPOUT（跌落电压）、LNR（线性调整率）、LDR（负载调整率）都必须走开尔文",
+        "T861 的 FT 板上 VIN 就成对连在 DVI11_0F 和 DVI11_0S（对应 IDC64 接口的 11、12 脚），换工位时要重新核对接口表"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "300mA",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "VIN",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "采 20 次平均能压住随机噪声，但救不了选错档位带来的系统误差。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "dc_measure（直流测量函数）常设平均次数 20、间隔 200µs 并用 sfloat 变量存结果（填 1 则是单次裸测），靠多次平均抵消随机毛刺，但如果量程或测试对象错了，平均 100 次照样是错数",
+        "还要分清准度（离真实值多近）、精度（重复测稳不稳）和分辨率（能看清多小的变化）：16-bit ADC（16 位模数转换器，约合 4.5 位万用表）在 ±2V（4V 跨度）下分辨率为 60µV",
+        "DVI 板卡设计成 Force 13bit、Measure 16bit 就是为了让读回的值比发出的更准",
+        "若连续 10 次读数分毫不差，反而要警惕是量程太大导致分辨率不够"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "200µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "4V",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "机台底层返回的是基本单位 V 和 A，上报测试计划前必须乘对换算倍率。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "8200 的 GetMeasResult（读取测量结果接口）默认返回电压为 V、电流为 A，QTMU 返回时间为 µs，而测试计划里的目标单位各不相同：os、电压 V 和时间 µs 乘 1，iq（静态电流）要乘 1e6，VDROPOUT、LNR、LDR 与 LIMIT（限流值）要乘 1e3",
+        "一旦把 iq 系数反向写成 ×1e-6，3.5e-5 A 就会变成 3.5e-11，界面直接显示 0.000"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "-5 A",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "百微秒级的启动过程太快，只有 T06 必须动用 QTMU 硬件卡表计时。"
+    },
+    {
+      "type": "table",
+      "caption": "微秒级时间靠硬件测",
+      "columns": [
+        {
+          "key": "item",
+          "label": "项"
+        },
+        {
+          "key": "value",
+          "label": "条件或值"
+        },
+        {
+          "key": "note",
+          "label": "说明"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "item": "芯片启动时间只有",
+            "value": "约 100µs",
+            "note": "靠软件轮询采样根本抓不准，所以七大测试项里唯独 T06 启用了 TMU/QTMU（高精度时间测量单元）。它靠硬件电路抓两个动作点——EN 使能脚拉高时按下秒表启动，VOUT 爬升跨过阈值时停表读差值，任一触发点设歪结果就全废"
+          }
+        },
+        {
+          "cells": {
+            "item": "其未内插分辨率",
+            "value": "10ns、内插小于 100ps",
+            "note": "单发精度 ±20ns±0.1% 读值，平均或内插精度可达 ±1ns±0.1% 读值。"
+          }
+        }
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "100µs",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "EN",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "VOUT",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "量程跟随 Set 量程，先大量程上电，再切小量程测量",
+        "8200 的测量量程跟随 Set 量程，测 µA 级电流前必须先切小量程，否则小信号会被档位噪声淹没。",
+        "标准做法是上电用 20mA 档扛冲击电流，稳定后再切 200µA 档测量只有约 35µA 的电流。",
+        "量程必须包得住设定值，设 300mA 却用 200mA 档会打满、测不准；反过来，大量程测小电流则精度远差。",
+        "四线开尔文：激励和检测分开走",
+        "原理是 Force（激励）和 Sense（检测）各走独立回路，Sense 线接极高输入阻抗，流过电流约等于 0，Sense 线压降约等于 0，从而消除接触电阻和引线电阻的影响。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "四线命名是高电位施加 HF、低电位施加 LF、高电位检测 HS、低电位检测 LS；负载板上 F 是 Force 线、S 是 Sense 线，成对出现。",
+        "凡是要求精度、同时又拉灌电流的脚都要用开尔文，TLV70233 的 IN 与 OUT 在 300mA 大电流下必须做开尔文。",
+        "采样与平均：测 20 次取平均降噪",
+        "dc_measure 的平均次数填 20、间隔填 200µs，即测 20 次取平均，等于示波器开平均模式，噪声互相抵消。",
+        "存测量结果最常用 sfloat，平均次数填 1 就是单次测量，噪声全留。",
+        "平均能压随机噪声，压不住系统误差：量程错了、对象错了，平均 100 次还是错数。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "分辨率、精度、准度是三个不同的词",
+        "准度是测试值与真实值之差，精度是重复测量差异的大小，分辨率是能测到的最小信号。",
+        "16-bit ADC 在 ±2V（4V 跨度）量程下分辨率是 60µV；位数上 16bit 约等于 4.5 位数字表。",
+        "ATE 源的通用设计是测量精度高于施加精度，例如 DVI 的 Force 是 13bit、Measure 是 16bit：给你的激励不需要那么准，但读回来的值必须准。",
+        "连续 10 次读数完全一样反而说明有问题，多半是量程过大、分辨率不够。",
+        "单位换算：8200 原值与上报单位不一样"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "8200 里 GetMeasResult 返回电压单位是 V、电流单位是 A，QTMU 返回时间单位是 µs；上报必须按计划里标示的单位换算。",
+        "上报系数是 os ×1、iq ×1e6、VDROPOUT/LNR/LDR ×1e3、LIMIT ×1e3，电压 V 和时间 µs 不乘。",
+        "反例是 iq 上报写成 ×1e-6：3.5e-5 A ×1e-6 等于 3.5e-11，显示必然是 0.000，真实值约 35µA 就这样被单位藏起来了。",
+        "时间测量：只有 T06 用 TMU/QTMU",
+        "T06 是七项里唯一用 TMU 的一项，因为启动时间只有约 100µs，软件采样测不准，必须用硬件计时器定两个触发点、读时间差。",
+        "QTMU 参数是未内插分辨率 10ns、内插小于 100ps，单发精度 ±20ns±0.1% 读值，平均或内插精度 ±1ns±0.1% 读值。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "T06 的触发语义是 EN 拉高启动、VOUT 涨到阈值停止，两个触发点定错一个，时间就全错。"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "20mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "200µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "35µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "300mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "200mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "200µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "4V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "-5 A",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "100µs",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "EN",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "VOUT",
+          "kind": "pin"
+        }
+      ]
+    }
+  ],
+  "testRefs": [],
+  "codeRefs": [],
+  "sourceRefs": [
+    {
+      "path": "src/data/stations.json",
+      "locator": "S11"
+    }
+  ]
+}

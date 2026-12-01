@@ -1,0 +1,233 @@
+{
+  "id": "b4-ms8000-hw",
+  "blockId": "b4",
+  "layer": "platform",
+  "platform": "MS8000",
+  "title": "MS8000 硬件通路与资源互斥",
+  "question": "",
+  "minutes": 9,
+  "status": "pending",
+  "blocks": [
+    {
+      "type": "takeaway",
+      "tone": "core",
+      "text": "PE 与 PPMU 共用物理开关二选一，BPMU 一开其他全得断。"
+    },
+    {
+      "type": "text",
+      "text": "DCBU64S 管数字波形和小直流，DPO16 子卡管供电还能外借高 8 路。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "DCBU64/DCBU64S 主板支持 200 MHz 时钟和 266 Mbps 数据率，自带 64 个数字通道和 64 个每脚独立的 PPMU（引脚精密测量单元），V2.0/V2.2 版本还带 8 个 +13V/25mA 高压驱动器（在 Pin Level 表设编程电压 Vph、上升时间 Tpr、限流 Iph）",
+        "扣在主板上的 DPO16 子卡不占机箱独立槽位，共有 16 路 DPS（器件电源）：DPS0~7 只能独立供电，DPS8~15 既能独立供电，又能变身 BPMU（板级测量单元）切给数字脚用（每路管 8 个 IO，如 DPS8 管 Chn0~7），其中 DPS8 还能切给 CTO 做加压测流或加流测压"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "13V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "25mA",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "PE 与 PPMU 共用物理开关二选一，BPMU 一开其他全得断。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "通道开关 RlyType 有 rlyPE、rlyPPMU、rlyBPMU、rlyDisconnect 四种状态",
+        "PE 和 PPMU 走的是同一个物理继电器，只是切换内部芯片工作模式，只能二选一",
+        "BPMU 与 DGS（地参考感应）同步动作，但因为它借用了高 8 路 DPS，所以开启 rlyBPMU 时必须把 PE/PPMU 和原独立 DPS 全部断开，且公用 Sense/DGS 补偿线虽能补回大电流线损，却会给高速 PE 信号带来阻抗不连续（注：不同手册对 BPMU/PMU 量程有 -2~+11V 或 -2~+12.5V、±200mA 与 -2~+10V、±500mA 的差异，用前须核对板卡版本）"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "11V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "12.5V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "200mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "500mA",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "多路电源并着供大电流时，只能留主通道一根 Sense 线盯电压。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "DPS 是每板 16 通道的非对称四象限电源，在 Pin Level 表配电平与上下电顺序，在 Channel Map 表配治具连线",
+        "最多允许同板、相邻的 8 路 DPS 并联（Ganged Connection），且通道编号最小的那一路做主控制通道",
+        "经过 Pogo Interface 接线时，各路 Force（输出线）并联接芯片 VCC，Guard（屏蔽线）并联后在芯片侧悬空，FRTN 和 DGS 都接芯片 GND，唯独 Sense（远端电压检测线）只能把主通道接到 VCC，所有从通道的 Sense 必须悬空"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "引脚",
+          "value": "GND",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "切电源模式必先设钳位再下电，PPMU 填周期倍数而 DPS 填频率。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "调用 DPS.SetMode 切换电流、高阻或电压模式时有三条红线：必须先设保护钳位（加流设钳压、加压设钳流）、必须在 SetVoltage 之前设、严禁不下电直接切换电流和电压模式",
+        "在采样参数上，PPMU.MeasureVoltage 的 sampleRate（范围 300~60000）填的是 50MHz 即 20ns 最小周期的倍数（填 300 代表采样间隔 6000ns）",
+        "而 DPS.meter.Strobe 的 sampleRate 填的是 1~20 kHz 的采样频率（strobeWait 默认 False，函数拼写若有出入以 IDE 头文件声明为准）"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "字符 M 专门卡高低比较电平中间的窗口，常用来测开短路或高阻。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "在 74LS138 的 MS8000D 测试工程中，按功能拆成了 FUNCTION、OS、VOH、VOL 四个 Pattern Set（测试向量集）",
+        "向量字符除了常见的 0、1、L、H、V、X 等，重点字符 M 代表引脚电压比上限 CmpH 低且比下限 CmpL 高（正好落在中间窗口内），常在 14 引脚移位向量中逐脚置 M 来检查开短路或三态窗口",
+        "执行向量调 PatRun 时，还可按需选每时钟域一条（默认 ResultModeDomain）、每向量文件一条（ResultModeModule）或整组取交集一条（ResultModeOne）来汇总结果"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "板卡与子卡分工：DCBU64S + DPO16",
+        "DCBU64/DCBU64S 主板：时钟 200 MHz、数据 266 Mbps，自带 64 个数字通道 + 64 个 per-pin PPMU，可插任意功能槽位。",
+        "DPO16 子卡（无独立槽位）：装在 DCBU64S/128S 上，共 16 路 DPS——DPS0~7 只能作独立电源，DPS8~15 既能独立供电，也能当 BPMU 切给数字通道（每路切 8 个 IO，如 DPS8 -> Chn0~7），其中 DPS8 还能切给 CTO 做 FVMI/FIMV。",
+        "高压数字通道（DCBU V2.0/V2.2）：板载 8 个高压驱动器（+13V / 25mA），在 Pin Level 表里配 Vph（编程电压）、Tpr（上升时间）、Iph（电流限制）。",
+        "继电器互斥铁律（RlyType）",
+        "RlyType 四个值：rlyPE、rlyPPMU、rlyBPMU、rlyDisconnect。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "PE 与 PPMU 是同一个物理继电器：只换芯片模式（数字源 vs 模拟 PMU 源），功能二选一。",
+        "BPMU 与 DGS 同步，但与 PE/PPMU、DPS 全互斥：连上 rlyBPMU 时 PE/PPMU 必须断开；另外公用 Sense/DGS 补偿线可挽回大电流线损，但会给高速 PE 通道引入阻抗不连续。",
+        "待确认冲突（Q06）：BPMU 文档写 -2~+11V（V2.0/2.2）或 -2~+12.5V（V2.3/128S）、±200mA，而另一张规格表写 PMU -2~+10V、±500mA，选型前须核对板卡版本。",
+        "DPS 并联（Ganged Connection）接线规则",
+        "DPS 是非对称四象限电源，每板 16 通道；电平与上下电顺序写在 Pin Level 表，DIB 布线写在 Channel Map 表。",
+        "最多 8 路 DPS 并联，必须同板、相邻，且最低通道号为主控制通道。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "经 Pogo Interface 接线铁律：Force 并联接 DUT VCC；Guard 并联后在 DUT 侧悬空；只有主通道 Sense 接 VCC（从通道 Sense 必须悬空）；主从两路的 FRTN 和 DGS 都接 DUT GND。",
+        "硬件 API 铁律与采样单位实证",
+        "mtsHdw.DPS.Pins(PinList).SetMode(mode)（dpsModeCurrent / HighImpedance / Voltage）三条红线：先设钳位（FI 设钳压、FV 设钳流）→ 必须在 SetVoltage 之前设 → 禁止不下电直接切电流/电压模式。",
+        "采样单位大不同（实证解决第 27 站 Q03）：PPMU.MeasureVoltage 的 sampleRate（300~60000）是 50MHz = 20ns 最小周期的倍数（填 300 = 6000ns）；而 DPS.meter.Strobe 的 sampleRate 是 1~20 kHz 采样频率（strobeWait 默认 False）。（注 Q07：帮助表 Format 与声明栏存在 MeasureVoltage/MeasureVoltages 与 sampleRatse 拼写差异，以 IDE 头文件为准。）",
+        "PatRun(StartLabel, mode)：ResultModeDomain（默认，每时钟域一条）、ResultModeModule（每 pat 文件一条）、ResultModeOne（整组取交集一条）；FlowResultVariable 头文件真实成员名为 ResultVarPass / ResultVarFail / ResultVarAll / ResultVarNone（默认）。",
+        "74LS138_MS8000D Pattern Sets 与象征字符 M"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "74LS138_MS8000D_1SITE_FT_TJW 工程挂有 FUNCTION、OS、VOH、VOL 四个 Pattern Set。",
+        "象征性字符集除了 0/1/L/H/V/X/D/E/-，红框重点是 M：比 CmpH 低并且比 CmpL 高（即落在上下比较窗口之间），在 14 引脚移位向量里逐脚置 M 做开短路/三态窗口校验。"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "13V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "25mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "11V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "12.5V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "200mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "500mA",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "GND",
+          "kind": "pin"
+        }
+      ]
+    }
+  ],
+  "testRefs": [],
+  "codeRefs": [],
+  "sourceRefs": [
+    {
+      "path": "src/data/stations.json",
+      "locator": "S28"
+    }
+  ]
+}

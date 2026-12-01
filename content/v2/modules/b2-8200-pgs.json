@@ -1,0 +1,247 @@
+{
+  "id": "b2-8200-pgs",
+  "blockId": "b2",
+  "layer": "platform",
+  "platform": "STS8200",
+  "title": "软件、PGS 与工程入口",
+  "question": "",
+  "minutes": 8,
+  "status": "pending",
+  "blocks": [
+    {
+      "type": "takeaway",
+      "tone": "core",
+      "text": "测试计划就是 T01 到 T07 排好队的函数流水线。"
+    },
+    {
+      "type": "text",
+      "text": "写代码、查硬件、跑量产分在三个独立窗口里干活，测前先通硬件，改码前必关执行界面。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Control（系统控制）是第一关，用来确认主机、板卡以及测试盒、Handler 卡、GPIB 卡的握手连接状态",
+        "PGSEdit 是敲 C/C++ 代码、编排测试计划的编辑器",
+        "TestUI 是真正跑测试流程、按工位展示结果的运行界面",
+        "注意每次回 PGSEdit 改代码前要先关掉 TestUI，否则程序还被占用，新改的逻辑不会生效"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "测试计划就是 T01 到 T07 排好队的函数流水线，每个函数里面再拆出具体的测量小项。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "一份完整测试计划由 T01–T07 按顺序串成，从头跑到尾才算测完一颗料",
+        "单个测试项对应一个测试函数加一组 CParam 参数对象（比如 T02 静态电流函数里细分为 iq_noload 空载、iq_load 带载、iq_shdn 关断三小项）",
+        "代码套路很固定：先调 StsGetParam 取出参数，量出结果并做完单位系数换算（如 T02、T03、T05），最后调 SetTestResult(工位号, 0, 数值) 上报，单子单元芯片的第 2 个参数恒填 0"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "API",
+          "value": "StsGetParam",
+          "kind": "api"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "代码里 SetTestResult 交上去的只是「实测考了多少分」，及不及格要靠限值表另外判卷。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "新手常以为上报函数自带卡控，其实 SetTestResult 只负责把算好单位的实测数值递交上去",
+        "真正的上下限卡控和分 Bin（把芯片分进良品盒或不同不良品盒），是由系统的 TestLimit 环节拿实测值对比标准上下限来完成的"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "多工位同时测几颗芯片时，要在硬件配置里把板卡通道认领到对应工位名下，并用 -1 收尾。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "工程代码的 HardWareCfg 函数专门用 StsSetModuleToSite 把板卡通道绑给各工位（Site），参数末尾必须写 -1 代表通道列表结束",
+        "例如双工位工程里，FPVI10 把通道 0、1 绑给 SITE_1，通道 2、3 绑给 SITE_2",
+        "FOVI 把通道 0 绑给 SITE_1，把通道 8 绑给 SITE_2"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "API",
+          "value": "StsSetModuleToSite",
+          "kind": "api"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "除了跑通主流程，量产还得靠单步抓虫、良率看盘、板卡自校准和自动上下料机台打配合。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "某一步卡住不过时，用「调试工具」单独跑这一项找病根，省去整轮重跑",
+        "「数据分析」用来看数据分布与良率（相当于 T861 里的分 bin 和 data_log 统计）",
+        "「自检校准」保证板卡读数不飘（像 DVI400 的校准数据就存在板卡自身上）",
+        "「Handler 设置」用来对接自动分选机 Handler（标配 Handler 卡）或晶圆探针台 Prober（选配 GPIB 通信卡）"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Control",
+        "是软件介绍里的系统控制一环，先确认主机与板卡状态，再进入测试。",
+        "与测试盒、Handler 卡、GPIB 卡等接口卡的连接状态都在这一层打通。",
+        "TestUI",
+        "是跑测试、看结果的执行界面，测试流程在这里按顺序跑完。",
+        "结果按工位上报：代码里是 SetTestResult(工位号, 0, 数值)，单子单元时第 2 个参数恒为 0。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "改码前要先关 TestUI，否则程序可能还被执行界面占用，改动不生效。",
+        "PGSEdit",
+        "是编测试程序、编测试计划的编辑器，测试计划就是 T01–T07 这样一串测试函数的顺序流。",
+        "每个测试项在代码里先用 StsGetParam 取到 CParam，再用 SetTestResult 上报结果。",
+        "调试工具与数据分析",
+        "调试工具用于单项调试、定位某一步为什么不通过，而不是整轮重跑。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "数据分析用于看结果分布与良率；对应 T861 的分 bin / data_log 环节，知识库里标注为待查（PAT 方向）。",
+        "校准与 Handler 设置",
+        "自检校准保证板卡读数准确；DVI400 这类板卡的校准数据保存在本板上。",
+        "Handler 设置对接 Handler 与 Prober：Handler 卡为标配，Prober 用的 GPIB 卡为选配。",
+        "测试计划、测试项、限值、工位怎么组织",
+        "测试计划：T01–T07 按顺序组成的一条流程，跑完才算一轮完整测试。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "测试项：一个函数加一组 CParam，如 T02 的 iq_noload、iq_load、iq_shdn。",
+        "限值：上报值本身不是限值，限值判定用 TestLimit 做上下限判定、分 Bin。",
+        "工位：用 StsSetModuleToSite 把模块通道绑到工位，如 FPVI10 的 SITE_1 绑 0、1，SITE_2 绑 2、3，FOVI 的 SITE_2 绑 8，通道列以 -1 结尾。"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "API",
+          "value": "StsGetParam",
+          "kind": "api"
+        },
+        {
+          "label": "API",
+          "value": "StsSetModuleToSite",
+          "kind": "api"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "硬件查板卡能力，编程查函数调用，软件查界面操作。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "在STS8200体系里，硬件手册说明哪块板卡能测以及对应的量程和单位",
+        "编程手册说明控制函数该怎么调",
+        "软件手册则用来查PGS、校准、数据分析或Inline QA（量产过程中抽检已通过芯片做追加检查的功能）等界面在哪里配置和看结果"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "读工程先定位实际绑定的板卡通道，再去对应章节查资料。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "翻看TLV70233的T04或T06等现成工程时，第一步是在资源绑定里查清实际调用了哪块板卡、哪个通道和哪个SITE（测试工位），随后再去该板卡对应的手册章节核对测量条件与日志单位，T04和T06真正用的板卡一律以代码为准"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "机台编程常把触发测量动作和读取测量数值拆成两个函数。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "以ZMU板卡的参考示例来说，Measure()只负责让硬件执行测量动作，GetMeasResult()才负责按指定的结果类型把测出来的数取回程序里",
+        "借助这个例子可以快速练会区分开始测量与取得结果两步操作"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "不同板卡可能有同名API，参数和返回单位都得看板卡对象。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "同叫Measure的函数放在另一种板卡类里，参数要求可能完全不同",
+        "同样地，GetMeasResult()返回的数值单位也取决于板卡对象和结果类型，例如ZMU电容测量示例返回的是电容单位F（法拉），不能盲目当成电压伏特去比对"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "培训课件与手册函数原型对不上时，先核对并记下双方版本号。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "本机手册索引对应的版本分别是中文硬件Rev3.31、编程Rev3.55和软件1.0.9",
+        "平时学习或调试如果碰到课件里的写法和手册API原型冲突，不要凭猜测硬改，先把两个版本号都记录下来以便核验"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "先确定是哪块板",
+        "在工程的资源绑定里找实际使用的板卡、通道与 SITE。读板卡章节时特别留意量程和单位，再去同名 API 章节查原型。",
+        "例如 ZMU 的参考示例把 Measure() 和 GetMeasResult() 分开。前者执行测量，后者按结果类型取数。同名的 Measure 放在另一种板卡类里，参数可能不同。",
+        "再核软件与版本",
+        "在 PGS、校准、数据分析或 Inline QA 中找不到某个界面时，去对应软件章节。Inline QA 示例讲量产中抽取已通过器件追加检查。",
+        "本机手册索引给出中文硬件 Rev3.31、编程 Rev3.55 和软件 1.0.9。课件与原型冲突时，把两个版本记下来。"
+      ]
+    }
+  ],
+  "testRefs": [],
+  "codeRefs": [],
+  "sourceRefs": [
+    {
+      "path": "src/data/stations.json",
+      "locator": "S14"
+    },
+    {
+      "path": "src/data/stations.json",
+      "locator": "S25"
+    }
+  ]
+}

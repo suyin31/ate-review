@@ -12,7 +12,7 @@ export type PlanItem = Omit<DueCard, 'due'> & { reason: 'due' | 'weak' | 'new'; 
 
 function dueCards(progress: Progress, now: Date): DueCard[] {
   return Object.entries(progress.cards)
-    .filter(([, card]) => Date.parse(card.due) <= now.getTime())
+    .filter(([key, card]) => !key.startsWith('module:') && Date.parse(card.due) <= now.getTime())
     .sort(([, a], [, b]) => Date.parse(a.due) - Date.parse(b.due))
     .map(([key, card]) => ({ key, type: key.startsWith('st:') ? 'station' : 'quiz',
       ref: key.slice(key.indexOf(':') + 1), due: card.due }))
@@ -20,7 +20,7 @@ function dueCards(progress: Progress, now: Date): DueCard[] {
 export const getDueCards = (now = new Date()) => dueCards(loadProgress(), now)
 
 export function ratingPatch(p: Progress, key: string, rating: Grade, now: Date): Pick<Progress, 'cards' | 'events'> {
-  if (!/^(st:S\d+|q:S\d+:\d+)$/.test(key) || ![Rating.Again, Rating.Hard, Rating.Good, Rating.Easy].includes(rating))
+  if (!/^(st:S\d+|q:S\d+:\d+|module:[a-z0-9-]+)$/.test(key) || ![Rating.Again, Rating.Hard, Rating.Good, Rating.Easy].includes(rating))
     throw new Error('卡片编号或评分无效')
   const old = p.cards[key]
   const card: Card = old ? { ...old, due: new Date(old.due), last_review: old.last_review ? new Date(old.last_review) : undefined } : createEmptyCard(now)

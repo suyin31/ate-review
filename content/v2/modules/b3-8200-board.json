@@ -1,0 +1,229 @@
+{
+  "id": "b3-8200-board",
+  "blockId": "b3",
+  "layer": "platform",
+  "platform": "STS8200",
+  "title": "1SITE 原理图与测试板交付",
+  "question": "",
+  "minutes": 6,
+  "status": "pending",
+  "blocks": [
+    {
+      "type": "takeaway",
+      "tone": "core",
+      "text": "被测芯片 6 个引脚通过连接器接入 8200 板卡。"
+    },
+    {
+      "type": "text",
+      "text": "被测芯片 6 个引脚通过连接器接入 8200 板卡，板上还配齐了滤波电容、上拉电阻和继电器辅助电源。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "芯片经 PIU/PISITE 连接器连入 STS8200：VDD 走 FPVI10 通道 0（通道 1 声明为 PULLUP1）并就近接 0.1μF/50V 旁路电容滤除杂波",
+        "SCL、SDA、ADD1、ADD0、PULLUP2 依次接 FOVI 通道 0 至 4（F/S 四线制，即驱动线与采样线分开）",
+        "数字通信与控制用到 DIO 通道 0 和 CBIT128",
+        "SCL/SDA 配 4.7k 上拉电阻（原理图值，成测用 4.7 kΩ±1%），板上另备 +5V/12V/-15V 供继电器驱动等使用"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "50V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "4.7 kΩ",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "12V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "-15V",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "SCL",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "SDA",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "变地址测试靠四线制与继电器切换引脚状态，切线遵守继电器三态，改完必须复位才生效。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "ADD1 和 ADD0 采用 ADD1F/ADD1S、ADD0F/ADD0S 四线接入，配合 K2（ADD1 接 FOVI2）、K3（ADD0 接 FOVI3）以及 K1（切换 SDA 至 DIO0/FPVI1、SCL 至 DIO1/FOVI0）和 CBIT 通道切换接 V+、GND 或悬空",
+        "动作时序遵守继电器三态规则：要读数用 FI 0（灌零电流），不读数才执行 RELAY_OFF 断开，防止带电硬切烧蚀触点",
+        "地址脚改完接法后必须发复位或掉电，芯片内部才会更新地址"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "引脚",
+          "value": "SDA",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "SCL",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "GND",
+          "kind": "pin"
+        },
+        {
+          "label": "标志",
+          "value": "RELAY_OFF",
+          "kind": "flag"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "测试板按 A、B、C 三区严格管控走线与摆件，整板总长必须控制在 25cm 以内。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "头部 A 区顶层（top 层）严禁布线、严禁放任何元器件",
+        "头部 B 区底层（bottom 层）禁放任何器件，顶层允许放贴片器件，温度基准可放在板子最头部",
+        "头部以外的 C 区摆放器件不受限制",
+        "若需加大尺寸，须严格按尺寸图向右增加绿色区域长度，且整块测试板（Dut Board）总长度要小于 25cm"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "GX100 采用微小的 SOT-23-6 封装，良好的热耦合与前端基准布局决定了成测温差判定的可信度。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "芯片为 2.90 mm × 1.60 mm 的 SOT-23-6 封装（焊盘标记为 PASOT2606L 系列）",
+        "按规格书要求，芯片须靠近被监控热源做好热耦合（让热量顺畅传导），测空气或表面温度时封装与引线要和环境温度隔离，涂抹导热粘合剂能提升表面测温精度",
+        "将温度基准放在板子最头部，正是为了让它与被测芯片的热环境尽量一致，使成测 |T-Ta| 温差判定更可靠"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "1SITE 连接结构（以原理图为准）",
+        "DUT 6 脚经 PIU/PISITE 连接器接 8200 资源：VDD 走 FPVI，地址脚与数据线走 FOVI（F/S 四线）。",
+        "ADD1/ADD0 用 F/S 四线（ADD1F/ADD1S、ADD0F/ADD0S）接入：变地址测试时靠切换接法实现接 V+/GND/悬空，切换后必须复位或掉电才更新地址。",
+        "SCL/SDA 上拉 4.7k（原理图值；成测用 4.7 kΩ±1%）；VDD 旁路 0.1μF/50V；板上另有 +5V/12V/-15V（继电器驱动等辅助电源）。",
+        "K1/K2 继电器与 CBIT 通道参与切换；切换时序遵守继电器三态：要读数用 FI 0、不要读数才 RELAY_OFF，杜绝热切换烧蚀触点。",
+        "板卡资源声明（BGS 代码参考，20261029）：FPVI10 VDD(0)、PULLUP1(1)；FOVI SCL(0)、SDA(1)、ADD1(2)、ADD0(3)、PULLUP2(4)；DIO dio(0)；CBIT128 cbit。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "继电器映射（同批照录）：K1：SDA→DIO0、FPVI1，SCL→DIO1、FOVI0（注释 FPVI1 与声明 PULLUP1(1) 的简写差异待确认）；K2：ADD1→FOVI2；K3：ADD0→FOVI3。",
+        "注：原理图提取为网表式文本，细部走线与通道号以原图为准；此处只写可核实的连接关系。",
+        "制板四条要求（制板要求.txt 原文）",
+        "头部 A 区域：top 层禁止布线，禁止放任何元器件。",
+        "头部 B 区域：bottom 层禁止放任何元器件，top 层可以放贴片元器件；温度基准可放置在板子最头部位置。",
+        "头部区域外（C 区域）：可以放任何元器件，不受限制。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "加大尺寸：严格按尺寸图形状，向右增大绿色区域的长度；Dut Board 总长度要小于 25cm。",
+        "封装与热耦合",
+        "SOT-23-6，2.90 mm × 1.60 mm；制板标准 PDF 多为图形，文字仅 footprint 标记（PASOT2606L 系列），贴装以原图为准。",
+        "热耦合（规格书 p.15）：芯片须放在被监控热源附近并良好布局热耦合；测空气或表面温度时，封装与引线应与环境温度隔离；导热粘合剂有助于精确表面温度测量。",
+        "温度基准放板子最头部（B 区规则），与“贴近热源”同一逻辑：基准与 DUT 的热环境越一致，成测的 \\|T-Ta\\| 判定越可信。"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "4.7 kΩ",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "50V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "12V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "-15V",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "GND",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "SCL",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "SDA",
+          "kind": "pin"
+        },
+        {
+          "label": "标志",
+          "value": "RELAY_OFF",
+          "kind": "flag"
+        }
+      ]
+    }
+  ],
+  "testRefs": [],
+  "codeRefs": [],
+  "sourceRefs": [
+    {
+      "path": "src/data/stations.json",
+      "locator": "S19"
+    }
+  ]
+}

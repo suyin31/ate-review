@@ -1,0 +1,457 @@
+{
+  "id": "b2-principle",
+  "blockId": "b2",
+  "layer": "chip",
+  "platform": null,
+  "title": "LDO 原理与 TLV70233 引脚（反馈环、电容、失效模式）",
+  "question": "",
+  "minutes": 7,
+  "status": "pending",
+  "blocks": [
+    {
+      "type": "takeaway",
+      "tone": "core",
+      "text": "LDO 就是靠一条负反馈环不断纠偏的线性稳压器。"
+    },
+    {
+      "type": "text",
+      "text": "LDO 靠消耗多余电压换取干净低噪的输出，和主打高效率的开关电源各有所长。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "LDO 用内部调整管硬扛输入与输出的电压差，压差乘以电流全部变成热量散掉，压差和电流越大越烫，但优点是输出极其干净，例如 3.3 V、300 mA 的 TLV70233 在 1 kHz 下电源抑制比（PSRR，衡量挡住输入纹波的能力）典型值达 68 dB，输出噪声典型值仅 48 µVrms，适合小电流精密模拟供电",
+        "而开关电源靠高速开关拼凑目标电压，效率高、发热小，但自带开关噪声，适合大电流高效率场合"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "3.3 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "300 mA",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "调整管、基准源、采样电阻网和误差放大器手拉手组成负反馈环，把输出死死钉在 3.3 V。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "LDO 内部由四件套闭环工作：调整管（充当水阀的 MOS 管，靠栅极电压控制开度）、基准源（约 1.2 V 且不随温度和电源波动的标尺 Vref）、反馈采样网络（用分压电阻按比例采回输出电压，满足公式 VOUT = (Rs + Rf) / Rs × Vref）以及误差放大器（比对采样电压与基准源的差值去调阀门）",
+        "只要在 2～5.5 V 输入范围内正常工作，这个环路就实时纠偏保证 ±2% 输出精度，自身空载静态电流 IGND 典型值 35 µA（上限 55 µA），关断电流 ISHDN 典型值 400 nA（另一条件上限 2 µA）"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "3.3 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.2 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5.5 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "35 µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "55 µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2 µA",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "VOUT",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "不用死记硬背名词，欠压锁定、压差、调整率和限流全都是反馈环在不同边界条件下的自然反应。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "输入太低环路点不着火就关断输出，叫 UVLO（欠压锁定），实测 VIN 上升到 1.938 V 才开启、降到 1.684 V 才关断，中间约 0.25 V 差值是内部比较器故意留的防抖迟滞",
+        "阀门全开仍需留一点最小电压落差才控得住输出，叫压差（Dropout），实测约 204.318 mV",
+        "输入或负载变化时环路纠偏越快输出漂移越小，实测线性调整率 LNR 仅 0.019～0.057 mV、负载调整率 LDR 为 13.4～13.9 mV",
+        "负载电流冲进限流区（手册 320～860 mA，典型值 500 mA），限流环就会接管并强行关小调整管自保"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "1.938 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.684 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.25 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "860 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "500 mA",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "VIN",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "看懂输入斜坡与输出波形的对应关系，就能直接对上工程里 T02 到 T06 每段的测试方法。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "T02 电流段测环路自身耗电与漏电，实测空载约 35 µA、带载 324～345 µA、关断约 0.9 µA",
+        "T03 压差段把 VIN 降到 3.234 V 并抽载 300 mA，拿实测 VIN 减实测 VOUT 算出 204.318 mV",
+        "T04 阈值段盯着斜坡扫描中 VOUT 跨过 1.0 V 的瞬间反查对应输入或使能电压，测得 VIN_H 1.938 V、VIN_L 1.684 V、VEN_H 0.704 V、VEN_L 0.583 V",
+        "T05 限流段核实终值 510 / 590，用判据「I_VIN + 0.01 A 小于负载电流绝对值」捕捉输入电流不再跟涨的限流接管拐点",
+        "T06 启动段测 EN 跳变后 VOUT 爬到 3.3 V 的耗时（挂负载会分走充电电流而变慢，实测落在 70～130 µs）"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "35 µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "345 µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.9 µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "3.234 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "300 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.0 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.938 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.684 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.704 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.583 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.01 A",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "3.3 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "130 µs",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "VIN",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "VOUT",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "EN",
+          "kind": "pin"
+        },
+        {
+          "label": "标志",
+          "value": "VIN_H",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "VIN_L",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "VEN_H",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "VEN_L",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "I_VIN",
+          "kind": "flag"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "实战中要分清额定带载能力与限流保护点，也要分清手册保证值与机台历史经验窗口。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "TLV70233 标称的 300 mA 是保证稳压质量的额定最大输出电流，真正的限流保护点在更高的 320～860 mA 区间",
+        "T06 启动时间手册只给了典型值 100 µs，实测套用的 70～130 µs 是 T861 机台留下的历史工程窗口而非手册保证值",
+        "另外 T01 和 T07 的开短路测试只是给芯片引脚做通路体检，和内部 LDO 负反馈环原理没有直接关系"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "300 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "860 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "100 µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "130 µs",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "电源家族：先分清 LDO 和开关电源",
+        "LDO 靠调整管耗掉多余电压来稳压，输出干净、噪声低，但压差乘以电流都变成热，压差越大、电流越大发热越厉害。",
+        "开关电源靠高速开关拼凑目标电压，效率高、发热小，代价是输出带开关噪声。",
+        "精密模拟、小电流场合选 LDO，大电流、高效率场合选开关电源；TLV70233 是 3.3 V、300 mA 的 LDO。",
+        "LDO 四件套",
+        "调整管：一个 MOS 管，像水阀，栅极电压决定开多大。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "基准源：约 1.2 V 的恒定参考，像一把刻度尺，不随温度和电源变化。",
+        "误差放大器：不停比较输出采样和基准，差多少就去拧阀门多少。",
+        "反馈采样网络：把输出电压按比例采回来，送给误差放大器；输出满足 VOUT = (Rs + Rf) / Rs × Vref。",
+        "负反馈环：核心就这一个环",
+        "链路是：输出被采样，送回误差放大器，和基准比较，差值去调调整管，输出被拉回目标。",
+        "这个环每时每刻都在纠偏，所以输入晃、负载变，输出都稳在 3.3 V。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "记住这个环，后面所有行为都不用死记：都是环在不同条件下的表现。",
+        "五大行为的成因：全从这个环推出",
+        "UVLO（欠压锁定）：输入太低，环根本点不起来，输出干脆关掉，免得半死不活；实测 VIN 上升到 1.938 V 才点火，下降到 1.684 V 才熄火，两者差约 0.25 V，是比较器故意留的防抖迟滞，不是测量误差。",
+        "Dropout（压差）：阀门全开也需要一点落差才能调得动；实测约 204.318 mV，意思是 VIN 必须比 VOUT 高至少这么多，环才控得住。",
+        "线性 / 负载调整率：输入变、负载变时输出漂移了多少，环纠偏越快，漂移越小；实测 LNR 只有 0.019～0.057 mV，LDR 为 13.4～13.9 mV。",
+        "限流折返：负载电流涨到限流点，限流环接管，调整管被强行关小，芯片自保；规格书限流 320～860 mA，典型值 500 mA。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "关键规格数字（TLV70233，课本表）",
+        "输入范围 2～5.5 V，输出精度 ±2%，启动时间典型值 100 µs。",
+        "静态电流 IGND 典型值 35 µA、上限 55 µA，关断电流 ISHDN 典型值 400 nA、另一条件上限 2 µA。",
+        "PSRR 在 1 kHz 时典型值 68 dB，输出噪声典型值 48 µVrms。",
+        "波形怎么读：讲的都是环的故事",
+        "VIN 斜坡是喂进去的条件，VOUT 波形是环的反应；VOUT 在哪个 VIN 点抬起来就是 UVLO 开点，在哪掉下去就是 UVLO 关点。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "EN 阶跃后 VOUT 爬到 3.3 V 花多久就是启动时间，挂负载变慢是因为充电电流被负载分走了。",
+        "负载拉到拐点后输入电流不再跟涨，就是限流环接管的标志。"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "3.3 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "300 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.2 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.938 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.684 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.25 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "860 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "500 mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5.5 V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "100 µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "35 µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "55 µA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2 µA",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "VOUT",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "VIN",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "EN",
+          "kind": "pin"
+        }
+      ]
+    }
+  ],
+  "testRefs": [],
+  "codeRefs": [],
+  "sourceRefs": [
+    {
+      "path": "src/data/stations.json",
+      "locator": "S08"
+    }
+  ]
+}

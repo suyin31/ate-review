@@ -23,7 +23,7 @@ export default function Settings() {
   </article>
 }
 
-function AiCard() {
+export function AiCard() {
   const [saved, setSaved] = useState(loadAiSettings)
   const [form, setForm] = useState(saved)
   const [showKey, setShowKey] = useState(false)

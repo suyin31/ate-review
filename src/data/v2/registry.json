@@ -1,0 +1,552 @@
+{
+  "blocks": [
+    {
+      "id": "b1",
+      "title": "基础知识与专业名词",
+      "subtitle": "",
+      "order": 1
+    },
+    {
+      "id": "b2",
+      "title": "芯片 1：LDO（通用原理 + TLV70233）",
+      "subtitle": "",
+      "order": 2
+    },
+    {
+      "id": "b3",
+      "title": "芯片 2：GX100 & GX1831",
+      "subtitle": "",
+      "order": 3
+    },
+    {
+      "id": "b4",
+      "title": "芯片 3：74LS138",
+      "subtitle": "",
+      "order": 4
+    },
+    {
+      "id": "b5",
+      "title": "量产数据分析实战",
+      "subtitle": "",
+      "order": 5
+    }
+  ],
+  "modules": [
+    {
+      "id": "a-chain",
+      "blockId": "b1",
+      "layer": "chip",
+      "platform": null,
+      "title": "测试链与规格判据",
+      "question": "怎么区分 DUT 异常与测试系统异常？判读数前要抄哪些条件、单位、上下限？",
+      "order": 1,
+      "legacyStationOrders": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "a-parts",
+      "blockId": "b1",
+      "layer": "chip",
+      "platform": null,
+      "title": "元器件与测试板接线",
+      "question": "开漏端释放时哪条支路把引脚拉高？怎么从接口追到 DUT 引脚？",
+      "order": 2,
+      "legacyStationOrders": [
+        1
+      ]
+    },
+    {
+      "id": "a-meter",
+      "blockId": "b1",
+      "layer": "chip",
+      "platform": null,
+      "title": "仪表与源测模式",
+      "question": "施加什么、读什么？量程与保护限值差在哪？",
+      "order": 3,
+      "legacyStationOrders": [
+        2,
+        11
+      ]
+    },
+    {
+      "id": "a-timing",
+      "blockId": "b1",
+      "layer": "chip",
+      "platform": null,
+      "title": "等待、边沿与触发",
+      "question": "继电器刚切换就取样会读到什么？启动时间起止是哪两个边沿？",
+      "order": 4,
+      "legacyStationOrders": [
+        11
+      ]
+    },
+    {
+      "id": "a-c",
+      "blockId": "b1",
+      "layer": "chip",
+      "platform": null,
+      "title": "用 C 读懂工位循环",
+      "question": "循环下标一变，结果写进哪个数组元素？",
+      "order": 5,
+      "legacyStationOrders": [
+        5
+      ]
+    },
+    {
+      "id": "a-msl",
+      "blockId": "b1",
+      "layer": "chip",
+      "platform": null,
+      "title": "MSL 七段式",
+      "question": "哪句建条件、哪句采样、哪句撤激励？顺序换了坏在哪？",
+      "order": 6,
+      "legacyStationOrders": [
+        6
+      ]
+    },
+    {
+      "id": "a-debug",
+      "blockId": "b1",
+      "layer": "chip",
+      "platform": null,
+      "title": "从异常读数定位故障",
+      "question": "单工位异常怎样换位复测区分器件与工位？",
+      "order": 7,
+      "legacyStationOrders": [
+        12
+      ]
+    },
+    {
+      "id": "a-terms",
+      "blockId": "b1",
+      "layer": "chip",
+      "platform": null,
+      "title": "ATE 名词速查",
+      "question": "DUT / SITE / OS / PGS / Bin / Yield 各指什么？",
+      "order": 8,
+      "legacyStationOrders": []
+    },
+    {
+      "id": "b2-principle",
+      "blockId": "b2",
+      "layer": "chip",
+      "platform": null,
+      "title": "LDO 原理与 TLV70233 引脚（反馈环、电容、失效模式）",
+      "question": "",
+      "order": 1,
+      "legacyStationOrders": [
+        8
+      ]
+    },
+    {
+      "id": "b2-tests",
+      "blockId": "b2",
+      "layer": "chip",
+      "platform": null,
+      "title": "七项测试项与物理意义（跨机台通用）",
+      "question": "",
+      "order": 2,
+      "legacyStationOrders": [
+        9
+      ]
+    },
+    {
+      "id": "b2-t861-entry",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "T861",
+      "title": "从工程入口追到工位结果",
+      "question": "",
+      "order": 3,
+      "legacyStationOrders": [
+        23
+      ]
+    },
+    {
+      "id": "b2-t861-os",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "T861",
+      "title": "T01 OS 与 T02/T03 静态量测",
+      "question": "",
+      "order": 4,
+      "legacyStationOrders": [
+        9,
+        23
+      ]
+    },
+    {
+      "id": "b2-t861-uvlo",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "T861",
+      "title": "T04 UVLO 与 T05 限流",
+      "question": "",
+      "order": 5,
+      "legacyStationOrders": [
+        9
+      ]
+    },
+    {
+      "id": "b2-t861-startup",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "T861",
+      "title": "T06 启动计时与 T07 复盘",
+      "question": "",
+      "order": 6,
+      "legacyStationOrders": [
+        9,
+        10
+      ]
+    },
+    {
+      "id": "b2-8200-pgs",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "STS8200",
+      "title": "软件、PGS 与工程入口",
+      "question": "",
+      "order": 7,
+      "legacyStationOrders": [
+        14,
+        25
+      ]
+    },
+    {
+      "id": "b2-8200-channels",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "STS8200",
+      "title": "板卡、工位与通道",
+      "question": "",
+      "order": 8,
+      "legacyStationOrders": [
+        13
+      ]
+    },
+    {
+      "id": "b2-8200-loop",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "STS8200",
+      "title": "源测闭环与结果回填",
+      "question": "",
+      "order": 9,
+      "legacyStationOrders": [
+        15,
+        26
+      ]
+    },
+    {
+      "id": "b2-8200-cbit",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "STS8200",
+      "title": "CBIT 继电器通路",
+      "question": "",
+      "order": 10,
+      "legacyStationOrders": [
+        13
+      ]
+    },
+    {
+      "id": "b2-8200-migrate",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "STS8200",
+      "title": "七项迁移对照（T861→8200）",
+      "question": "",
+      "order": 11,
+      "legacyStationOrders": [
+        9,
+        15
+      ]
+    },
+    {
+      "id": "b2-8200-uvlo",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "STS8200",
+      "title": "T04 四阈值与软扫/硬扫",
+      "question": "200 点 AWG 斜坡和 36 点软扫等价吗？TRIG_RESULT 怎么反查电压？",
+      "order": 12,
+      "legacyStationOrders": [
+        9,
+        16
+      ]
+    },
+    {
+      "id": "b2-8200-bringup",
+      "blockId": "b2",
+      "layer": "platform",
+      "platform": "STS8200",
+      "title": "首轮实机排障（触发兜底、PGS 空值、工位）",
+      "question": "",
+      "order": 13,
+      "legacyStationOrders": [
+        10,
+        16
+      ]
+    },
+    {
+      "id": "b3-chip-structure",
+      "blockId": "b3",
+      "layer": "chip",
+      "platform": null,
+      "title": "GX100 内部结构与测温原理",
+      "question": "",
+      "order": 1,
+      "legacyStationOrders": [
+        17
+      ]
+    },
+    {
+      "id": "b3-chip-i2c",
+      "blockId": "b3",
+      "layer": "chip",
+      "platform": null,
+      "title": "GX100 引脚、地址与 I²C 帧",
+      "question": "",
+      "order": 2,
+      "legacyStationOrders": [
+        17,
+        20
+      ]
+    },
+    {
+      "id": "b3-chip-1wire",
+      "blockId": "b3",
+      "layer": "chip",
+      "platform": null,
+      "title": "GX1831 与 1-Wire 单总线",
+      "question": "",
+      "order": 3,
+      "legacyStationOrders": [
+        21
+      ]
+    },
+    {
+      "id": "b3-chip-open-drain",
+      "blockId": "b3",
+      "layer": "chip",
+      "platform": null,
+      "title": "开漏、上拉与总线电气",
+      "question": "",
+      "order": 4,
+      "legacyStationOrders": [
+        1,
+        20,
+        21
+      ]
+    },
+    {
+      "id": "b3-plan-bgs",
+      "blockId": "b3",
+      "layer": "chip",
+      "platform": null,
+      "title": "成测方案：电流与温度测什么",
+      "question": "",
+      "order": 5,
+      "legacyStationOrders": [
+        18
+      ]
+    },
+    {
+      "id": "b3-plan-addr",
+      "blockId": "b3",
+      "layer": "chip",
+      "platform": null,
+      "title": "变地址与 T02 电流",
+      "question": "",
+      "order": 6,
+      "legacyStationOrders": [
+        18
+      ]
+    },
+    {
+      "id": "b3-plan-temp",
+      "blockId": "b3",
+      "layer": "chip",
+      "platform": null,
+      "title": "温度换算与温差判定",
+      "question": "",
+      "order": 7,
+      "legacyStationOrders": [
+        18
+      ]
+    },
+    {
+      "id": "b3-8200-pattern",
+      "blockId": "b3",
+      "layer": "platform",
+      "platform": "STS8200",
+      "title": "用 DIO 画 I²C / 1-Wire Pattern",
+      "question": "",
+      "order": 8,
+      "legacyStationOrders": [
+        20,
+        21
+      ]
+    },
+    {
+      "id": "b3-8200-bgs-code",
+      "blockId": "b3",
+      "layer": "platform",
+      "platform": "STS8200",
+      "title": "BGS 框架与测试代码",
+      "question": "",
+      "order": 9,
+      "legacyStationOrders": [
+        18
+      ]
+    },
+    {
+      "id": "b3-8200-board",
+      "blockId": "b3",
+      "layer": "platform",
+      "platform": "STS8200",
+      "title": "1SITE 原理图与测试板交付",
+      "question": "",
+      "order": 10,
+      "legacyStationOrders": [
+        19
+      ]
+    },
+    {
+      "id": "b4-chip-truth",
+      "blockId": "b4",
+      "layer": "chip",
+      "platform": null,
+      "title": "74LS138 真值表与引脚",
+      "question": "",
+      "order": 1,
+      "legacyStationOrders": [
+        22
+      ]
+    },
+    {
+      "id": "b4-chip-dcac",
+      "blockId": "b4",
+      "layer": "chip",
+      "platform": null,
+      "title": "DC/AC 特性与功能向量",
+      "question": "",
+      "order": 2,
+      "legacyStationOrders": [
+        22,
+        29
+      ]
+    },
+    {
+      "id": "b4-plan-vectors",
+      "blockId": "b4",
+      "layer": "chip",
+      "platform": null,
+      "title": "功能向量与 DC 判据的通用做法",
+      "question": "",
+      "order": 3,
+      "legacyStationOrders": [
+        22
+      ]
+    },
+    {
+      "id": "b4-s100-intro",
+      "blockId": "b4",
+      "layer": "platform",
+      "platform": "S100",
+      "title": "从模拟机到数字机（Logic / PE / TimeSet / Pattern）",
+      "question": "",
+      "order": 4,
+      "legacyStationOrders": [
+        22
+      ]
+    },
+    {
+      "id": "b4-s100-projects",
+      "blockId": "b4",
+      "layer": "platform",
+      "platform": "S100",
+      "title": "五套 1SITE 工程对照",
+      "question": "",
+      "order": 5,
+      "legacyStationOrders": [
+        22
+      ]
+    },
+    {
+      "id": "b4-ms8000-hw",
+      "blockId": "b4",
+      "layer": "platform",
+      "platform": "MS8000",
+      "title": "MS8000 硬件通路与资源互斥",
+      "question": "",
+      "order": 6,
+      "legacyStationOrders": [
+        28
+      ]
+    },
+    {
+      "id": "b4-ms8000-limit",
+      "blockId": "b4",
+      "layer": "platform",
+      "platform": "MS8000",
+      "title": "C++ 内存模型与 TestLimit 多工位",
+      "question": "",
+      "order": 7,
+      "legacyStationOrders": [
+        27
+      ]
+    },
+    {
+      "id": "b5-yield",
+      "blockId": "b5",
+      "layer": "chip",
+      "platform": null,
+      "title": "从 V50 原表复算良率",
+      "question": "",
+      "order": 1,
+      "legacyStationOrders": [
+        30
+      ]
+    },
+    {
+      "id": "b5-grr",
+      "blockId": "b5",
+      "layer": "chip",
+      "platform": null,
+      "title": "GRR 与 Correlation",
+      "question": "",
+      "order": 2,
+      "legacyStationOrders": [
+        30
+      ]
+    },
+    {
+      "id": "b5-pat",
+      "blockId": "b5",
+      "layer": "chip",
+      "platform": null,
+      "title": "异常点与 PAT",
+      "question": "",
+      "order": 3,
+      "legacyStationOrders": [
+        30
+      ]
+    },
+    {
+      "id": "b5-cpk",
+      "blockId": "b5",
+      "layer": "chip",
+      "platform": null,
+      "title": "Cpk 与规格限",
+      "question": "",
+      "order": 4,
+      "legacyStationOrders": [
+        30
+      ]
+    }
+  ]
+}
