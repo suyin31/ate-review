@@ -103,8 +103,7 @@ export default function AiDrawer({ open, onClose, contexts, onDismiss }: {
         return
       }
       update({ status: 'streaming' })
-      const [system, user] = buildPrompt(question, refs, describe(contexts))
-      await chatStream({ messages: [system, ...past, user], settings, signal: controller.signal,
+      await chatStream({ messages: buildPrompt(question, refs, describe(contexts), past), settings, signal: controller.signal,
         onDelta: delta => update(m => ({ content: m.content + delta })) })
       update({ status: 'done' })
     } catch (e) {
