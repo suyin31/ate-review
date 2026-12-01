@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-01",
+    "source": "本机 GPT 对照原厂 Datasheet、STS8200 硬件/编程/软件手册（Rev3.55）、测试方案、1SITE 原理图与 V50 原始 Excel 复算",
+    "states": {
+      "closed": "已核实定论 · 附原厂出处，按此执行即可",
+      "partial": "原厂资料给出主结论，仍有一项需现场核线/上机或问老师",
+      "open": "原厂资料未覆盖，仍需问老师或补原件"
+    }
+  },
+  "resolutions": [
+    {
+      "id": "C01",
+      "state": "partial",
+      "title": "GX100 成测 VCC 条件",
+      "conclusion": "规格书推荐工作范围 2.7–5.5 V，1.4 V 是成测方案明写的低压测试点，熔丝读取用 3.3 V，5.5 V 只重跑方案指定项目。按方案章节给对应项目配电压，不要把 1.4 V 当器件保证工作电压。",
+      "evidence": ["GX100 规格书：V+ 推荐 2.7–5.5 V", "《GX100 测试方案》§2.1–2.2：VCC=1.4 V；§2.6 熔丝读 3.3 V；§2.7 5.5 V 复测指定项"],
+      "stillOpen": "1.4 V 低压筛选的设计目的与适用芯片批次，方案原件未交代，需问老师。"
+    },
+    {
+      "id": "C02",
+      "state": "open",
+      "conclusion": "TLV70233 多项只有 Typ 值，缺少 datasheet 保证的上下限。",
+      "evidence": ["TLV70233 datasheet 对应条目仅有典型值"],
+      "stillOpen": "工程窗口（Type 值能否当量产限值）是谁批准的、依据哪份文件，仍需问老师；原厂资料未覆盖此条。"
+    },
+    {
+      "id": "C03",
+      "state": "closed",
+      "title": "GX100 成测地址组合表（已纠偏）",
+      "conclusion": "成测方案第 9 页原表列序是 ADD1 在前、ADD0 在后：ADD1=0/ADD0=0 → 7 位 0x48、写读 0x90/0x91；ADD1=0/ADD0=悬空 → 7 位 0x49、写读 0x92/0x93；ADD1=1/ADD0=1 → 7 位 0x4E、写读 0x9C/0x9D；ADD1=悬空/ADD0=1 → 7 位 0x4F、写读 0x9E/0x9F。之前写反得到的 0x96/0x9A 一律作废。改地址脚后必须复位或掉电重上电。",
+      "evidence": ["《GX100 测试方案》第 9 页地址表（原表列序 ADD1｜ADD0）", "GX100 规格书：两脚同时悬空无定义"],
+      "stillOpen": ""
+    },
+    {
+      "id": "C04",
+      "state": "partial",
+      "conclusion": "0x7FF 精确换算 2047×0.0625=127.9375 °C，对应两字节寄存器数据 0x7FF0；规格表把 128 °C 与 127.9375 °C 都列在 7FF，额定测温上限 125 °C。",
+      "evidence": ["GX100 规格书温度寄存器 12 位、LSB=0.0625 °C", "规格表 7FF 行同时出现 128 与 127.9375"],
+      "stillOpen": "「所有 ≥128 °C 都饱和到 0x7FF」缺原厂明文，判饱和要上机验证。"
+    },
+    {
+      "id": "C05",
+      "state": "partial",
+      "conclusion": "V50 原始 Excel：Bin 9 共 635 颗（第 1–42 列有数据，43–46 列全空）；Bin 10 共 273 颗（46 列齐全、有效限值项都在限内，其中 199 颗在 Site 1，占 72.9%）；两组占全部不良 51.4%。",
+      "evidence": ["EPA983-08B5.xlsx 逐行统计（Bin 9/10 分列计数与 Site 分布）"],
+      "stillOpen": "Bin 9 究竟停在第几项、Bin 10 的失效归属，需 Test Flow 与完整 STDF 才能定，属上机核对。"
+    },
+    {
+      "id": "C06",
+      "state": "closed",
+      "title": "T04 下降沿与电流斜坡（已有原厂例程）",
+      "conclusion": "8200 手册 Rev3.55 第 502 页给出 STSAWGCreateRampData 配 AwgLoader(..., FI, ...) 的电流斜坡原厂例程；T04 扫 VIN 找 UVLO 阈值用 FV 电压斜坡配 TRIG_FALLING 符合测法。",
+      "evidence": ["STS8200 编程手册 Rev3.55 p.502：STSAWGCreateRampData / AwgLoader FI 例程"],
+      "stillOpen": ""
+    },
+    {
+      "id": "C07",
+      "state": "partial",
+      "conclusion": "TLV70233 启动时间规格从 EN 使能算到 VOUT 达标称值 98%（3.234 V），典型 100 µs（COUT=1 µF、IOUT=300 mA）。工程代码测 EN 上穿 1.0 V 到 VOUT 上穿 1.6 V：按规格用 3.234 V，按工程复现用 1.6 V。",
+      "evidence": ["TLV70233 datasheet：tON 定义 EN→98% VOUT、100 µs typ", "工程代码 T06 判定阈值 1.6 V"],
+      "stillOpen": "老师为何选 1.6 V 作为量产判定点，需问老师。"
+    },
+    {
+      "id": "C08",
+      "state": "closed",
+      "title": "8200 DIO 的 T1/T2/T3（图 2-71~2-74 实锤）",
+      "conclusion": "T1 是驱动（放向量值）；T2 是动作点，RTZ 回 0、RTO 回 1、SBC 取该位反相；T3 是比较采样点，可以排在 T2 之前，纯驱动时可不设比较点。",
+      "evidence": ["STS8200 硬件手册 图 2-71～2-74（DIO 波形与 T1/T2/T3 标注）"],
+      "stillOpen": ""
+    },
+    {
+      "id": "C09",
+      "state": "partial",
+      "conclusion": "GX1831 单总线复位低电平正文写 ≥480 µs、交流参数表写 ≥1 ms，工程按较严的 1 ms；读位 15 µs 从时隙起始下降沿算，主机先拉低 ≥1 µs 再释放、在窗口内采样；12 位转换规格书最长 1.5 ms，项目方案留 10 ms。",
+      "evidence": ["GX1831 datasheet 复位/读时隙交流参数", "项目方案 GX1831 转换等待 10 ms"],
+      "stillOpen": "仅凭「采样窗 4 µs」无法判断主机采得偏早还是偏晚，需示波器实测。"
+    },
+    {
+      "id": "C10",
+      "state": "partial",
+      "conclusion": "实测确认：T02 加流后 T05 用 PPMU 会异常（输入脚读到约 7 V，B 与 G2A 约 −0.56 mA / −0.48 mA），换 PMU 就通过。T02 原代码已写归零与 LOGIC_DISCONNECT_PPMU_PIN(INPUT_PIN)，可排除「漏写断开」。",
+      "evidence": ["S100 74LS138 实测复现记录", "T02 原代码含 FI 0 / FV 0 / RELAY_OFF 与断开 PPMU"],
+      "stillOpen": "钳位、继电器实际状态与量程切换谁在捣乱，需单步跟踪。"
+    },
+    {
+      "id": "C11",
+      "state": "partial",
+      "conclusion": "1SITE 原理图：SDA 接 DIO0、SCL 接 DIO1；K1B 切到模拟支路时 SDA 接 FOVI1、SCL 接 FOVI0；两路 4.7 kΩ 上拉由 FPVI1 供电，FPVI0 给芯片 VDD。图纸与 PULLUP1(1) 一致。",
+      "evidence": ["GX100 成测 1SITE 原理图（DIO0/DIO1、FOVI0/FOVI1、FPVI0/FPVI1 网络名）"],
+      "stillOpen": "现场板实物尚未逐根核线，属上机确认。"
+    },
+    {
+      "id": "C12",
+      "state": "partial",
+      "conclusion": "MS8000 TestLimit 重载数量：培训 PDF 第 4 页写 14 个，第 6–9 页列 15 个（第 15 项注明为简化日志）。",
+      "evidence": ["MS8000 培训 PDF p.4 与 p.6–9"],
+      "stillOpen": "以实际安装版本 SDK 头文件声明为准，需上机查。"
+    },
+    {
+      "id": "C13",
+      "state": "partial",
+      "conclusion": "单值 TestLimit 首参：第 5 页原型是 long site，第 18 页例程首参是 voltage，C++ 尾部默认参数解释不了。",
+      "evidence": ["MS8000 培训 PDF p.5 原型声明、p.18 例程"],
+      "stillOpen": "需查实际 SDK 头文件确认重载签名。"
+    },
+    {
+      "id": "C14",
+      "state": "closed",
+      "conclusion": "时间单位要按接口看：PPMU 的 sampleRate 是 20 ns 的倍数（500 = 10 µs 间隔）；DPS Strobe 为 1–20 kHz；Delay(site, ms) 是毫秒。",
+      "evidence": ["MS8000 培训 PDF 各接口参数说明"],
+      "stillOpen": ""
+    },
+    {
+      "id": "C15",
+      "state": "closed",
+      "conclusion": "BPMU 量程按板卡版本：DCBU V2.0/V2.2 为 −2～+11 V，V2.3/DCBU128S 为 −2～+12.5 V（均 ±200 mA）；另一张 −2～+10 V、±500 mA 的表属其他板卡。",
+      "evidence": ["MS8000 培训 PDF 板卡规格页（DCBU V2.0/V2.2/V2.3）"],
+      "stillOpen": "训练机实际装的是哪一版，看一眼板卡标签即可确认。"
+    },
+    {
+      "id": "C16",
+      "state": "closed",
+      "conclusion": "测压函数名以声明栏为准，是复数 MeasureVoltages（Format 栏的单数写法是笔误），最终以机台 SDK 自动补全为准。",
+      "evidence": ["MS8000 培训 PDF 声明栏与例程均写 MeasureVoltages"],
+      "stillOpen": ""
+    },
+    {
+      "id": "C17",
+      "state": "closed",
+      "title": "V50 Cpk 复算（原始 Excel 实锤）",
+      "conclusion": "按 Bin 1 的 16,375 颗良品、样本标准差复算，45 项有效双限中低于 1.33 的恰好两项：VDD_REG = 1.0053、PMU_TEST_PAD = 1.0542（VDD_DIG = 1.4310、VDD_RF = 1.6133）。DCDC 上下限为 0/0，无有效双限不算 Cpk；9,119 颗集中在 2047（55.69%），另 3 颗超过 2047（含 4095）。",
+      "evidence": ["EPA983-08B5.xlsx Bin 1 复算（n=16,375）", "讲义第 4 页应更正为 OS 单位 V、失效硬件 Bin 为 5–10"],
+      "stillOpen": ""
+    },
+    {
+      "id": "C18",
+      "state": "open",
+      "conclusion": "芯片测试基础讲义本机原件只到第 6–22 页。",
+      "evidence": ["本机 PDF 页数核对"],
+      "stillOpen": "第 23 页起的原文与考点需补原件。"
+    },
+    {
+      "id": "C19",
+      "state": "closed",
+      "title": "8200 软件与 PAT 含义（已纠偏）",
+      "conclusion": "分析 .mdb 走 DataAnalyse → File → Open，统计进 Tools → Statistics，Datalog 的 Auto Convert 可转 Excel/CSV/STDF/TXT。PAT 是「均值 ± nσ」的统计筛选限值，用来动态算上下限做筛选；它跟动态向量操作无关——按标签切时序/波形/电平的是 SetOnTheFlyWithLabel。",
+      "evidence": ["STS8200 软件手册（DataAnalyse / Statistics / Auto Convert 路径）", "PAT 定义为 均值±nσ 统计限"],
+      "stillOpen": ""
+    },
+    {
+      "id": "C20",
+      "state": "open",
+      "conclusion": "双 AI 一致认为 I²C 基本协议边界（仲裁、时钟拉伸、重复起始）按 NXP 规范执行。",
+      "evidence": ["NXP I²C-bus specification UM10204"],
+      "stillOpen": "具体器件在这些边界上的实测行为仍需上机，原厂核实清单未逐条覆盖。"
+    },
+    {
+      "id": "C21",
+      "state": "partial",
+      "conclusion": "ForceValue 的工程写法是：先用硬件接口加源，再测量，最后把实际激励值传给 TestLimit。",
+      "evidence": ["MS8000 培训 PDF 例程与项目代码写法"],
+      "stillOpen": "培训正文与例程表述冲突，需机台跑一次确认。"
+    },
+    {
+      "id": "C22",
+      "state": "partial",
+      "conclusion": "Digital 截断接口可确认 rlyBPMU、rlyDisconnect、rlyPE、rlyPPMU 四个。",
+      "evidence": ["MS8000 培训 PDF 截图与例程"],
+      "stillOpen": "Largeswing-HizC... 全名与 DPS/HDVI 参数声明仍缺，需完整 SDK 头文件。"
+    },
+    {
+      "id": "C23",
+      "state": "closed",
+      "title": "四类芯片 I_IL 与 L293D 规格归属（已纠偏）",
+      "conclusion": "TI 00/05/LS138：SN54 推荐 VCC 4.5–5.5 V、SN74 为 4.75–5.25 V；各自 VCC 上限、输入 0.4 V 下，00 与 05 的 I_IL 限值都是 −1.6 mA，LS138 使能脚 −0.4 mA、A/B/C −0.2 mA。L293D 要分版本：ST 原表逻辑电源 VSS 4.5–36 V、功率电源 VS 为 VSS–36 V（VS=24 V、VSS=5 V、25 °C、Vin=1.5 V 时普通输入 I_IL 限值 −10 µA、使能脚 −100 µA）；4.5–7 V 是 TI 版的逻辑电源规格，不可混用。ST 原表钳位写 V_F 典型 1.3 V、I_O 600 nA（TI 原表为 ±0.6 A），nA 高度疑似误印但没有正式勘误。",
+      "evidence": ["TI SN5400/SN7400、SN74LS138 datasheet 输入电流限值表", "ST L293D/L293DD datasheet 电气特性表", "TI L293D datasheet 钳位测试 ±0.6 A"],
+      "stillOpen": "ST 的 600 nA 是否为误印无官方勘误，答题时把原表写法与疑似误印一起记。"
+    }
+  ]
+}

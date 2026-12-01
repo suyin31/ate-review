@@ -1,0 +1,30 @@
+{
+  "name": "ate-review",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -b --noEmit",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "prepare-data": "node scripts/prep-data.mjs"
+  },
+  "dependencies": {
+    "marked": "^18.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.9.4",
+    "ts-fsrs": "^5.2.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.14",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "tailwindcss": "^4.1.14",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}

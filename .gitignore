@@ -1,0 +1,31 @@
+# 依赖与构建产物
+node_modules/
+dist/
+*.tsbuildinfo
+
+# 原始未脱敏资料：只在本机留档，绝不推送
+raw/
+# 临时脚本与日志
+tmp/
+*.log
+scripts/__pycache__/
+__pycache__/
+
+# 中间产物
+work/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 密钥与本地环境
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 构建时生成的数据分片（由 npm run prepare-data 从 src/data 重新生成）
+public/data/

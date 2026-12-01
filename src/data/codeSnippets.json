@@ -1,0 +1,485 @@
+{
+  "items": [
+    {
+      "id": "K01",
+      "title": "配置静态电流测量",
+      "lang": "cpp",
+      "source": "raw/drive-kb/07_代码存档/xj_code_老师版.txt",
+      "sourceSection": "T02_CURRENT",
+      "relatedStationOrders": [
+        9,
+        13
+      ],
+      "chars": 2136,
+      "code": "DUT_API int T02_CURRENT(short funcindex, LPCTSTR funclabel)\n{\n    //{{AFX_STS_PARAM_PROTOTYPES\n    CParam *Iq_noload = StsGetParam(funcindex,\"Iq_noload\");\n    CParam *Iq_load = StsGetParam(funcindex,\"Iq_load\");\n    CParam *Ishdn = StsGetParam(funcindex,\"Ishdn\");\n    CParam *Ileckage = StsGetParam(funcindex,\"Ileckage\");\n    //}}AFX_STS_PARAM_PROTOTYPES\n\n\tdouble Ivin[SITENUM] = { 0.0 }, Ivout[SITENUM] = { 0.0 };//定义局部变量，数组类型\n\n\t//初始化\n\tVIN.Set(FV, 0, FPVI10_5V, FPVI10_1A, RELAY_ON);\n\tVOUT.Set(FI, 0, FPVI10_5V, FPVI10_1A, RELAY_ON);//vout一般接负载被抽电流，设成FI\n\tVEN.Set(FV, 0, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(1);\n\n\tcbit.SetOn(K1, K2, -1);//继电器闭合，断开电容。Iq_noload测试不接输入输出电容\n\tdelay_ms(3);\n\n\t//Iq_noload\n\tVIN.Set(FV, 5, FPVI10_5V, FPVI10_1A, RELAY_ON);//浮动电压源上电有电流脉冲会影响芯片工作，所以扩大电流范围\n\tVEN.Set(FV, 2, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(3);\n\tVIN.Set(FV, 5, FPVI10_5V, FPVI10_1MA, RELAY_ON);//待上电稳定后再降下来\n\tdelay_ms(1);\n\tVIN.MeasureVI(20, 10);//浮动源并行测量，共地源是单独测量要选择\n\tfor (int i = 0; i < SITENUM; i++)//获取多site测量结果\n\t{\n\t\tadresult[i] = VIN.GetMeasResult(i, MIRET);//获取当前site电流值\n\t\tIq_noload->SetTestResult(i, 0, adresult[i]*1e6);//把测量结果显示到testUI界面，testUI默认单位显示安培和伏特，需要扩大测量值才能对应 \n\t}\n\tVEN.Set(FV, 0, FOVI_5V, FOVI_1MA, RELAY_ON);//下电步骤\n\tVIN.Set(FV, 0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tdelay_ms(1);\n\n\t//Iq_load\n\tcbit.SetOn(-1);//继电器复位，接入电容。Iq_load测试要接输入输出电容\n\tdelay_ms(3);\n\tVIN.Set(FV, 0, FPVI10_5V, FPVI10_1A, RELAY_ON);//LDO输入输出呈串联，扩大输入电流范围\n\tVIN.Set(FV, 5, FPVI10_5V, FPVI10_1A, RELAY_ON);//一句只改一个参数，所以写两句\n\tVEN.Set(FV, 2, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(3);\n\tVOUT.Set(FI, -300e-3, FPVI10_5V, FPVI10_1A, RELAY_ON);//注意是e-3，即300mA\n\tdelay_ms(3);\n\tVIN.MeasureVI(20, 10);\n\tVOUT.MeasureVI(20, 10);\n\tfor (int i = 0; i < SITENUM; i++)\n\t{\n\t\tIvin[i] = VIN.GetMeasResult(i, MIRET);\n\t\tIvout[i] = VOUT.GetMeasResult(i, MIRET);//Ivout是负值\n\t\tIq_load->SetTestResult(i, 0, (Ivin[i] + Ivout[i])*1e6);\n\t}\n\tVOUT.Set(FI, -1e-3, FPVI10_5V, FPVI10_1A, RELAY_ON);//下电步骤\n\tdelay_ms(3);\n\tVOUT.Set(FI, 0, FPVI10_5V, FPVI10_1MA, RELAY_ON);//下电步骤\n\tdelay_ms(3);\n\tVEN.Set(FV, 0, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tVIN.Set(FV, 0, FPVI10_5V, FPVI10_1A, RELAY_ON);\n\tdelay_ms(1);",
+      "truncated": true,
+      "plain": "这段代码负责给电源芯片的功耗和漏电测试做开场准备，先把各项电流指标绑好，再把输入输出通道归零接通。它在测空载、带载和关断电流之前先把硬件底子铺平，防止带电切继电器产生浪涌把芯片打坏。"
+    },
+    {
+      "id": "K02",
+      "title": "配置欠压锁定阈值扫描",
+      "lang": "cpp",
+      "source": "raw/drive-kb/07_代码存档/xj_code_老师版.txt",
+      "sourceSection": "T04_UVLO",
+      "relatedStationOrders": [
+        8,
+        10,
+        15
+      ],
+      "chars": 1823,
+      "code": "DUT_API int T04_UVLO(short funcindex, LPCTSTR funclabel)//带输入输出电容\n{\n    //{{AFX_STS_PARAM_PROTOTYPES\n    CParam *vin_H = StsGetParam(funcindex,\"vin_H\");\n    CParam *vin_L = StsGetParam(funcindex,\"vin_L\");\n    CParam *ven_H = StsGetParam(funcindex,\"ven_H\");\n    CParam *ven_L = StsGetParam(funcindex,\"ven_L\");\n    //}}AFX_STS_PARAM_PROTOTYPES\n\t//使用双循环方式测量数据精度没有AWG方法高\n\t//设变量\n\tdouble vout[SITENUM] = { 0.0 };\n\tdouble VINH = 0.0, VINL = 0.0;//这里变量不用数组\n\tdouble VIN_H[SITENUM] = { 0.0 }, VIN_L[SITENUM] = { 0.0 };\n\tdouble VENH = 0.0, VENL = 0.0;\n\tdouble VEN_H[SITENUM] = { 0.0 }, VEN_L[SITENUM] = { 0.0 };\n\tint flag[SITENUM] = { 0 };//标志位，当满足某个条件flag置1，不满足置0，两个site初始状态都为0\n\n\t//初始化\n\tVIN.Set(FV, 0, FPVI10_5V, FPVI10_100MA, RELAY_ON);\n\tVOUT.Set(FI, 0, FPVI10_5V, FPVI10_1A, RELAY_ON);//vout一般接负载被抽电流，设成FI\n\tVEN.Set(FV, 0, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(1);\n\n\t//vin_H\n\tVIN.Set(FV, 0.5, FPVI10_5V, FPVI10_100MA, RELAY_ON);//设vin初值0.5\n\tVEN.Set(FV, 2, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(1);\n\n\t//VOUT.Set(FI, -1e-3, FPVI10_5V, FPVI10_1A, RELAY_ON);//此句放在vin_L处，目的是给LDO一个小负载，没有负载，板卡测量可能出问题\n\tdelay_ms(3);\n\t//养成习惯，有抽电流就要写好下电步骤\n\n\tfor (VINH = 0.5; VINH < 3; VINH += 0.1)//VINH初值0.5，避免死循环设最大值3，最大值应该包含所有合理值且略大于合理值一点，VINH步进0.1\n\t{\n\t\tVIN.Set(FV, VINH, FPVI10_5V, FPVI10_100MA, RELAY_ON);\n\t\tdelay_ms(1);\n\t\tVOUT.MeasureVI(20, 10);\n\t\tfor (int i = 0; i < SITENUM; i++)\n\t\t{\n\t\t\tvout[i] = VOUT.GetMeasResult(i, MVRET);\n\t\t\tif (vout[i] > 1 && flag[i] == 0)//vout值>1且site标志位判断为0时候\n\t\t\t{\n\t\t\t\tVIN_H[i] = VINH;\n\t\t\t\tflag[i] = 1;//只要进入判断一次，标志位置1\n\t\t\t\tvin_H->SetTestResult(i, 0, VIN_H[i]);\n\t\t\t}\n\t\t}\n\t\tif (flag[0] == 1 && flag[1] == 1)//当2个site标志位都为1时，即2个site测量值都达到跳变临界值，【硬编码写法不妥】\n\t\t{\n\t\t\tbreak;//跳出整个循环\n\t\t}\n\t}\n\n/*\n\t// 检查所有标志位是否都为 1,[添加此段代码vin_L不显示]\n    bool allFlagsSet = true;\n    for (int i = 0; i < SITENUM; i++) \n\t{\n        if (flag[i] != 1) \n\t\t{",
+      "truncated": true,
+      "plain": "这段代码是在给芯片欠压锁定和使能翻转点测试准备参数接口与存数据的容器。它在正式扫电压找保护点之前先把多工位结果槽位建好，为带电容条件下的翻转电压摸底打好前站。"
+    },
+    {
+      "id": "K03",
+      "title": "分组测量输出引脚开短路",
+      "lang": "cpp",
+      "source": "raw/drive-kb/07_代码存档/xj_code_老师版.txt",
+      "sourceSection": "T07_OS",
+      "relatedStationOrders": [
+        10,
+        13
+      ],
+      "chars": 1962,
+      "code": "DUT_API int T07_OS(short funcindex, LPCTSTR funclabel) //用GPFPVI10函数，debug报错，没找到原因\n{\n    //{{AFX_STS_PARAM_PROTOTYPES\n    CParam *os_vin = StsGetParam(funcindex,\"os_vin\");\n    CParam *os_ven = StsGetParam(funcindex,\"os_ven\");\n    CParam *os_vout = StsGetParam(funcindex,\"os_vout\");\n    //}}AFX_STS_PARAM_PROTOTYPES\n\tdouble OSresult1[SITENUM] = { 0.0 };//数组初始化，多工位测试要写成SITENUM,否则编译查不出，debug报错\n\tdouble OSresult2[SITENUM] = { 0.0 };\n\n\t//初始化\n\tVIN.Set(FV, 0, FPVI10_5V, FPVI10_1MA, RELAY_ON);//os测试为了防止相邻两个引脚短路，在测一个引脚时把相邻两引脚都接地，避免相邻引脚短路时测不出坏的引脚\n\tVOUT.Set(FV, 0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tVEN.Set(FV, 0, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(1);\n\t\n\tcbit.SetOn(K1, K2, -1);//继电器闭合，断开电容。实际TLV70233测试板输入输出电容默认接入电路，所以os测试需要控制继电器断开电容\n\tdelay_ms(3);\n\n\t//os_ven\n\tVEN.Set(FI, 0, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(1);\n\tVEN.Set(FI, -200e-6, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(3);\n\tVEN.MeasureVI(20, 10);//测量20次，测试间隔10us\n\tfor (int siteID = 0; siteID < SITENUM; siteID++)//获取多site测量结果\n\t{\n\t\tadresult[siteID] = VEN.GetMeasResult(siteID, MVRET);//获取当前site电压值\n\t\tos_ven->SetTestResult(siteID, 0, adresult[siteID]);//把测量结果显示到testUI界面\n\t}\n\tVEN.Set(FI, 0, FOVI_5V, FOVI_1MA, RELAY_ON);//下电步骤\n\tdelay_ms(1);\n\tVEN.Set(FV, 0, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(1);\n\n\t//第二种写法，使用GROUP方式测vin，vout\n\tGPFPVI10 gpOS1(\"gpOS1\", VIN, VOUT);\n\tVIN.Set(FI, 0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tVOUT.Set(FI, 0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tgpOS1.Set(FI, -200e-6, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tdelay_ms(1);\n\tgpOS1.MeasureVI(20, 10);\n\tfor (int i = 0; i < SITENUM; i++)\n\t{\n        OSresult1[i] = VIN.GetMeasResult(i, MVRET);\n        OSresult2[i] = VOUT.GetMeasResult(i, MVRET);\n\t\tos_vin->SetTestResult(i, 0, OSresult1[i]);\n\t\tos_vout->SetTestResult(i, 0, OSresult2[i]);\n\t}\n\tgpOS1.Set(FI, 0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tgpOS1.Set(FV, 0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\t\n\n\tcbit.SetOn(-1);//继电器复位\n\tdelay_ms(3);\n    return 0;\n}",
+      "truncated": false,
+      "plain": "这段代码负责在做分组开短路测试前把各个引脚统一拉到零电平，并备好多工位的测量结果数组。它在灌电流测保护二极管之前先把待测脚周边的相邻引脚稳稳接地，专门用来揪出相邻引脚连锡短路的隐患。"
+    },
+    {
+      "id": "K04",
+      "title": "配置并测量引脚开短路",
+      "lang": "cpp",
+      "source": "raw/drive-kb/07_代码存档/同学_code_同学最终全通版.txt",
+      "sourceSection": "T01_OS",
+      "relatedStationOrders": [
+        13,
+        16
+      ],
+      "chars": 1959,
+      "code": "DUT_API int T01_OS(short funcindex, LPCTSTR funclabel)\n{\n    //{{AFX_STS_PARAM_PROTOTYPES\n    CParam *os_vin = StsGetParam(funcindex,\"os_vin\");\n    CParam *os_ven = StsGetParam(funcindex,\"os_ven\");\n    CParam *os_vout = StsGetParam(funcindex,\"os_vout\");\n    //}}AFX_STS_PARAM_PROTOTYPES\n\n\tcbit.SetOn(K1, K2, -1);//连接继电器K1 K2\n\tVIN.Set(FV, 0.0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tVOUT.Set(FV, 0.0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tVEN.Set(FV, 0.0, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(3);//初始化\n\t//VIN\n\tdouble vin, ven, vout;\n\tVIN.Set(FI, -200e-6, FPVI10_5V, FPVI10_1MA, RELAY_ON, 0.2e-3);\n\tdelay_ms(3);\n\tVIN.MeasureVI(20, 10);\n\tfor (site = 0; site < SITENUM; site=site + 1)\n\t{ \n\t\tvin= VIN.GetMeasResult(site, MVRET, AVERAGE_RESULT);\n\t\tVIN.Set(FI, 0.0, FPVI10_5V, FPVI10_1MA, RELAY_ON, 0.2e-3);\n\t\tdelay_ms(3);\n\t\tos_vin->SetTestResult(site, 0, vin);\n\n\t}\n\tVIN.Set(FV, 0.0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tVOUT.Set(FV, 0.0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tVEN.Set(FV, 0.0, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(3);\n\t//VEN\n\tfor (site = 0; site < SITENUM; site = site + 1)\n\t{\n\t\tVEN.Set(FI, -200e-6, FOVI_5V, FOVI_1MA, RELAY_ON, 0.2e-3);\n\t\tdelay_ms(3);\n\t\tVEN.MeasureVI(20, 10);\n\t\tven = VEN.GetMeasResult(site, MVRET, AVERAGE_RESULT);\n\t\tVEN.Set(FI, 0.0, FOVI_5V, FOVI_1MA, RELAY_ON, 0.2e-3);\n\t\tdelay_ms(3);\n\t\tos_ven->SetTestResult(site, 0, ven);\n\n\t}\n\tVIN.Set(FV, 0.0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tVOUT.Set(FV, 0.0, FPVI10_5V, FPVI10_1MA, RELAY_ON);\n\tVEN.Set(FV, 0.0, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(3);\n\t//VOUT\n\tfor (site = 0; site < SITENUM; site = site + 1)\n\t{\n\t\tVOUT.Set(FI, -200e-6, FPVI10_5V, FPVI10_1MA, RELAY_ON, 0.2e-3);\n\t\tdelay_ms(3);\n\t\tVOUT.MeasureVI(20, 10);\n\t\tvout = VOUT.GetMeasResult(site, MVRET, AVERAGE_RESULT);\n\t\tVOUT.Set(FI, 0.0, FPVI10_5V, FPVI10_1MA, RELAY_ON, 0.2e-3);\n\t\tdelay_ms(3);\n\t\tos_vout->SetTestResult(site, 0, vout);\n\n\t}\n\tVIN.Set(FV, 0.0, FPVI10_5V, FPVI10_1MA, RELAY_ON);",
+      "truncated": true,
+      "plain": "这段代码是整套测试程序第一项开短路测试的硬件铺路动作，负责把测试板上的外围继电器吸合到位并把芯片引脚电压清零。它守在整颗芯片测试流程的最前头当门神，先把通路接稳当了再去确认芯片有没有接触不良或坏死。"
+    },
+    {
+      "id": "K05",
+      "title": "配置输出限流测试",
+      "lang": "cpp",
+      "source": "raw/drive-kb/07_代码存档/同学_code_同学最终全通版.txt",
+      "sourceSection": "T05_LIMIT",
+      "relatedStationOrders": [
+        10,
+        13
+      ],
+      "chars": 1599,
+      "code": "DUT_API int T05_LIMIT(short funcindex, LPCTSTR funclabel)\n{\n    //{{AFX_STS_PARAM_PROTOTYPES\n    CParam *LIMIT = StsGetParam(funcindex,\"LIMIT\");\n    //}}AFX_STS_PARAM_PROTOTYPES\n\n\tdouble I_OUT;               \n\tdouble I_VIN;              \n\tint flag[SITENUM] = { 0 };   \n\n\t//初始化\n\tVIN.Set(FV, 0.0, FPVI10_5V, FPVI10_1A, RELAY_ON);\n\tVOUT.Set(FV, 0.0, FPVI10_5V, FPVI10_1A, RELAY_ON);\n\tVEN.Set(FV, 0.0, FOVI_5V, FOVI_10MA, RELAY_ON);\n\tcbit.SetOn(-1);\n\tdelay_ms(3);\n\t//供电\n\tVEN.Set(FV, 2.0, FOVI_5V, FOVI_10MA, RELAY_ON, 0.1e-3);        \n\tVIN.Set(FV, 5.0, FPVI10_5V, FPVI10_1A, RELAY_ON, 0.2e-3);      \n\tVOUT.Set(FI, -0.1, FPVI10_5V, FPVI10_1A, RELAY_ON, 0.2e-3);   \n\tdelay_ms(3);\n\tfor (I_OUT = 0.1; I_OUT < 1.0; I_OUT = I_OUT + 0.01)   \n\t{\n\t\tVOUT.Set(FI, -I_OUT, FPVI10_5V, FPVI10_1A, RELAY_ON, 0.2e-3);  \n\t\tdelay_ms(3);                                                    \n\t\tVIN.MeasureVI(20, 10);                                           \n\t\tfor (site = 0; site < SITENUM; site++)                         \n\t\t{\n\t\t\tif (flag[site] == 0)\n\t\t\t{\n\t\t\t\tI_VIN = VIN.GetMeasResult(site, MIRET, AVERAGE_RESULT);  \n\t\t\t\tif (I_VIN + 0.01 < I_OUT)                               \n\t\t\t\t{\n\t\t\t\t\tLIMIT->SetTestResult(site, 0, I_OUT * 1e3);         \n\t\t\t\t\tflag[site] = 1;                                     \n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif (flag[0] == 1 && flag[1] == 1) break;                         \n\t}\n\n\tVOUT.Set(FV, 0.0, FPVI10_5V, FPVI10_1A, RELAY_OFF);\n\tVIN.Set(FV, 0.0, FPVI10_5V, FPVI10_1A, RELAY_OFF);\n\tVEN.Set(FV, 0.0, FOVI_5V, FOVI_10MA, RELAY_OFF);\n\tdelay_ms(3);\n\n\n\n\n\n\n\n\n    return 0;\n}",
+      "truncated": false,
+      "plain": "这段代码是在给芯片过流保护测试做大电流档位的归零初始化，同时备好记录各工位触发状态的标记位。它在拉大负载寻找限流拐点之前先把输入输出通道挂上大电流档并锁在零伏，保证后续大电流冲击测试安全起步。"
+    },
+    {
+      "id": "K06",
+      "title": "配置启动时间测量",
+      "lang": "cpp",
+      "source": "raw/drive-kb/07_代码存档/同学_code_同学最终全通版.txt",
+      "sourceSection": "T06_TSTARTUP",
+      "relatedStationOrders": [
+        10,
+        15
+      ],
+      "chars": 1647,
+      "code": "DUT_API int T06_TSTARTUP(short funcindex, LPCTSTR funclabel)\n{\n    //{{AFX_STS_PARAM_PROTOTYPES\n    CParam *TSTARTUP = StsGetParam(funcindex,\"TSTARTUP\");\n    //}}AFX_STS_PARAM_PROTOTYPES\n\n\t//初始化\n    \tcbit.SetOn(-1);\n\tdelay_ms(3);\n\tVIN.Set(FV, 0.0, FPVI10_5V, FPVI10_100MA, RELAY_ON);\n\tVOUT.Set(FV, 0.0, FPVI10_5V, FPVI10_1A, RELAY_ON);\n\tVEN.Set(FV, 0.0, FOVI_5V, FOVI_1MA, RELAY_ON);\n\tdelay_ms(3);\n\t//QTMU 配置\n\tqtmu.Init();                  \n\tqtmu.SetStartInput(QTMU_PLUS_IMPEDANCE_1M, QTMU_PLUS_VRNG_25V, QTMU_PLUS_FILTER_PASS);\n\tqtmu.SetStopInput(QTMU_PLUS_IMPEDANCE_1M, QTMU_PLUS_VRNG_25V, QTMU_PLUS_FILTER_PASS);\n\tqtmu.SetStartTrigger(1.6, QTMU_PLUS_POS_SLOPE);   \n\tqtmu.SetStopTrigger(1.0, QTMU_PLUS_POS_SLOPE); \n\tqtmu.ChannelSetup(QTMU_PLUS_CHA_STOP);\n\tqtmu.SetInSource(QTMU_PLUS_DUAL_SOURCE);          \n\tqtmu.Connect();\n\tdelay_ms(3);\n\tqtmu.SetSinglePulseMeas(QTMU_PLUS_COARSE, QTMU_PLUS_TIME_US, 0);   \n\tqtmu.SetTimeOut(10);  \n\n\n\tdouble tstartup_val;\n\tVIN.Set(FV, 5.0, FPVI10_5V, FPVI10_10MA, RELAY_ON, 0.2e-3);  \n\tVOUT.Set(FI, 1e-3, FPVI10_5V, FPVI10_1A, RELAY_ON);\n\tdelay_ms(3); \n\tVEN.Set(FV, 2.0, FOVI_5V, FOVI_1MA, RELAY_ON);          \n\tqtmu.SinglePlsMeas(0);                                         \n\tfor (site = 0; site < SITENUM; site=site+1)\n\t{\n\t\ttstartup_val = qtmu.GetMeasureResult(site);                 \n\t\tTSTARTUP->SetTestResult(site, 0, tstartup_val);             \n\t}\n\n\tVEN.Set(FV, 0.0, FOVI_5V, FOVI_1MA, RELAY_OFF);\n\tVIN.Set(FV, 0.0, FPVI10_5V, FPVI10_10MA, RELAY_OFF);\n\tVOUT.Set(FV, 0.0, FPVI10_5V, FPVI10_1A, RELAY_OFF);\n\tqtmu.Disconnect();          \n\tdelay_ms(3);\n\n\n    return 0;\n}",
+      "truncated": false,
+      "plain": "这段代码负责在测芯片上电启动时间之前把测试板继电器和各路电源通道彻底复位清零。它在抓上电波形之前先把芯片摁回完全掉电的干净状态，确保后面给使能信号时量出来的启动耗时准确无误。"
+    },
+    {
+      "id": "K07",
+      "title": "配置单总线电平与时序",
+      "lang": "cpp",
+      "source": "raw/drive-kb/08_GX100/GX1831 代码拆解.md",
+      "sourceSection": "一、GX1831_DIO_SET",
+      "relatedStationOrders": [
+        19,
+        21
+      ],
+      "chars": 727,
+      "code": "void GX1831_DIO_SET() {\n    dio.Init();                  // 初始化DIO模块（复位硬件、清空缓存、初始化寄存器）\n    dio.Connect();               // 建立DIO模块与硬件的连接（启用通道、激活通信）\n    // 设置时钟周期为1μs：GX1831的单总线时序以μs为单位，这是所有波形时长的基准\n    dio.SetClockPeriod(1.0e-6f);\n     // 配置通道2的高电平输入阈值（VIH）：≥5.0V判定为高电平（输入）\n    dio.SetChannelVIH(2, 5.0);\n       // 配置通道2的低电平输入阈值（VIL）：≤0.0V判定为低电平（输入）\n    dio.SetChannelVIL(2, 0.0);\n    // 配置通道2的高电平输出阈值（VOH）：输出高电平时≥4.0V\n    dio.SetChannelVOH(2, 4.0);\n    // 配置通道2的低电平输出阈值（VOL）：输出低电平时≤1.0V\n    dio.SetChannelVOL(2, 1.0);\n    /*\n      * 配置通道2的延时参数：\n     * 通道号2 → 与GX1831通信的物理通道（看原理图）\n     * 驱动前沿0 → 输出电平切换无超前延时\n     * 驱动后沿1μs → 输出电平切换后保持1μs稳定\n     * 比较时刻50ns → 采样总线电平的时间点（避免电平切换的毛刺）\n     */\n    dio.SetDelay(2, 0, 1e-6f, 50e-9f);\n}",
+      "truncated": false,
+      "plain": "这段代码专门用来初始化机台的数字板通道，给单总线温度传感器定好通信节拍和高低电平门槛。它在收发任何单总线波形之前先把一微秒的时钟基准立住，相当于让机台和外部参考传感器先把通信规矩对齐。"
+    },
+    {
+      "id": "K08",
+      "title": "发送单总线复位脉冲",
+      "lang": "cpp",
+      "source": "raw/drive-kb/08_GX100/GX1831 代码拆解.md",
+      "sourceSection": "二、初始化与复位阶段",
+      "relatedStationOrders": [
+        21
+      ],
+      "chars": 274,
+      "code": "// 初始状态：总线高电平（未通信时总线默认高）\ndio.LoadPatternWithLabel(data_1, start);\n// 发送复位脉冲：拉低总线490μs（符合GX1831复位时序要求）\nfor (i = 0; i <= 490; i++) {\ndio.LoadPatternWithLabel(data_0);\n}\n// 释放总线300μs：等待从机（GX1831）发送存在脉冲（最大等待300μs）\nfor (i = 0; i <= 300; i++) {\ndio.LoadPatternWithLabel(data_1);\n}",
+      "truncated": false,
+      "plain": "这段代码负责往数字通道里塞入单总线的复位唤醒波形，先长时间拉低总线敲门，再松开总线等传感器回话。它是每次跟单总线参考温度芯片通信的排头兵，只有这波握手成功了后面才能接着发指令读温度。"
+    },
+    {
+      "id": "K09",
+      "title": "按低位优先写入指令",
+      "lang": "cpp",
+      "source": "raw/drive-kb/08_GX100/GX1831 代码拆解.md",
+      "sourceSection": "二、发送指令阶段",
+      "relatedStationOrders": [
+        21
+      ],
+      "chars": 594,
+      "code": "// 以发送Rom指令（0xCC）为例，功能指令（0x44/0xBE）逻辑完全一致\nfor (i = 0; i < 8; i++) {\n    data_bit[i] = (Rom & comp_bit); // 取当前最低位（LSB优先，符合GX1831要求）\n    if (data_bit[i] == 1) {\n        // 写1时序：拉低5μs → 释放65μs（总时长70μs）\n        for (y = 961; y <= 966; y++) { dio.LoadPatternWithLabel(data_0); }\n        for (y = 967; y <= 1032; y++) { dio.LoadPatternWithLabel(data_1); }\n    } else {\n        // 写0时序：拉低60μs → 释放10μs（总时长70μs）\n        for (y = 961; y <= 1021; y++) { dio.LoadPatternWithLabel(data_0); }\n        for (y = 1022; y <= 1032; y++) { dio.LoadPatternWithLabel(data_1); }\n    }\n    Rom >>= 1; // 右移1位，处理下一位\n}",
+      "truncated": false,
+      "plain": "这段代码把一字节的控制命令按从低位到高位的顺序拆开，翻译成宽窄不同的高低电平脉冲塞进波形表。它在唤醒传感器之后负责把跳过寻址或启动测温的指令一位位敲进去，靠拉低时间的长短让芯片认出零和一。"
+    },
+    {
+      "id": "K10",
+      "title": "采样并拼接基准温度",
+      "lang": "cpp",
+      "source": "raw/drive-kb/08_GX100/GX1831 代码拆解.md",
+      "sourceSection": "二、读取温度数据阶段",
+      "relatedStationOrders": [
+        19,
+        21
+      ],
+      "chars": 1110,
+      "code": "if (IsRead == 1) {\n    int pattern[20] = { 0 };\n    for ( i = 0; i < 16; i++) // 读取16位温度数据\n    {\n        // 主机读时序：先拉低1μs（触发从机输出数据）\n        dio.LoadPatternWithLabel(data_0, \"READ_START\");\n        dio.LoadPatternWithLabel(data_0); // 1μs低电平\n        dio.LoadPatternWithLabel(data_1); // 释放总线\n        // 采样窗口：READ1到READ2（4μs），读取总线电平\n        dio.LoadPatternWithLabel(\"XXXXXHXX\", \"READ1\");\n        dio.LoadPatternWithLabel(\"XXXXXHXX\");\n        dio.LoadPatternWithLabel(\"XXXXXHXX\");\n        dio.LoadPatternWithLabel(\"XXXXXHXX\", \"READ2\");\n        dio.LoadPatternWithLabel(data_1, \"READ_END\");\n        dio.RunPatternWithLabel(\"READ_START\", \"READ_END\");\n        delay_us(60); // 读时序总时长≥60μs（符合GX1831要求） \n        // 读取采样窗口的电平：LSB表示从低地址开始取数据\n        pattern[i] = dio.GetSerialPatternResultWithLabel(2, \"READ1\", \"READ2\", LSB);\n        // 解析电平：15（1111）=高电平=1；0（0000）=低电平=0\n        if (pattern[i] == 15) { pattern[i] = 1; }\n        else if (pattern[i] == 0) { pattern[i] = 0; } \n        // 拼接16位数据：第i位左移i位，累加（LSB优先）\n        GX1831_TEMP[0] = GX1831_TEMP[0] + (pattern[i] << i);\n    }\n    return GX1831_TEMP[0]; // 返回16位原始温度值\n}",
+      "truncated": false,
+      "plain": "这段代码是在编排读取十六位参考温度的采样波形，机台每短暂拉低一下总线触发传感器吐数，就赶紧松手开窗盯住总线电平。它在测温环节里负责把外部传感器转换好的环境温度一位位抓回来，给后面核对温差提供基准。"
+    },
+    {
+      "id": "K11",
+      "title": "读取芯片温度并比较温差",
+      "lang": "cpp",
+      "source": "raw/drive-kb/08_GX100/GX1831 代码拆解.md",
+      "sourceSection": "四、读取GX100 TEMP",
+      "relatedStationOrders": [
+        17,
+        19,
+        20
+      ],
+      "chars": 969,
+      "code": "// 1. 配置I2C通信参数：时钟周期10μs，电平阈值1.4V I2C_SET(10e-6, 1.4);\n// 2. I2C读数据：从地址0x91的0x00寄存器读取2字节（温度数据） dio.I2CReadData(0x91, 0x00, 2);\ndelay_ms(3); // 等待I2C读取完成\n// 3. 循环处理每个测试工位\nfor (SITEID = 0; SITEID < SITENUM; SITEID++) {     // 4. 读取I2C数据的高、低字节\n    Temp_2[SITEID] = dio.I2CGetReadData(SITEID, 1); // 高字节\n    Temp_3[SITEID] = dio.I2CGetReadData(SITEID, 2); // 低字节     // 5. 拼接16位温度原始值（两种等价写法）\n    Temp[SITEID] = (Temp_2[SITEID] << 8) + Temp_3[SITEID];      // Temp[SITEID] = (Temp_2[SITEID] << 8) | Temp_3[SITEID]; // 按位或，效果相同     // 6. 转换为实际温度值（GX100_TEMP函数：适配GX100的温度格式）\n    Temp[SITEID] = GX100_TEMP(Temp[SITEID]);     // 7. 计算温差：待测芯片温度T - 参考温度Ta\n    float temp_diff = Temp[SITEID] - GX1831_TEMP[SITEID];     // 8. 判定是否为废片（|温差|>1.5℃）\n    if (fabs(temp_diff) > 1.5) {         // 标记为废片（代码中通过SetTestResult存储结果，便于后续筛选）\n        Register_TEMP->SetTestResult(SITEID, 0, temp_diff);\n    } else {         // 合格芯片\n        Register_TEMP->SetTestResult(SITEID, 0, temp_diff);\n    }\n}",
+      "truncated": false,
+      "plain": "这段代码在多工位循环里把待测芯片读回来的高低字节拼成实际温度，再减去基准温度算出温差来筛查测温失准的坏片。它是温度测试收尾交账的关键一步，直接把每个工位的温差实测值填进测试结果表里供分选判限。"
+    },
+    {
+      "id": "K12",
+      "title": "测量带载电流并判限",
+      "lang": "cpp",
+      "source": "raw/drive-kb/10_MS8000/01_MS8000_C++编程与容器速查字典.md",
+      "sourceSection": "工程实例：带载静态电流",
+      "relatedStationOrders": [
+        27,
+        28
+      ],
+      "chars": 1368,
+      "code": "double Iin[] = { 0.0 }, Iout[] = { 0.0 }, Iq_load[] = { 0.0 }; // 长度 1，预留多 Site 扩展\nmtsPinListData *pinListData1 = new mtsPinListData();\nmtsPinListData *pinListData2 = new mtsPinListData();\nmtsHdw.DPS.Pins(\"IN\").Meter.SetMode(meterCurrent);\nmtsHdw.DPS.Pins(\"IN\").Meter.SetCurrentRange(dps512mA);\nmtsHdw.DPS.Pins(\"IN\").Meter.Strobe(100e3, true, 800);\nmtsHdw.DPS.Pins(\"IN\").Meter.Read(dpsNoStrobe, 100e3, pinListData1, dpsReadingFormatAverage, 800);\nmtsHdw.DPS.Pins(\"OUT\").Meter.SetMode(meterCurrent);\nmtsHdw.DPS.Pins(\"OUT\").Meter.SetCurrentRange(dps512mA);\nmtsHdw.DPS.Pins(\"OUT\").Meter.Strobe(100e3, true, 800);\nmtsHdw.DPS.Pins(\"OUT\").Meter.Read(dpsNoStrobe, 100e3, pinListData2, dpsReadingFormatAverage, 800);\nmtsHdw.DPS.Pins(\"OUT\").SetCurrentAndRange(dps512mA, 0); // 测量完关闭输出\nDelay(1, ms);\n// 1. 数据提取（Value1/Value2 初值为 NULL） mtsPinData *Value1 = pinListData1->Item(\"IN\");\nmtsPinData *Value2 = pinListData2->Item(\"OUT\");\nIin[0]  = Value1->Value[0].siteValue;\nIout[0] = Value2->Value[0].siteValue;\n// 2. 数值计算\nIq_load[0] = fabs(Iin[0] + Iout[0]);\n// 3. 单值判限（函数 2） mtsExec.Flow.TestLimit(0, Iq_load[0], 0, 2e-3, format.c_str(), instanceName.c_str(),                        \"Iq_load\", 0, unitAmp, unitAmp, true, scaleNone, 0, 6, 0, 16, ResultVarFail);\n// 4. 释放容器（严禁\ndelete Value1 / Value2） delete pinListData1;\npinListData1 = NULL;\ndelete pinListData2;\npinListData2 = NULL;",
+      "truncated": false,
+      "plain": "这段代码调用电源板卡自带的电流表功能，对输入和输出引脚连续采样取平均电流，测完立刻把输出端电流清零卸掉负载。它在带载功耗测试中负责稳准快地抓回芯片工作时的进出电流，为紧接着提取读数算功耗和卡上下限做好铺垫。"
+    },
+    {
+      "id": "K13",
+      "title": "逐工位采样电压并判限",
+      "lang": "cpp",
+      "source": "raw/drive-kb/10_MS8000/01_MS8000_C++编程与容器速查字典.md",
+      "sourceSection": "工程实例：PPMU 采样遍历",
+      "relatedStationOrders": [
+        27,
+        28
+      ],
+      "chars": 733,
+      "code": "// PPMU 采样遍历（注意 Q02：此处 TestLimit 14 参调用无 site 首参，待查手册核对） mtsPinListData *pinListData = new mtsPinListData();\nmtsHdw.PPMU.Pins(\"check\").MeasureVoltages(pinListData, 500, 20); // 间隔 500*20ns，采 20 点\nmtsPinData* pCheckPin = pinListData->Item(\"check\");\nLoopStatus sitestatus = mtsExec.Sites.SelectFirst();\nwhile (sitestatus != loopDone) {\n    int site = mtsExec.Sites.SelectedSite();\n    double voltage = pCheckPin->Value[site].siteValue;\n    mtsExec.Flow.TestLimit(voltage, 0.9, 1.1, format.c_str(), instanceName.c_str(),                            0.001, unitVolt, unitAmp, scaleNone, 0, 3, 0, 13, ResultVarFail);\n    sitestatus = mtsExec.Sites.SelectNext(loopTop); }\ndelete pinListData;\npinListData = NULL; // 释放后 pCheckPin 已成野指针，严禁再访问",
+      "truncated": false,
+      "plain": "用通道自带的测量单元采完目标脚电压后，挨个工位把读数拎出来过一遍上下限卡控。它在直流参数测试收尾那一步当裁判，负责给每颗在测芯片拍板定合格还是踢进不良档。"
+    },
+    {
+      "id": "K14",
+      "title": "单通道数值硬编码判限",
+      "lang": "cpp",
+      "source": "raw/drive-kb/10_MS8000/02_MS8000_TestLimit重载速查字典.md",
+      "sourceSection": "2.1 函数 2",
+      "relatedStationOrders": [
+        28
+      ],
+      "chars": 1081,
+      "code": "int TestLimit (\n    long site,                                  // 测试站点号\n    double ResultVal,                           // 测量值（直接传入 double 类型）\n    double lowLimit,                            // 下限值\n    double hiLimit,                             // 上限值\n    const char* formatstring,                   // 结果格式化字符串\n    const char* TestName,                       // 测试名称（大类）\n    const char* testItemName,                   // 测试项名称（细分参数）\n    double ForceValue,                          // 强制值（如测试电压）\n    UnitType Units = unitNone,                  // 测量值单位\n    UnitType forceUnits = unitNone,             // 强制值单位\n    bool isPinResult = true,                    // 是否为引脚结果\n    ScaleType unitscaleType = scaleNone,        // 单位缩放\n    int PassBin = 0,                            // 合格 Bin 号\n    int FailBin = 0,                            // 失败 Bin 号\n    int PassSort = 0,                           // 合格分类号\n    int FailSort = 0,                           // 失败分类号\n    FlowResultVariable ResultVar = ResultVarNone, // 结果变量类型\n    ScaleType forcescaleType = scaleNone        // 强制值缩放\n);",
+      "truncated": false,
+      "plain": "这是专门给单个工位、单个现成双精度数值做上下限判定的函数重载声明。当你自己在外面算好了某项指标或者拆出了单颗芯片的读数时，就靠它把数值喂给测试机做记录和分档。"
+    },
+    {
+      "id": "K15",
+      "title": "多引脚共用一组限值",
+      "lang": "cpp",
+      "source": "raw/drive-kb/10_MS8000/02_MS8000_TestLimit重载速查字典.md",
+      "sourceSection": "2.2 函数 9",
+      "relatedStationOrders": [
+        28
+      ],
+      "chars": 899,
+      "code": "int TestLimit (\n    mtsPinListData* ResultVal,                  // 测量值（通过 mtsPinListData 对象传入）\n    double lowLimit,                            // 下限值\n    double hiLimit,                             // 上限值\n    const char* formatstring,                   // 结果格式化字符串\n    const char* TestName,                       // 测试名称\n    double ForceValue,                          // 强制值\n    UnitType Units = unitNone,                  // 测量值单位\n    UnitType forceUnits = unitNone,             // 强制值单位\n    ScaleType unitscaleType = scaleNone,        // 单位缩放\n    int PassBin = 0,                            // 合格 Bin 号\n    int FailBin = 0,                            // 失败 Bin 号\n    int PassSort = 0,                           // 合格分类号\n    int FailSort = 0,                           // 失败分类号\n    FlowResultVariable ResultVar = ResultVarNone, // 结果变量类型\n    ScaleType forcescaleType = scaleNone        // 强制值缩放\n);",
+      "truncated": false,
+      "plain": "这是把一整包多引脚实测数据直接丢进去批量判限的函数重载声明。流程里刚测完一堆同规格引脚时，用它就能按同一套上下限一口气卡完所有通道，省得自己在外面写循环挨个判。"
+    },
+    {
+      "id": "K16",
+      "title": "查阅数字通道与供电驱动指令",
+      "lang": "prg",
+      "source": "raw/drive-kb/09_S100_74LS138/S100_74LS138项目蒸馏.md",
+      "sourceSection": "6.4 Driver 要点及本项目参考写法",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 1038,
+      "code": "LOGIC_FORCE_DPS(DPS_NAME, FORCE_V_VALUE, CLAMP_I_VALUE, I_RANGE);\nLOGIC_CLOSE_DPS_OUTPUT_RELAY(DPS_NAME, ON/OFF);\nLOGIC_DPS_MI(...)\nLOGIC_DPS_MV(...)\nLOGIC_SET_DPS_GANG_MODE(...)\nLOGIC_FORCE_DPS(VCC, 5.0V, 100MA, I6);\nLOGIC_CLOSE_DPS_OUTPUT_RELAY(VCC, ON);\nLOGIC_DPS_MI(VCC, UP_LIMIT=10MA, ...);\nLOGIC_FORCE_PMU(...)\nLOGIC_CLOSE_PMU_RELAY(...)\nLOGIC_PMU_FV_MI_PIN(...)\nLOGIC_PMU_FI_MV_PIN(...)\nLOGIC_PMU_FI_MV_SHORT_PIN(...)\nLOGIC_SET_FAST_CONTINUITY_PIN(...)\nLOGIC_DISCONNECT_PPMU_PIN(...)\nLOGIC_PMU_FI_MV_SHORT_PIN(ALLPINS, -2.5V, -200UA, I4, UP_LIMIT=-0.2V, DOWN_LIMIT=-1.2V, WAIT=300US)\nLOGIC_SET_DRV_LEVEL(...)\nLOGIC_SET_CMP_LEVEL(...)\nLOGIC_CLOSE_PE_RELAY(...)\nLOGIC_SET_MM_PIN(...)\nLOGIC_DRIVE_PIN(...)\nRUN_PATTERN(START_LABEL, END_LABEL, TS_GROUP, AC_SET_NO, ...);\nLOGIC_SET_DRIVE_MODE_PIN(...)\nLOGIC_SET_DRV_LEVEL(ALL_IN, 2.0V, 0.8V, 0.0V, VR1);\nLOGIC_SET_CMP_LEVEL(ALL_OUT, 2.7V, 0.5V, VR1);\nLOGIC_SET_DRIVE_MODE_PIN(OUT_PINS, ACTIVE_LOAD);\nLOGIC_SET_ACTIVE_LOAD_CURRENT(OUT_PINS, 8MA, 0.4MA);\nRUN_PATTERN(PAT:ST, PAT:SP, 1, 1);",
+      "truncated": false,
+      "plain": "这是一份把电源板卡和精密测量单元常用动作拢在一起的驱动指令速查单。写测试计划时不管是给芯片上电限流、开合继电器，还是切去量电压测电流，都从这儿挑现成语句往流程里填。"
+    },
+    {
+      "id": "K17",
+      "title": "配置引脚群组和组合规则",
+      "lang": "prj",
+      "source": "raw/drive-kb/09_S100_74LS138/S100编程手册蒸馏.md",
+      "sourceSection": "2.3.2 @@PIN_GROUP_TABLE（引脚群组定义表）",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 257,
+      "code": "@@PIN_GROUP_TABLE\n//group_name\nALLPINS,      [\"1-10\"];\nOS_PIN,       [\"1, 2, 3, 4, 5, 6\"];\nCURR,         [\"1-2\"+Q03];\nLEAK,         [CURR+Q04];\nOS_PIN_2,     [ALLPINS-\"7, 8, 9, 10\"];\nUR_RLY_ALL,   [\"1-96\"];\nPWR_PMU_GP,   [\"1001-1016\"];\n@@END_PIN_GROUP_TABLE",
+      "truncated": false,
+      "plain": "这张配置表把零散的物理通道号按测试用途打包成好记的引脚组名。工程建档阶段先把这些组合关系定死，后面写测试逻辑就能直接喊组名批量干活，不用每次手抄一长串通道号。"
+    },
+    {
+      "id": "K18",
+      "title": "用走步向量筛查开短路",
+      "lang": "prg",
+      "source": "raw/drive-kb/09_S100_74LS138/S100编程手册蒸馏.md",
+      "sourceSection": "3.6.1 快速引脚导通测试（Fast Continuity Test / PPMU OS）",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 941,
+      "code": "@@PLAN FAST_CONTINUITY_PATTERN\nSITE_SEQUENCE = OFF;\nDISABLE_BY_MARK_NO = NULL;\nREMARK = FAST_CONTINUITY_PATTERN;\n\nLOGIC_CLOSE_DPS_OUTPUT_RELAY(VCC, ON);\nLOGIC_FORCE_DPS(VCC, 0.0V, 60MA, I6, WAIT=1MS);          // VCC 钳位接地\nIO_CLOSE_USER_RELAY(NULL);                               // 断开用户继电器\nLOGIC_CLOSE_PMU_RELAY(NULL);                              // 断开集中式 PMU 继电器\nLOGIC_SET_DRV_LEVEL(ALLPINS, 0.0V, 0.0V, VR1);           // 驱动电平清零\nLOGIC_CLOSE_PE_RELAY(ALLPINS);                           // 闭合通道 PE 继电器\nLOGIC_SET_FAST_CONTINUITY_PIN(ALLPINS, -2V, RS_7.81K);   // 设定 PPMU 加压 -2V，串联 7.81k 采样电阻\nLOGIC_SET_CMP_LEVEL(ALLPINS, -0.2V, -1.2V, VR2);         // 设置二极管导通压降窗：-0.2V ~ -1.2V\nWAIT(3MS);\nRUN_PATTERN(OS:START_FAST, OS:END_FAST, 2, 1);           // 激发走步向量\n\nLOGIC_DISCONNECT_PPMU_PIN(ALLPINS);                      // 断开 PPMU\nLOGIC_CLOSE_PE_RELAY(NULL);                              // 释放全部 PE 继电器\nCONDITION\nIF_FAIL\nREJECT_BIN = 4;\n@@END_PLAN",
+      "truncated": false,
+      "plain": "这段测试计划先把电源钳死在地电位并断开无关继电器，再用数字通道自带电路搭好负偏置和二极管压降比较窗。它守在整套测试流程最前头当门神，为紧接着跑走步向量快速筛查开短路铺好硬件环境。"
+    },
+    {
+      "id": "K19",
+      "title": "定义局部引脚列与向量",
+      "lang": "sd",
+      "source": "raw/drive-kb/09_S100_74LS138/S100编程手册蒸馏.md",
+      "sourceSection": "4.1.1 语法结构与向量位宽对齐",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 1293,
+      "code": "HEAD[PIN_NAME] : Q01,\nQ03,\nQ02,\nQ04;\nEND_HEAD;\n\n- 核心语法要求：以 HEAD[PIN_NAME]: 开头，列出在工程文件 @@PIN_DEFINE_TABLE 中已声明的引脚名称，引脚间用逗号隔开，以 END_HEAD; 结尾【出处:S100_Programming_Manual.pdf p.61】。\n- 位宽严格对齐：头文件中声明了 $N$ 根 Pin，则向量文件（.sd/.sr）中每一行必须有且仅有 $N$ 个 Vector 字符。字符过多或过少均会导致向量编译器直接报错【出处:S100_Programming_Manual.pdf p.61】。\n#### 4.1.2 物理通道对应推导机制\n在单 Head 模式下，向量字符的物理去向完全由其在行内的绝对几何列位置（从左往右）与头文件列表的序号一一对应映射：\n- 向量第 1 列字符 $\\rightarrow$ 对应头文件第 1 根引脚（如 Q01）$\\rightarrow$ 映射至 PIN_DEFINE_TABLE 中 Q01 的 site1_ch_no（机台 Channel 1）；\n- 向量第 2 列字符 $\\rightarrow$ 对应头文件第 2 根引脚（如 Q03）$\\rightarrow$ 映射至 PIN_DEFINE_TABLE 中 Q03 的 site1_ch_no（机台 Channel 3）；\n- 向量第 3 列字符 $\\rightarrow$ 对应头文件第 3 根引脚（如 Q02）$\\rightarrow$ 映射至机台 Channel 2；\n- 向量第 4 列字符 $\\rightarrow$ 对应头文件第 4 根引脚（如 Q04）$\\rightarrow$ 映射至机台 Channel 4【出处:S100_Programming_Manual.pdf p.63, p.64】。\n强制重新编译条件：\n若后续修改了 .hed 内的引脚声明排列顺序，或者在工程文件的 @@PIN_DEFINE_TABLE 中变更了引脚绑定的物理通道号，所有关联的测试向量文件必须全部重新编译，否则物理激励通道将完全错位【出处:S100_Programming_Manual.pdf p.61】。\n【出处:S100_Programming_Manual.pdf p.61, p.62, p.63, p.64】\n#### 4.2 多 Head 模式（Multi-head）与局部重定义\n在芯片研发中，若不同设计模块提供的向量文件引脚数量或顺序不一致，S100 允许在特定向量文件内部自定义局部 Head。\n#### 4.2.1 基于 PIN_NAME 的局部定义\n在向量文件（如 p2.sr）文件顶部直接书写：\nHEAD[PIN_NAME] : Q01,\nQ02,\nQ04;\nEND_HEAD\n\n@@PATTERN_DEFINE\n// 此时每一行仅需 3 个 Vector 字符\nS2 : 0LH;\n0LH;\nE2 : 0LH;\n@@END_PATTERN_DEFINE",
+      "truncated": false,
+      "plain": "这段向量头用来规定向量文件里从左往右每一列字符分别归哪根芯片引脚管。它在数字向量编译阶段当翻译官，把文本里的几何列位置跟工程表里真实的机台物理通道死死绑在一块儿。"
+    },
+    {
+      "id": "K20",
+      "title": "配置时序集和波形格式",
+      "lang": "tim",
+      "source": "raw/drive-kb/09_S100_74LS138/S100编程手册蒸馏.md",
+      "sourceSection": "5.1.1 核心层级架构与容量极限",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 260,
+      "code": "@@TIMING_DEFINE\n@@GROUP_1\n[TIMING RESOLUTION = 5.0nS]\n@@AC_SET_1\n[NAME = NORM_SPEED]\n[TS]\nPERIOD = 10T;\nALLPINS: { DRV_RS = 2T }\n{ DRV_FL = 7T }\n{ STB_RS = 8T }\n[END_TS]\n[FMT]\nALLPINS: { DRV_FMT = RZ }\n[END_FMT]\n@@END_AC_SET_1\n@@END_GROUP_1\n@@END_TIMING_DEFINE",
+      "truncated": false,
+      "plain": "这段时序配置给数字通道定了时间最小刻度，并划好单拍周期长度、驱动翻转沿和采样比对沿的位置。跑功能向量时全靠它打节拍，保证激励脉冲按规矩发出去，又能在信号稳住的那一拍准时抓回芯片响应。"
+    },
+    {
+      "id": "K21",
+      "title": "分组测量开短路",
+      "lang": "cpp",
+      "source": "raw/distill/2026-10-12 15-32 FPVI10 板卡详解：VI 源原理、技术指标与 Set() 编程.md",
+      "sourceSection": "11. GPFPVI10() GROUP 模式（01:08:00–01:10:45）",
+      "relatedStationOrders": [
+        13,
+        14
+      ],
+      "chars": 809,
+      "code": "double OSresult1[STS_SITE_NUM] = {0.0};\ndouble OSresult2[STS_SITE_NUM] = {0.0};\ndouble OSresult3[STS_SITE_NUM] = {0.0};\ndouble OSresult4[STS_SITE_NUM] = {0.0};\n\nGPFPVI10 gpOS(\"gpOS\", VCC, VOUT, FB, CS); // Define a GROUP named as gpOS\nVCC.Set(FI, 0, FPVI10_1V, FPVI10_1MA, RELAY_ON);\nVOUT.Set(FI, 0, FPVI10_1V, FPVI10_1MA, RELAY_ON);\nFB.Set(FI, 0, FPVI10_1V, FPVI10_1MA, RELAY_ON);\nCS.Set(FI, 0, FPVI10_1V, FPVI10_1MA, RELAY_ON);\n\ngpOS.Set(FI, -100e-6, FPVI10_1V, FPVI10_1MA, RELAY_ON);\ndelay_ms(1);\ngpOS.MeasureVI(20, 10);\n\nfor (SiteID = 0; SiteID < STS_SITE_NUM; SiteID++)\n{\n    OSresult1[SiteID] = VCC.GetMeasResult(SiteID, MVRET);\n    OSresult2[SiteID] = VOUT.GetMeasResult(SiteID, MVRET);\n    OSresult3[SiteID] = FB.GetMeasResult(SiteID, MVRET);\n    OSresult4[SiteID] = CS.GetMeasResult(SiteID, MVRET);\n}",
+      "truncated": false,
+      "plain": "这段代码把四根引脚绑成一个硬件测量组，先零电流合上继电器，再统一往外抽电流去量保护二极管压降。它在模拟或功率芯片进场第一关用来并行筛查开短路，比单根脚轮流切继电器测要利索得多。"
+    },
+    {
+      "id": "K22",
+      "title": "加压测流并读取结果",
+      "lang": "cpp",
+      "source": "raw/distill/2026-10-12 15-32 FPVI10 板卡详解：VI 源原理、技术指标与 Set() 编程.md",
+      "sourceSection": "13. BlockRead 与 FVMI/FIMV 典型例子（01:13:24–01:16:58）",
+      "relatedStationOrders": [
+        13,
+        14
+      ],
+      "chars": 319,
+      "code": "double adresult[4]={0};\n\n//FVMI\nfpvi0.Set(FV, 15, FPVI10_20V, FPVI10_10MA, RELAY_ON);\ndelay_ms(1);\nfpvi0.MeasureVI(200, 10);\nfor(i=0; i<SITENUM; i++)\n{\n    adresult[i]=fpvi0.GetMeasResult(i, MIRET);\n    ICC->SetTestResult(i, 0, adresult[i]*1e3); //mA\n}\nfpvi0.Set(FV, 0, FPVI10_20V, FPVI10_10MA, RELAY_OFF);\ndelay_ms(1);",
+      "truncated": false,
+      "plain": "这段代码给通道加上固定电压去量稳态电流，挨个工位把读数折算成毫安交上去后，再退回零伏断电收尾。它是直流参数测试里最标准的加压测流套路，干脆利落地包揽了供电激励、多工位取数和安全下电。"
+    },
+    {
+      "id": "K23",
+      "title": "测量空载静态电流",
+      "lang": "cpp",
+      "source": "raw/distill/2026-10-13 15-59 FOVI板卡详解与82600测试代码结构精读：OS、Current、UVLO、I-limit与PGS软件操作.md",
+      "sourceSection": "图7：Iq_noload（00:50:00）",
+      "relatedStationOrders": [
+        9,
+        13
+      ],
+      "chars": 588,
+      "code": "173  //Iq_noload\n174  VIN.Set(FV, 5, FPVI10_5V, FPVI10_1A, RELAY_ON);//浮动电压源上电有电流[…]\n175  VEN.Set(FV, 2, FOVI_5V, FOVI_1MA, RELAY_ON);\n176  delay_ms(3);\n177  VIN.Set(FV, 5, FPVI10_5V, FPVI10_1MA, RELAY_ON);//待上电稳定后再降下来\n178  delay_ms(1);\n179  VIN.MeasureVI(20, 10);//浮动源并行测量, 共地源是单独测量要选择\n180  for (int i = 0; i < SITENUM; i++)//获取多site测量结果\n181  {\n182  adresult[i] = VIN.GetMeasResult(i, MIRET);//获取当前site电流值\n183  Iq_noload→SetTestResult(i, 0, adresult[i]*1e6);//把测量结果显示[…]\n184  }\n185  VEN.Set(FV, 0, FOVI_5V, FOVI_1MA, RELAY_ON);//下电步骤\n186  VIN.Set(FV, 0, FPVI10_5V, FPVI10_1MA, RELAY_ON);",
+      "truncated": false,
+      "plain": "这段代码先挂大电流档扛住芯片上电瞬间的浪涌冲击，等使能唤醒稳住后再切小电流档精测空载静态电流。它在电源芯片测试里专门对付启动冲击大但待机功耗只有微安级的场面，兼顾了不起钳位保护和小信号精度。"
+    },
+    {
+      "id": "K24",
+      "title": "切换量程测量关断漏电",
+      "lang": "cpp",
+      "source": "raw/distill/2026-10-13 15-59 FOVI板卡详解与82600测试代码结构精读：OS、Current、UVLO、I-limit与PGS软件操作.md",
+      "sourceSection": "图8：漏电流（leakage）测试（01:00:00）",
+      "relatedStationOrders": [
+        9,
+        13
+      ],
+      "chars": 515,
+      "code": "229  VOUT.Set(FI, 0, FPVI10_5V, FPVI10_1A, RELAY_ON);//下电步骤\n230  delay_ms(3);\n231  VIN.Set(FV, 0, FPVI10_5V, FPVI10_1A, RELAY_ON);\n232  delay_ms(1);\n234  //leakage 漏电流测试，芯片不工作，不接电容\n235  VIN.Set(FV, 5, FPVI10_5V, FPVI10_1MA, RELAY_ON);//FPVI10_1A要改成1M[…]\n236  delay_ms(1);\n237  VEN.Set(FV, 0, FOVI_5V, FOVI_1MA, RELAY_ON);\n238  VOUT.Set(FV, 0, FPVI10_5V, FPVI10_1A, RELAY_ON);\n239  delay_ms(3);\n240  VIN.MeasureVI(20, 10);\n241  for (int i = 0; i < SITENUM; i++)\n242  {\n243  adresult[i] = VIN.GetMeasResult(i, MIRET);",
+      "truncated": false,
+      "plain": "这段代码先把上一项测试的余电放干净，接着把使能脚和输出脚全按在零伏让芯片彻底关死，单独量输入脚的暗电流。它在流程里负责查验芯片关断状态下内部管子关得严不严，把微漏电超标的隐患芯片揪出来。"
+    },
+    {
+      "id": "K25",
+      "title": "步进扫描欠压开启阈值",
+      "lang": "cpp",
+      "source": "raw/distill/2026-10-13 15-59 FOVI板卡详解与82600测试代码结构精读：OS、Current、UVLO、I-limit与PGS软件操作.md",
+      "sourceSection": "图9：UVLO 的 VINH 步进扫描（01:08:20）",
+      "relatedStationOrders": [
+        8,
+        10
+      ],
+      "chars": 456,
+      "code": "403  //养成习惯, 有抽电流就要写好下电步骤\n405  for (VINH = 0.5; VINH < 3; VINH += 0.1)//VINH初值0.5, 避免死循环设最大[…]\n407  VIN.Set(FV, VINH, FPVI10_5V, FPVI10_100MA, RELAY_ON);\n408  delay_ms(1);\n409  VOUT.MeasureVI(20, 10);\n410  for (int i = 0; i < SITENUM; i++)\n411  {\n412  vout[i] = VOUT.GetMeasResult(i, MVRET);\n413  if (vout[i] > 1 && flag[i] == 0)//vout值>1且site标志位判断为0\n414  {\n415  VIN_H[i] = VINH;\n416  flag[i] = 1;//只要进入判断一次, 标志位置1\n417  vin_H→SetTestResult(i, 0, VIN_H[i]);",
+      "truncated": false,
+      "plain": "逐步抬高输入电压扫描欠压开启点。捕捉各工位首次开启瞬间的阈值并记录。"
+    },
+    {
+      "id": "K26",
+      "title": "配置电源和限流测试量程",
+      "lang": "cpp",
+      "source": "raw/distill/2026-11-02 14-18 GX100 资料速览：测试代码、规格书、原理图与工程文件夹.md",
+      "sourceSection": "2. TLV70233 电源/限流测试代码：TestItem.cpp（00:00:00–约 00:00:03）",
+      "relatedStationOrders": [
+        9,
+        10
+      ],
+      "chars": 1317,
+      "code": "DpsIRange currentRange = DpsIRange::dps2p5mA;\nDpsVRange voltageRange = DpsVRange::dps4V;\nPpmuIRange IRangeType = PpmuIRange::ppmu200uA;\nmtsHdw.Utility.Pins(\"K1\").SetState(UtilBitState::utilBitState0); // 做限流测试前，…（后半句屏上字小难辨）\nDelay(3,ms);\nmtsHdw.DPS.Pins(\"POWER_PINS\").Reset(dpsResetAll);\nmtsHdw.DPS.Pins(\"POWER_PINS\").Connect(dpsConnectDefault);\nmtsHdw.DPS.Pins(\"POWER_PINS\").SetGate(false);\nmtsHdw.DPS.Pins(\"POWER_PINS\").SetVoltageClampHigh(dpsCVSRC4V,2);\nmtsHdw.DPS.Pins(\"POWER_PINS\").SetVoltageClampLow(dpsCVSNK4V,-2);\nmtsHdw.DPS.Pins(\"POWER_PINS\").SetMode(dpsModeCurrent); // 做限流测试时，…（后半句屏上字小难辨）\nmtsHdw.DPS.Pins(\"POWER_PINS\").SetCurrentAndRange(currentRange, -200e-6); // 做限流测试时，…（后半句屏上字小难辨）\nmtsHdw.DPS.Pins(\"POWER_PINS\").SetGate(true);\nmtsPinListData* pinListData = new mtsPinListData();\nmtsHdw.DPS.Pins(\"POWER_PINS\").Meter.SetMode(meterVoltage);\nmtsHdw.DPS.Pins(\"POWER_PINS\").Meter.SetVoltageRange(voltageRange);\nmtsHdw.DPS.Pins(\"POWER_PINS\").Meter.Strobe(100e3, true, 500);\nmtsHdw.DPS.Pins(\"POWER_PINS\").Meter.Read(dpsNoStrobe, 100e3, pinListData, dpsReadingFormatAverage, 500);\nmtsExec.Flow.TestLimit(// 做限流测试文档，填写以下测试参数，①正负显示测试极限上下限和单位，②正负显示激励信号数据和单位\n  pinListData,\n  -0.9,\n  -0.2,\n  format.c_str(),\n  instanceName.c_str(),\n  -200e-6,\n  unitVolt,\n  unitAmp,\n  scaleNone,\n  1,\n  4,\n  0,\n  0,\n  ResultVarFail\n);",
+      "truncated": false,
+      "plain": "配置电源通道为恒流灌电流模式并设好电压钳位。为限流测试做好安全的激励准备。"
+    },
+    {
+      "id": "K27",
+      "title": "映射芯片引脚与机台通道",
+      "lang": "prj",
+      "source": "raw/distill/2026-11-11 16-43 S100 代码框架与测试代码精读：PRJ、PRG 表结构、Pin 定义、Bin Map 与 OS、VIK、VOH、VOL.md",
+      "sourceSection": "@@PIN_DEFINE_TABLE（图 8，SN74LS138_S100_FT_1SITE.prj，length 5,017，lines 81）",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 883,
+      "code": "@@PIN_DEFINE_TABLE  //定义 device pin 对应到哪一 channel pin，以及使用哪些 power source 等。\n//(3~50char)   (io,pwr,gnd)   (1-512)   (1-512)\n//PIN_NAME     PIN_TYPE       DVC_PIN_NO   SITE1_CH_NO\nY0,            io,            14,          1\nY1,            io,            13,          2\nY2,            io,            12,          3\nY3,            io,            11,          4\nY4,            io,            10,          5\nY5,            io,            9,           6\nY6,            io,            8,           7\nY7,            io,            7,           8\nG1,            io,            6,           9\nG2B,           io,            5,           10\nG2A,           io,            4,           11\nC,             io,            3,           12\nB,             io,            2,           13\nA,             io,            1,           14\nVCC,           pwr,           1001,        LOGIC_DPS1  ; //VCC为power",
+      "truncated": false,
+      "plain": "建立芯片管脚名、封装脚号与机台通道的映射表。是测试程序操控硬件资源的底层字典。"
+    },
+    {
+      "id": "K28",
+      "title": "按测项划分数字引脚组",
+      "lang": "prj",
+      "source": "raw/distill/2026-11-11 16-43 S100 代码框架与测试代码精读：PRJ、PRG 表结构、Pin 定义、Bin Map 与 OS、VIK、VOH、VOL.md",
+      "sourceSection": "@@PIN_GROUP_TABLE（图 12）",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 427,
+      "code": "@@PIN_GROUP_TABLE\nOS_PINS     [\"1-14\"]          //OS测试，不包括Vcc\nALLIO_PINS  [\"1-14\"]          //包含所有I/O引脚\nSELECT_PINS [\"1-3\"]           //选择引脚组，包含C、B、A\nEN_PINS     [\"4-6\"]           //使能引脚组，包含G1、G2B、G2A\nINPUT_PINS  [\"1-6\"]           //包含C、B、A、G1、G2B、G2A\nOUT_PINS    [\"7-14\"]          //输出引脚组，包含Y0至Y7\nODDNUM_PINS [\"1,3,5,7,9,11,13\"]\nEVENNUM_PINS [\"2,4,6,8,10,12,14\"]\n//如果以 pin_name 或已定义的 pin_group 组成的话，则必须以\"+\"区隔，如LEAK, [CURR+Q04]",
+      "truncated": false,
+      "plain": "按功能和奇偶位置把零散管脚打包成组。方便后续OS、漏电或功能测试时批量调用。"
+    },
+    {
+      "id": "K29",
+      "title": "定义译码器功能向量",
+      "lang": "sd",
+      "source": "raw/distill/2026-11-11 16-43 S100 代码框架与测试代码精读：PRJ、PRG 表结构、Pin 定义、Bin Map 与 OS、VIK、VOH、VOL.md",
+      "sourceSection": "Pattern 文件 .SD（截图 cut_2096，SN74LS138_S100_FT_1SITE.SD，length 1,650，lines 59）",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 320,
+      "code": "END_HEAD\n@@PATTERN_DEFINE\n//GGGABCYYYYYYYY   （位序：G1、G2A、G2B、A、B、C、Y0–Y7）\nSTART:\n0XXXXXHHHHHHHH;   // 0\n0XXXXXHHHHHHHH;   // 1\n0XXXXXHHHHHHHH;   // 2\n0XXXXXHHHHHHHH;   // 3\n0XXXXXHHHHHHHH;   // 4\nSTART_LOG:\n100000LHHHHHHH;   // Y0\n100000LHHHHHHH;\n100000LHHHHHHH;RPT 5000;\n100100HLHHHHHHH;  // Y1\n100100HLHHHHHHH;RPT 5000;",
+      "truncated": false,
+      "plain": "编写译码器真值表向量，激励输入并比对输出电平。在功能测试中快速筛查逻辑失效。"
+    },
+    {
+      "id": "K30",
+      "title": "用逐引脚测量执行开短路",
+      "lang": "prg",
+      "source": "raw/distill/2026-11-11 16-43 S100 代码框架与测试代码精读：PRJ、PRG 表结构、Pin 定义、Bin Map 与 OS、VIK、VOH、VOL.md",
+      "sourceSection": ".prg OS 测试三段式（图 17，lines 61–77）",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 701,
+      "code": "//一次完成全部管脚对地保护二极管os测试\nLOGIC_CLOSE_PE_RELAY(OS_PINS, WAIT=0.5MS);\nLOGIC_PPMU_FI_MV_SHORT_PIN(OS_PINS, -200UA, I5, UP_LIMIT=-0.2V, DOWN_LIMIT=-0.9V, WAIT=1MS, LOG_ALIAS=OS_PINS);\nLOGIC_DISCONNECT_PPMU_PIN(OS_PINS);\n//一次完成全部管脚对源保护二极管os测试\nLOGIC_PPMU_FI_MV_SHORT_PIN(OS_PINS, 200UA, I5, UP_LIMIT=0.9V, DOWN_LIMIT=0.2V, WAIT=1MS, LOG_ALIAS=OS_PINS);\n//奇偶pin os测试 //****ODDNUM_PINS****\nLOGIC_CLOSE_PE_RELAY(OS_PINS, WAIT=0.5MS); //闭合全部PE_RLY\nLOGIC_PPMU_FV(EVENNUM_PINS, 0.0V, E1, I5); //偶数pin接地 E1:+3.5V~-0.5V, I5=512uA\nWAIT(1MS);\nLOGIC_PPMU_FI_MV_SHORT_PIN(ODDNUM_PINS, -200UA, I5, UP_LIMIT=-0.2V, DOWN_LIMIT=-0.9V, WAIT=1MS, LOG_ALIAS=OS_O…);\n//加流测压LOGIC_PPMU_FI_MV_SHORT_PIN( PINS, FORCE_I_VALUE, I_RANGE)",
+      "truncated": false,
+      "plain": "用PPMU加流测压查保护二极管及相邻脚开短路。作为进主测项前的第一道硬件接触安检。"
+    },
+    {
+      "id": "K31",
+      "title": "用动态负载执行开短路",
+      "lang": "prg",
+      "source": "raw/distill/2026-11-11 16-43 S100 代码框架与测试代码精读：PRJ、PRG 表结构、Pin 定义、Bin Map 与 OS、VIK、VOH、VOL.md",
+      "sourceSection": ".prg Pattern + Active Load 测 OS（图 23，lines 253–269）",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 579,
+      "code": "LOGIC_FORCE_DPS(VCC, 0…, WAIT=1MS);\nLOGIC_CLOSE_DPS_OUTPUT_RELAY(VCC, ON, WAIT=1MS);\nLOGIC_CLOSE_PE_RELAY(A…, WAIT=0.5MS);\n//测量对地二极管\nLOGIC_SET_DRV_LEVEL(…, 0.0V, 0.0V, -2.0V, VR2);\nLOGIC_SET_CMP_LEVEL(…, -0.2V, -1.2V, VR2);\n//目的是测量对地二极管抽电流电…\n//VR0: -0.5V ~ …; … ~ 7.0V; VR2: -2.0V ~ 7.0V\nWAIT(1MS);\nLOGIC_SET_ACTIVE_LOAD(TO_PINS, 400UA, 400UA); //( PINS, IOL_LEVEL, …\nLOGIC_SET_DRIVE_MODE_PIN(…, ACTIVE_LOAD); //这里启用动态负载功能 ( PINS, …\nRUN_PATTERN(SN74LS138_OS:START, SN74LS138_OS:STOP, 1, 1); //( START_LABEL_NAME, …\nWAIT(2MS);\n/* //测量对源二极管\nLOGIC_SET_DRV_LEVEL(…, 0.0V, 2.0V, VR2);",
+      "truncated": false,
+      "plain": "用数字通道动态负载配合跑向量快速完成OS测试。替代慢速PPMU逐脚扫描以大幅省测试时间。"
+    },
+    {
+      "id": "K32",
+      "title": "配置周期与驱动采样边沿",
+      "lang": "tim",
+      "source": "raw/distill/2026-11-11 17-06 Pattern 时序定义详解：Timing_define、周期、驱动边沿与 RPT 微指令.md",
+      "sourceSection": ".tim 文件 SN74LS138_S100_FT_1SITE.tim 全文（图 5、图 2）",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 693,
+      "code": "/**xxx.tim 文件定义 RUN_PATTERN 指令执行时，period 的大小以及所有 pattern pins 在 period 內的 format(RZ, NRZ, NF, SBC…（右端被画面裁切）\n@@TIMING_DEFINE\n@@GROUP_1\n/*[TIMING RESOLUTION= X.XXnS] 這個參數可以不寫。根據 project file @@START_UP_TABLE 中設定的 SYST…（右端裁切）\n@@AC_SET_1\n[NAME=LED]\n[TS]\nPERIOD = 10000T; //50000ns, 1T=1system clock(timing resolution), 若 project file 的 SYST…（右端裁切）\nIO/F_MUX_EDGE = NULL; // 查不到解釋\nIO_MUX_ENABLE = NULL; // 查不到解釋\nF_MUX_ENABLE = NULL; // 查不到解釋\nALLIO_PINS: {DRV_RS = 0T} //DRV_RS/DRV_FL 這兩個參數，不可只設定單一參數\n{DRV_FL = 1900T}\n{STB_RS = 1000T} // 若沒有設定 WINDOW_STROBE_ENABLE=<pin group name>（見…（右端裁切）\n[END_TS]\n[FMT] // 波形格式\nALLIO_PINS: {DRV_FMT = NRZ}\n[END_FMT]\n@@END_AC_SET_1\n@@END_GROUP_1\n@@END_TIMING_DEFINE",
+      "truncated": false,
+      "plain": "定义功能向量跑起来时的周期长度及驱动采样边沿时刻。决定机台在每拍里何时给激励何时判结果。"
+    },
+    {
+      "id": "K33",
+      "title": "逐脚切换高阻测试向量",
+      "lang": "sd",
+      "source": "raw/distill/2026-11-11 17-06 Pattern 时序定义详解：Timing_define、周期、驱动边沿与 RPT 微指令.md",
+      "sourceSection": ".SD 文件 SN74LS138_S100_FT_1SITE.SD 走 Z 段（图 1）",
+      "relatedStationOrders": [
+        22
+      ],
+      "chars": 241,
+      "code": "START_Z0G:\nZ0Z0Z0Z0Z0Z0Z0Z0\n0Z0Z0Z0Z0Z0Z0Z0Z\nZ0Z0Z0Z0Z0Z0Z0Z0\n0Z0Z0Z0Z0Z0Z0Z0Z\nZ0Z0Z0Z0Z0Z0Z0Z0\n0Z0Z0Z0Z0Z0Z0Z0Z\nZ0Z0Z0Z0Z0Z0Z0Z0\n0Z0Z0Z0Z0Z0Z0Z0Z\nZ0Z0Z0Z0Z0Z0Z0Z0\n0Z0Z0Z0Z0Z0Z0Z0Z\nZ0Z0Z0Z0Z0Z0Z0Z0\n0Z0Z0Z0Z0Z0Z0Z0Z\nZ0Z0Z0Z0Z0Z0Z0Z0\nSTOP_Z0G:",
+      "truncated": false,
+      "plain": "让奇偶相邻管脚交替处于高阻态和驱动零电平。配合功能或动态负载抓相邻脚桥接连锡。"
+    }
+  ]
+}
