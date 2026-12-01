@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Bubble,Choices,Circuit,Flow,Scope,Slider,Symbol,Wire,blue,clay,gray,volts} from './LabKit'
+import {Bubble,Choices,Circuit,Flow,Junction,Scope,Slider,Symbol,Wire,blue,clay,gray,ink,paper,volts} from './LabKit'
 
 const RDUT=2,RIN=10e6,VMAX=8
 
@@ -14,7 +14,7 @@ export default function KelvinLab(){
   const isense=dut/RIN*1e9
   return <div className="v-lab"><Circuit title="ATE 恒流源经两根长引线驱动 DUT，Sense 探针可切换近端或焊盘">
     <Symbol type="vcc" x={28} y={14}/><Wire d="M28 20V28"/>
-    <circle cx="28" cy="40" r="12" fill="var(--surface)" stroke={gray} strokeWidth="1.5"/><path d="M28 34V46m-4 -5l4 5 4 -5" fill="none" stroke={gray} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="28" cy="40" r="12" fill={paper} stroke={ink} strokeWidth="2"/><path d="M28 34V46m-4 -5l4 5 4 -5" fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
     <Wire d="M28 52V60H60 M205 60H230V77 M230 113V130H205 M60 130H28V136" color={blue}/>
     <Wire d="M60 60H97 M133 60H205 M205 130H133 M97 130H60" color={leadColor}/>
     <g transform="rotate(90 115 60)"><Symbol type="resistor" x={115} y={60}/></g>
@@ -22,8 +22,8 @@ export default function KelvinLab(){
     <Symbol type="resistor" x={230} y={95}/><Symbol type="gnd" x={28} y={142}/>
     <Flow d={loop} current={current}/>
     <g strokeDasharray="4 3"><Wire d={`M145 85V82H${sx}V60 M145 105V108H${sx}V130`} color={kelvin?blue:gray}/></g>
-    {[60,130].map(y=><circle key={y} cx={sx} cy={y} r="2.8" fill={kelvin?blue:clay}/>)}
-    <circle cx="145" cy="95" r="10" fill="var(--surface)" stroke={kelvin?blue:gray} strokeWidth="1.5"/><text x="140.5" y="99.5">V</text>
+    {[60,130].map(y=><Junction key={y} x={sx} y={y} color={kelvin?undefined:clay}/>)}
+    <circle cx="145" cy="95" r="10" fill={paper} stroke={kelvin?blue:ink} strokeWidth="2"/><text x="140.5" y="99.5">V</text>
     <text x="44" y="38">FI</text><text x="2" y="100">ATE</text><text x="48" y="52">近端</text><text x="190" y="52">焊盘</text>
     <text x="96" y="78">Rlead</text><text x="96" y="122">Rlead</text><text x="240" y="93">DUT</text><text x="240" y="109">{RDUT} Ω</text>
     <Bubble x={115} y={38} text={'Δ '+volts(drop)} color={leadColor}/><Bubble x={115} y={152} text={'Δ '+volts(drop)} color={leadColor}/>

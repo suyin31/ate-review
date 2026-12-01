@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Flow,Scope,Symbol,blue,clay,gray,useClock} from './LabKit'
+import {Flow,Scope,Symbol,Terminal,blue,clay,gray,ink,paper,steel,useClock,wireGray} from './LabKit'
 
 const orange = 'var(--warning)', red = 'var(--danger)'
 const rows = [
@@ -16,7 +16,7 @@ const RELAY: Record<RelayPart,string> = {
   open: 'M-20 0a3 3 0 1 0 0 .01M20 0a3 3 0 1 0 0 .01M-17 0L16 -13',
   closed: 'M-20 0a3 3 0 1 0 0 .01M20 0a3 3 0 1 0 0 .01M-17 0H17',
 }
-function RelaySymbol({type,x,y,color=gray,width=1.5}: {type:RelayPart;x:number;y:number;color?:string;width?:number}) {
+function RelaySymbol({type,x,y,color=ink,width=2}: {type:RelayPart;x:number;y:number;color?:string;width?:number}) {
   return <path d={RELAY[type]} transform={`translate(${x} ${y})`} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"/>
 }
 
@@ -53,26 +53,26 @@ export default function CbitLab(){
   const relay=last.i<0?'—':rows[last.i].k+(last.on?' 闭合':' 断开')
 
   return <div className="v-lab"><svg className="lab-circuit" viewBox="0 0 300 180" role="img" aria-label="CBIT 继电器把 FPVI、FOVI、GND 接到 DUT 的 VIN、VOUT、EN">
-    <rect x="222" y="24" width="64" height="140" rx="6" fill="none" stroke={gray} strokeWidth="1.8"/><text x="254" y="176" textAnchor="middle">DUT</text>
+    <rect x="222" y="24" width="64" height="140" rx="6" fill={paper} stroke={ink} strokeWidth="2"/><text x="254" y="176" textAnchor="middle">DUT</text>
     {rows.map((r,i)=>{
       const on=closed[i],bad=clash&&i!==1
-      const color=bad?red:on?blue:gray,width=on?3.6:1.2
+      const color=bad?red:on?steel:wireGray,width=on?2.8:1.8
       const wires=`M62 ${r.y}H112 M152 ${r.y}H222`
       return <g key={r.k}>
         {r.src==='GND'
-          ?<><Symbol type="gnd" x={40} y={r.y+6}/><text x="40" y={r.y-6} textAnchor="middle" fill={bad?red:undefined}>GND</text><path d={`M40 ${r.y+6}V${r.y}H62`} fill="none" stroke={color} strokeWidth={width}/></>
-          :<><rect x="10" y={r.y-11} width="52" height="22" rx="4" fill="none" stroke={bad?red:gray} strokeWidth="1.5"/><text x="36" y={r.y+4} textAnchor="middle" fill={bad?red:undefined}>{r.src}</text></>}
-        <path d={wires} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" style={on&&!bad?{filter:'drop-shadow(0 0 2px rgba(43,91,132,.35))'}:undefined}/>
-        <RelaySymbol type={on?'closed':'open'} x={132} y={r.y} color={color} width={on?3:1.5}/>
-        <RelaySymbol type="coil" x={132} y={r.y+20} color={on?blue:gray}/>
+          ?<><Symbol type="gnd" x={40} y={r.y+6}/><text x="40" y={r.y-6} textAnchor="middle" fill={bad?red:undefined}>GND</text><path d={`M40 ${r.y+6}V${r.y}H62`} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"/></>
+          :<><rect x="10" y={r.y-11} width="52" height="22" rx="4" fill={paper} stroke={bad?red:ink} strokeWidth="2"/><text x="36" y={r.y+4} textAnchor="middle" fill={bad?red:undefined}>{r.src}</text></>}
+        <path d={wires} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" style={on&&!bad?{filter:'drop-shadow(0 0 2.5px rgba(61,110,138,.35))'}:undefined}/>
+        <RelaySymbol type={on?'closed':'open'} x={132} y={r.y} color={on||bad?color:ink} width={on?2.8:2}/>
+        <RelaySymbol type="coil" x={132} y={r.y+20} color={on?steel:ink}/>
         <path d={`M132 ${r.y+15}V${on?r.y+2:r.y-5}`} fill="none" stroke={gray} strokeWidth="1" strokeDasharray="2 2"/>
         <text x="96" y={r.y+24} textAnchor="middle" fill={bad?red:undefined}>{r.k}</text>
-        <text x="230" y={r.y+4} fill={bad?red:undefined}>{r.pin}</text>
+        <Terminal x={222} y={r.y}/><text x="230" y={r.y+4} fill={bad?red:undefined}>{r.pin}</text>
         {on&&<Flow d={r.src==='GND'?`M222 ${r.y}H62`:`M62 ${r.y}H222`} current={bad?2:1}/>}
       </g>
     })}
     {clash&&<path d={`M210 ${rows[0].y}V${rows[2].y}`} fill="none" stroke={red} strokeWidth="1.5" strokeDasharray="4 3"/>}
-    {clash&&<g><rect x="76" y="2" width="128" height="22" rx="8" fill="var(--surface)" stroke={orange}/><text x="140" y="17" textAnchor="middle" fill={orange}>互斥：源与地短接</text></g>}
+    {clash&&<g><rect x="76" y="2" width="128" height="22" rx="5" fill="#FDFAF5" stroke={orange}/><text x="140" y="17" textAnchor="middle" fill={orange}>互斥：源与地短接</text></g>}
   </svg>
     <Scope label={`切换瞬间通路电压（钢蓝）/ 电流（陶土） · 0–20 ms · 虚线：切换点与 8 ms 建立 · ${relay}`} levels={[0.9]} marks={[T0/SPAN,(T0+SETTLE)/SPAN]} cursor={cursor} traces={[{token:'--primary',at:vAt},{token:'--accent',at:iAt}]}/>
     <span style={{color:clash?orange:blue}}>通路电阻 {ohm} Ω（{count} × 0.15 Ω） · 接通建立时间 {SETTLE} ms{clash?' · 互斥：源与地短接':''}</span>

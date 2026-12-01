@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Bubble,Choices,Circuit,Flow,Scope,Slider,Symbol,Wire,blue,clay,gray,useClock,volts} from './LabKit'
+import {Bubble,Choices,Circuit,Flow,Junction,Scope,Slider,Symbol,Terminal,Wire,blue,clay,gray,useClock,volts} from './LabKit'
 
 const VDD=3.3,VIH=0.7*VDD,VIL=0.3*VDD
 const STAGES=['复位','存在','写 0','写 1','读']
@@ -45,9 +45,10 @@ export default function OneWireLab(){
     {host&&<Flow d={supply+'H60V128'} current={VDD/rp}/>}
     {slave&&<Flow d={supply+'H240V128'} current={VDD/rp}/>}
     {!host&&!slave&&<Flow d={supply+'H170V86'} current={(VDD-v)/rp}/>}
+    <Junction x={110} y={70}/><Junction x={170} y={70}/><Terminal x={24} y={100}/><Terminal x={206} y={100}/>
     <text x="122" y="16">VDD 3.3 V</text><text x="120" y="38">Rp</text><text x="120" y="54">{rp} kΩ</text><text x="66" y="64">DQ</text>
-    <text x="182" y="98">Cb</text><text x="182" y="114">{cb} pF</text>
-    <text x="14" y="94" fill={host?clay:gray}>{host?'ON':'OFF'}</text><text x="196" y="94" fill={slave?clay:gray}>{slave?'ON':'OFF'}</text>
+    <text x="158" y="98" textAnchor="end">Cb</text><text x="158" y="114" textAnchor="end">{cb} pF</text>
+    <text x="12" y="92" fill={host?clay:gray}>{host?'ON':'OFF'}</text><text x="192" y="92" fill={slave?clay:gray}>{slave?'ON':'OFF'}</text>
     <text x="22" y="164">ATE 主机</text><text x="212" y="164">GX1831</text>
     <Bubble x={205} y={46} text={'DQ '+volts(v)} color={high?blue:gray}/></Circuit>
     <Scope label={`DQ(t) · ${w0}–${w1} µs · 钢蓝 DQ / 灰框 ${slot?'60 µs 时隙':'480 µs 复位'} · 虚线 VIH、VIL、${slot?'15 µs 采样窗边界与采样点':'存在采样点'}`}

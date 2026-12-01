@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Bubble,Choices,Circuit,Flow,Scope,Slider,Symbol,Wire,blue,clay,gray,useClock,volts} from './LabKit'
+import {Bubble,Choices,Circuit,Flow,Junction,Scope,Slider,Symbol,Terminal,Wire,blue,clay,gray,ink,paper,useClock,volts} from './LabKit'
 
 const VDD=3.3,VIH=0.7*VDD,RON=0.04,SAMPLE=8,SPAN=80
 const MODES=['推挽','开漏']
@@ -31,9 +31,9 @@ export default function OpenDrainLab(){
     <Symbol type="cap" x={170} y={110}/><Symbol type="gnd" x={170} y={130}/>
     <Wire d="M30 118H82" color={nmosOn?clay:gray}/>
     {!open&&<Wire d="M60 118V48H78" color={nmosOn?clay:gray}/>}
-    <circle cx="100" cy="82" r="2.4" fill={node?blue:gray}/><circle cx="170" cy="82" r="2.4" fill={node?blue:gray}/>
-    {!open&&<circle cx="60" cy="118" r="2.4" fill={gray}/>}
-    <path d="M246 71l20 11 -20 11z" fill="var(--surface)" stroke={node?blue:gray} strokeWidth="1.5" strokeLinejoin="round"/>
+    <Junction x={100} y={82}/><Junction x={170} y={82}/>
+    {!open&&<Junction x={60} y={118}/>}<Terminal x={30} y={118}/>
+    <path d="M246 71l20 11 -20 11z" fill={paper} stroke={node?blue:ink} strokeWidth="2" strokeLinejoin="round"/>
     <Flow d={charge} current={feed}/>
     <Flow d={discharge} current={sink}/>
     {open&&nmosOn&&<Flow d={through} current={VDD/rp}/>}
@@ -41,7 +41,7 @@ export default function OpenDrainLab(){
     <text x="114" y="44">{open?'Rp':'PMOS'}</text><text x="114" y="60" fill={open?undefined:pmosOn?blue:gray}>{open?rp+' kΩ':pmosOn?'ON':'OFF'}</text>
     <text x="114" y="114">NMOS</text><text x="114" y="130" fill={nmosOn?clay:gray}>{nmosOn?'ON':'OFF'}</text>
     <text x="184" y="108">Cb</text><text x="184" y="124">{cb} pF</text>
-    <text x="10" y="112">VIN</text><text x="244" y="108">ATE</text>
+    <text x="10" y="110">VIN</text><text x="244" y="108">ATE</text>
     <Bubble x={206} y={58} text={volts(v)} color={node?blue:gray}/></Circuit>
     <Scope label={`VIN 理想输入（暖灰） / VOUT（钢蓝） · 0–${SPAN} µs · 虚线 VOH、VOL 门限与上升沿后 ${SAMPLE} µs 采样点`} levels={[0.3,0.7]} marks={[(20+SAMPLE)/SPAN,(60+SAMPLE)/SPAN]} cursor={logic===2?t/SPAN:undefined}
       traces={[{token:'--ink-2',at:x=>high(x*SPAN)?1:0},{token:'--primary',at:x=>output(x*SPAN)/VDD}]}/>

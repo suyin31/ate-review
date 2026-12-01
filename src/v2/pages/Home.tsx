@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BookStage from '../book/BookStage'
 import BlockCard from '../components/BlockCard'
+import '../components/cards.css'
 import PageTurn, { turnSeenKey } from '../components/PageTurn'
 import { useCatalog } from '../AppShell'
 import { description, isDue, lastKey, type BlockInfo } from '../lib/data'
@@ -33,9 +34,9 @@ export default function Home() {
   }
   if (mode === 'desk') return <div className="v-desk-screen"><BookStage onEnter={onEnter} /></div>
   return <>{turning && <PageTurn label={turning.title} sub={description(turning)} onDone={onTurnDone} />}
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><h1>学习首页</h1><button type="button" className="secondary-action" onClick={() => setMode('desk')}>📖 回到书桌</button></div><div className="v-pair">
-    {current && <article className="v-card"><small>接着刷</small><h2>{current.title}</h2><p>{current.question}</p><Link className="primary-action" to={'/modules/' + current.id}>继续学习</Link></article>}
-    <article className="v-card"><h2>今日到期 {modules.filter(m => isDue(m.id)).length} 张</h2><Link className="secondary-action" to="/review">开始复习</Link></article>
+  <div className="v-home-head"><h1>学习首页</h1><button type="button" className="secondary-action" onClick={() => setMode('desk')}>📖 回到书桌</button></div><div className="v-pair v-home-pair">
+    {current && <article className="v-card v-paper v-paper-lead"><small className="v-paper-label">接着刷</small><h2>{current.title}</h2><p>{current.question}</p><div className="v-paper-actions"><Link className="primary-action" to={'/modules/' + current.id}>继续学习</Link></div></article>}
+    <article className="v-card v-paper v-paper-due"><h2>今日到期 {modules.filter(m => isDue(m.id)).length} 张</h2><div className="v-paper-actions"><Link className="secondary-action" to="/review">开始复习</Link></div></article>
   </div><h2>学习目录</h2><div className="v-blocks">{blocks.map(block => <BlockCard key={block.id} block={block} entries={modules.filter(m => m.blockId === block.id)} onClick={openBlock(block)} />)}</div>
   <footer>数据来源：课程资料、机台工程与芯片手册。判据以老师与 datasheet 为准。</footer></>
 }

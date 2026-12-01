@@ -161,8 +161,12 @@ export default function BookStage({ onEnter }: { onEnter: (blockId?: string) => 
             <Page className="bs-cover" hard>
               <span className="bs-kicker">EDITION 02</span>
               <h1 className="bs-cover-title">ATE 芯片测试<br />复习手册</h1>
-              <p className="bs-cover-sub">七个项目 · 三颗芯片 · 一张桌子的复习台</p>
-              <img className="bs-wafer book-hero" src={BASE + 'assets/hero-ate-wafer.png'} alt="" draggable={false} />
+              <p className="bs-cover-sub">七个项目 · 三颗芯片<br />一张桌子的复习台</p>
+              <div
+                className="bs-wafer"
+                aria-hidden="true"
+                style={{ backgroundImage: `url(${BASE}assets/hero-ate-wafer.png)` }}
+              />
               <span className="bs-hint">点击或拖动右侧翻页 →</span>
             </Page>
 

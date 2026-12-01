@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Bubble,Choices,Circuit,Flow,Scope,Slider,Symbol as Sym,Wire,blue,clay,gray,useClock,volts} from './LabKit'
+import {Bubble,Choices,Circuit,Flow,Junction,Scope,Slider,Symbol as Sym,Wire,blue,clay,gray,ink,paper,useClock,volts} from './LabKit'
 
 /* 电路坐标（viewBox 300×180）：主线 y=96；FPVI x=40；板卡钳位 x=96；PIN x=160；DUT 内节点 x=210
    OS 测试约定：DUT 电源接地（VDD=0 V），电流正方向 = 板卡流入引脚 */
@@ -9,16 +9,17 @@ const fmt=(n:number)=>(n>=0?'+':'−')+Math.abs(n).toFixed(2)
 
 /* ESD 二极管：阳极在下、阴极在上（两只都指向 VDD 方向） */
 function Diode({x,y,on}:{x:number;y:number;on:boolean}){
-  const c=on?blue:gray
-  return <g transform={`translate(${x} ${y})`} stroke={c} strokeWidth="1.5" strokeLinejoin="round">
-    <path d="M-8 7h16l-8 -14z" fill={on?blue:'var(--surface)'} fillOpacity={on?.25:1}/>
+  const c=on?blue:ink
+  return <g transform={`translate(${x} ${y})`} stroke={c} strokeWidth="2" strokeLinejoin="round">
+    <path d="M-8 7h16l-8 -14z" fill={paper}/>
+    {on&&<path d="M-8 7h16l-8 -14z" fill={blue} fillOpacity={.25}/>}
     <path d="M-8 -7h16M0 -16v9M0 7v9" fill="none"/>
   </g>
 }
 /* 板卡钳位：背靠背齐纳 */
 function Clamp({x,y,on}:{x:number;y:number;on:boolean}){
-  const c=on?clay:gray
-  return <g transform={`translate(${x} ${y})`} stroke={c} strokeWidth="1.5" fill="none" strokeLinejoin="round">
+  const c=on?clay:ink
+  return <g transform={`translate(${x} ${y})`} stroke={c} strokeWidth="2" fill="none" strokeLinejoin="round" strokeLinecap="round">
     <path d="M0 -14v4M-6 -10h12l-6 9z M-6 -1h12M-6 -1l-2 -2M6 -1l2 2"/>
     <path d="M-6 10h12l-6 -9z M0 10v4"/>
   </g>
@@ -77,7 +78,7 @@ export default function ViQuadrantLab(){
       <Wire d="M166 96H210" active={fault!==1&&fault!==2&&Math.abs(i)>0.005}/>
       <Wire d="M210 26V50M210 82V112M210 144V160"/>
       <Wire d="M96 96V110M96 124V136" color={clamp?clay:gray}/>
-      <circle cx="210" cy="96" r="2.4" fill={gray}/><circle cx="96" cy="96" r="2.4" fill={clamp?clay:gray}/>
+      <Junction x={210} y={96}/><Junction x={96} y={96} color={clamp?clay:undefined}/>
       {/* 元件 */}
       <g transform="translate(40 96) scale(1.25)"><Sym type="opamp" x={0} y={0}/></g>
       <Sym type="gnd" x={22} y={128}/><Wire d="M22 106V122"/>
@@ -92,12 +93,12 @@ export default function ViQuadrantLab(){
       {flowD&&<Flow d={flowD} current={Math.min(3,Math.max(0.3,Math.abs(i)*1.5))}/>}
       {/* 标注 */}
       <text x="22" y="70" fontSize="11" fill={gray}>FPVI</text>
-      <text x="104" y="128" fontSize="10" fill={clamp?clay:gray}>±{VC}V</text>
+      <text x="108" y="128" fontSize="10" fill={clamp?clay:gray}>±{VC}V</text>
       <text x="148" y="84" fontSize="11" fill={gray}>PIN</text>
       <text x="220" y="26" fontSize="11" fill={gray}>VDD 0V</text>
       <text x="222" y="70" fontSize="11" fill={dVdd?blue:gray}>D_VDD</text>
       <text x="222" y="132" fontSize="11" fill={dGnd?blue:gray}>D_GND</text>
-      <text x="246" y="20" fontSize="10" fill={gray}>DUT</text>
+      <text x="288" y="168" fontSize="10" textAnchor="end" fill={gray}>DUT</text>
       {fault===2&&<text x="168" y="150" fontSize="10" fill={clay}>短路</text>}
       {fault===1&&<text x="178" y="116" fontSize="10" fill={clay}>开路</text>}
       <Bubble x={112} y={64} text={'Vpin '+volts(v)} color={pinColor}/>

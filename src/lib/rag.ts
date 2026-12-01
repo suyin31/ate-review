@@ -15,6 +15,7 @@ interface Chunk extends Omit<SearchChunk, 'stageCode'> { keywords: string[]; sta
 
 const sourceLabels: Record<string, string> = {
   station: '站点笔记', distill: '课堂精讲', kb: '知识库', conflict: '待确认', testitem: '测试项', code: '代码',
+  v2: '本站正文',
 }
 
 export function tokenize(query: string): string[] {

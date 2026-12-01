@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Bubble,Choices,Circuit,Flow,Scope,Slider,Symbol,Wire,blue,clay,gray,useClock,volts} from './LabKit'
+import {Bubble,Choices,Circuit,Flow,Junction,Scope,Slider,Symbol,Terminal,Wire,blue,clay,gray,useClock,volts} from './LabKit'
 
 const VDD=3.3,VIH=0.7*VDD,CB=100
 const STAGES=['START','地址','读','ACK','数据']
@@ -52,10 +52,11 @@ export default function I2cLab(){
     {scl.host&&<Flow d={sclPull} current={VDD/rp}/>}
     {sda.host&&<Flow d={sdaUp+'H80V128'} current={VDD/rp}/>}
     {sda.slave&&<Flow d={sdaUp+'H220V128'} current={VDD/rp}/>}
+    <Junction x={130} y={62}/><Junction x={170} y={84}/><Terminal x={14} y={110}/>
     <text x="162" y="12">VDD 3.3 V</text><text x="104" y="38">Rp</text><text x="180" y="38">Rp</text><text x="180" y="54">{rp} kΩ</text>
-    <text x="46" y="56">SCL</text><text x="86" y="80">SDA</text><text x="232" y="80">Cb {CB} pF</text>
-    <text x="10" y="100" fill={scl.host?clay:gray}>{scl.host?'ON':'OFF'}</text><text x="50" y="100" fill={sda.host?clay:gray}>{sda.host?'ON':'OFF'}</text>
-    <text x="190" y="100" fill={sda.slave?clay:gray}>{sda.slave?'ON':'OFF'}</text>
+    <text x="46" y="56">SCL</text><text x="86" y="80">SDA</text><text x="230" y="80">Cb {CB} pF</text>
+    <text x="10" y="94" fill={scl.host?clay:gray}>{scl.host?'ON':'OFF'}</text><text x="50" y="94" fill={sda.host?clay:gray}>{sda.host?'ON':'OFF'}</text>
+    <text x="190" y="94" fill={sda.slave?clay:gray}>{sda.slave?'ON':'OFF'}</text>
     <text x="22" y="164">ATE 主机</text><text x="206" y="164">GX100 从机</text>
     <Bubble x={150} y={112} text={'SDA '+volts(sda.v)} color={sda.slave?clay:sdaHigh?blue:gray}/>
     {viol&&<Bubble x={150} y={140} text="tSU;DAT 违例" color={clay}/>}</Circuit>
