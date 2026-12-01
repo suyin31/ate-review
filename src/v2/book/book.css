@@ -174,10 +174,13 @@
   color: rgba(28, 27, 24, 0.5);
 }
 
+/* 仅书封大标题与 CHAPTER 标题保留衬线；其余一律无衬线 */
 .bs-cover-title,
-.bs-ch-title,
+.bs-ch-title {
+  font-family: var(--font-serif);
+}
 .bs-motto {
-  font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, Georgia, serif;
+  font-family: var(--font-ui);
 }
 
 /* 封面 */

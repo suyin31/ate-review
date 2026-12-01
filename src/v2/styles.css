@@ -1,4 +1,5 @@
-.v2 {overflow-wrap:anywhere}
+.v2 {overflow-wrap:anywhere;font-family:var(--font-ui)}
+.v2 :is(h1,h2,h3,h4,summary,.v-card h2,.v-card h3) {font-family:var(--font-ui);font-variant-numeric:tabular-nums}
 .v-wrap {width:min(1120px, calc(100% - 2 * var(--s-32))); margin-inline:auto}
 .v2 main {padding-block:var(--s-24) var(--s-56)}
 .v2 h1 {font-size:clamp(var(--fs-24),3vw,var(--fs-44))}
@@ -42,9 +43,9 @@
 .v-list:is(ol) li::before {counter-increment:item;content:counter(item) '. '}
 .v-table {max-width:100%;overflow-x:auto}
 .v-table table {width:100%;border-collapse:separate;border-spacing:0}
-.v-table :is(td,th) {height:40px;min-width:8rem;padding:var(--s-8);border-bottom:1px solid var(--line);text-align:left}
+.v-table :is(td,th) {font-family:var(--font-ui);font-variant-numeric:tabular-nums;height:40px;min-width:8rem;padding:var(--s-8);border-bottom:1px solid var(--line);text-align:left}
 .v-table th {font-size:var(--fs-12);color:var(--ink-2)}
-.v-table :is(td,th):first-child {position:sticky;left:0;max-width:10rem;background:var(--surface);font-family:var(--font-mono)}
+.v-table :is(td,th):first-child {position:sticky;left:0;max-width:10rem;background:var(--surface)}
 .v-reader .actions,.v-siblings,.v2 footer {margin-top:var(--s-24)}
 .v-siblings {justify-content:space-between}
 @media(max-width:700px) {

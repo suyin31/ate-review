@@ -147,7 +147,7 @@
   width: 230px;
   margin: 0;
   text-align: left;
-  font-family: "宋体", "Songti SC", "STSong", SimSun, "Noto Serif SC", "Source Han Serif SC", serif;
+  font-family: var(--font-serif);
   font-weight: 700;
   font-size: 33px;
   line-height: 1.28;
@@ -269,7 +269,8 @@
 .turn-label {
   margin: 0;
   color: #3D6E8A;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-size: clamp(1.5rem, 4vw, 2.2rem);
   line-height: 1.35;

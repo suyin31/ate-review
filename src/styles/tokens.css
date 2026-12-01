@@ -42,12 +42,11 @@
   --danger: var(--red-600);
 
   /* 字体 */
-  --font-ui: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Microsoft YaHei",
-    "Helvetica Neue", system-ui, -apple-system, sans-serif;
-  --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "Noto Serif CJK SC",
-    "Noto Serif CJK KR", "SimSun", Georgia, serif;
-  --font-body-cjk: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Noto Sans SC',
+    'Helvetica Neue', Arial, sans-serif;
+  /* 西文在前，中文在后：仅书封大标题与书页 CHAPTER 标题使用 */
+  --font-serif: 'Source Serif 4', Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* 字号 */
   --fs-11: 0.6875rem;
@@ -133,7 +132,8 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.35;
@@ -167,6 +167,12 @@ a {
   color: var(--primary);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
+}
+
+td,
+th {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }
 
 code,
