@@ -149,11 +149,12 @@
     "layer": "chip",
     "platform": null,
     "title": "七项测试项与物理意义（跨机台通用）",
-    "question": "从 T01 到 T07，各项测试依次验证什么？",
+    "question": "从 T01 到 T07，各项测试验证什么？为什么按这个顺序测？",
     "minutes": 9,
-    "status": "verified",
+    "status": "pending",
     "blockTypes": [
       "takeaway",
+      "list",
       "table",
       "lab"
     ]
