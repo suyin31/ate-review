@@ -174,6 +174,11 @@
   .v2 .v-paper h2 { font-size: 20px; }
   .v2 .v-chapter h3 { font-size: 20px; }
   .v2 .v-chapter .v-chapter-wm { font-size: 40px; }
+  /* 底栏一行：宽度不够时只压缩进度条，「8 节」与「翻开 →」不折行 */
+  .v2 .v-chapter.v-wide .v-chapter-foot { flex-wrap: nowrap; }
+  .v2 .v-chapter.v-wide .v-chapter-foot small { flex: none; white-space: nowrap; }
+  .v2 .v-chapter.v-wide .v-progress { flex: 1 1 40px; min-width: 40px; margin-top: 0; }
+  .v2 .v-chapter.v-wide .v-chapter-foot::after { white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
