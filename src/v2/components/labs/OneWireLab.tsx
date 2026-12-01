@@ -1,39 +1,59 @@
 import {useState} from 'react'
-import {Bubble,Choices,Circuit,Flow,Scope,Slider,Wire,blue,gray,useClock,volts} from './LabKit'
+import {Bubble,Choices,Circuit,Flow,Scope,Slider,Symbol,Wire,blue,clay,gray,useClock,volts} from './LabKit'
+
+const VDD=3.3,VIH=0.7*VDD,VIL=0.3*VDD
+const STAGES=['复位','存在','写 0','写 1','读']
+type Low={from:number;to:number;host:boolean}
+
 export default function OneWireLab(){
-  const [width,setWidth]=useState(0),[stage,setStage]=useState(0),[slave,setSlave]=useState(1),[rp,setRp]=useState(5),[cb,setCb]=useState(100)
-  const reset=width?1000:480,write=reset+200,read=write+140,end=read+16*70
-  const starts=[0,write,write+70,read],start=starts[stage],length=[write,70,70,1120][stage]
-  const time=useClock(stage+'-'+width+'-'+slave)
-  const t=start+time* (stage===3?130:length/4)%length
-  const tau=rp*cb/1000, word=0x0198
+  const [stage,setStage]=useState(0),[rp,setRp]=useState(5),[cb,setCb]=useState(200)
+  const time=useClock(stage)
+  const tau=rp*cb/1000,slot=stage>=2
+  const bit=Math.floor(time/4)%2
+  const lows:Low[]=!slot?[{from:0,to:480,host:true},{from:510,to:630,host:false}]
+    :stage===2?[{from:0,to:60,host:true}]
+    :stage===3?[{from:0,to:15,host:true}]
+    :[{from:0,to:2,host:true},...(bit?[]:[{from:1,to:30,host:false}])]
+  const [w0,w1]=slot?[-10,80]:[-40,960],span=w1-w0
+  const [s0,s1]=stage===0?[-40,520]:stage===1?[480,960]:[w0,w1]
+  const t=s0+time*(s1-s0)/4%(s1-s0)
   function bus(us:number){
-    let local=us,master=reset,release=reset,reply=false
-    if(us<write){
-      reply=!!slave&&us>=reset+30&&us<reset+150
-      if(slave&&us>=reset+150)release=reset+150
-    }else{
-      const slot=Math.floor((us-write)/70)
-      local=(us-write)%70
-      master=slot===0?60:slot===1?8:3
-      const zero=slot>=2&&((word>>(slot-2))&1)===0
-      reply=!!slave&&zero&&local>=master&&local<50
-      release=slave&&zero?50:master
-    }
-    const host=local<master
-    const v=host||reply?0:3.3*(1-Math.exp(-Math.max(0,local-release)/tau))
-    return {host,reply,v}
+    const hit=lows.filter(l=>us>=l.from&&us<l.to)
+    if(hit.length)return {v:0,host:hit.some(l=>l.host),slave:hit.some(l=>!l.host)}
+    const last=Math.max(-Infinity,...lows.filter(l=>l.to<=us).map(l=>l.to))
+    return {v:VDD*(1-Math.exp(-(us-last)/tau)),host:false,slave:false}
   }
-  const {host,reply,v}=bus(t),leg=reply?236:62
-  const upper='M148 20V30l-5 4 10 6 -10 6 10 6 -5 4V76'
-  const tail=host||reply?`H${leg}V101h-4v21h4v24`:'H180V107'
-  const sampleMarks=Array.from({length:18},(_,i)=>(write+70*i+15)/end)
-  const decoded=Array.from({length:16},(_,i)=>Number(bus(read+70*i+15).v>=2.31)<<i).reduce((a,b)=>a|b,0)
-  const hex=(n:number)=>n.toString(16).padStart(2,'0').toUpperCase()
-  return <div className="v-lab"><Circuit title="ATE 与 GX1831 共用开漏 DQ 总线"><Wire d={upper} color={blue}/><Wire d="M62 76H236 M62 76V101h-4v21h4v24m-10 0h20 M236 76V101h-4v21h4v24m-10 0h20 M52 101v21m-20 -11h20 M226 101v21m-18 -11h18 M180 76v31m-10 0h20m-20 6h20m-10 0v33m-10 0h20"/>
-    <Flow d={upper+tail} current={(3.3-v)/rp*3}/><text x="112" y="15">VDD 3.3 V</text><text x="163" y="49">Rp</text><text x="18" y="164">ATE 主机</text><text x="205" y="164">GX1831</text><text x="147" y="122">Cb</text><Bubble x={64} y={52} text={'DQ '+volts(v)} color={v>=2.31?blue:gray}/></Circuit>
-    <Scope wide ticks={[{x:0,text:'Reset · 0 µs'},{x:(reset+30)/end,text:`Presence · ${reset+30} µs`},{x:write/end,text:'W0'},{x:(write+70)/end,text:'W1'},...Array.from({length:16},(_,i)=>({x:(read+70*i)/end,text:`D${i}·${(decoded>>i)&1}`}))]} scroll={start/end} cursor={t/end} label={`DQ(t) · 0–${end} µs · 复位 / 存在 / 写 0、1 / 读温 · 竖线为时隙第 15 µs`} marks={[reset/end,(reset+30)/end,...sampleMarks]} levels={[.7]} traces={[{token:'--primary',at:x=>bus(x*end).v/3.3}]}/>
-    <span>{Math.floor(t)} µs · {host?'主机拉低':reply?(stage===0?'Presence ACK':'从机回传 0'):'释放上拉'} · {stage===2&&bus(write+85).v<2.31?'写 1 误判为 0':`读温 LSB 0x${hex(decoded&255)} / MSB 0x${hex(decoded>>8)}`}</span>
-    <Choices label="复位脉宽" items={['480 µs 标准','1 ms 宽脉冲']} value={width} change={setWidth}/><Choices label="时隙" items={['复位与存在','写 0','写 1','读温 16-bit']} value={stage} change={setStage}/>
-    <Choices label="总线驱动源" items={['主机驱动','从机驱动（存在/回传）']} value={slave} change={setSlave}/><Slider label="上拉 Rp" min={1} max={20} step={1} value={rp} unit="kΩ" change={setRp}/><Slider label="总线 Cb" min={10} max={400} step={10} value={cb} unit="pF" change={setCb}/></div>
+  const {v,host,slave}=bus(t),high=v>=VIH
+  const sample=slot?(stage===4?13:30):550,sv=bus(sample).v
+  const x=(us:number)=>(us-w0)/span
+  const box=slot?[0,60]:[0,480]
+  const supply='M110 20V70'
+  const what=slave?'GX1831 拉低':host?'主机拉低':t<0?'空闲，Rp 保持高':high?'释放，DQ 已回高':'释放，Rp 给 Cb 充电'
+  const result=stage===0?'主机 480 µs 后释放':stage===1?`主机 550 µs 采样：${sv<VIL?'检测到存在脉冲':'无存在脉冲'}`
+    :stage===2?`从机 30 µs 采样：${sv<VIL?'0':'误判 1'}`
+    :stage===3?`从机 30 µs 采样：${sv>=VIH?'1':'误判 0（上升太慢）'}`
+    :`从机回 ${bit} · 主机 13 µs 采样：${sv>=VIH?'1':'0'}${(sv>=VIH?1:0)!==bit?' 误判':''}`
+  const bad=result.includes('误判')
+  const ticks=slot?[{x:x(0),text:'0'},{x:x(15),text:'15 µs 采样'},{x:x(60),text:'60 µs 时隙'}]
+    :[{x:x(0),text:'拉低 0'},{x:x(480),text:'释放 480'},{x:x(630),text:'存在止 630'}]
+  return <div className="v-lab"><Circuit title="VDD 经 Rp 上拉 DQ，主机开漏 NMOS 与 GX1831 NMOS 共挂 DQ，带总线电容 Cb">
+    <Symbol type="vcc" x={110} y={14}/><Wire d="M110 20V22 M110 58V70" color={blue}/><Symbol type="resistor" x={110} y={40}/>
+    <Wire d="M60 70H240" color={high?blue:gray}/>
+    <Wire d="M60 70V82 M60 118V128" color={host?blue:gray}/><Symbol type="nmos" x={54} y={100}/><Symbol type="gnd" x={60} y={134}/><Wire d="M24 100H42" color={host?clay:gray}/>
+    <Wire d="M240 70V82 M240 118V128" color={slave?blue:gray}/><Symbol type="nmos" x={234} y={100}/><Symbol type="gnd" x={240} y={134}/><Wire d="M206 100H222" color={slave?clay:gray}/>
+    <Wire d="M170 70V86 M170 114V122"/><Symbol type="cap" x={170} y={100}/><Symbol type="gnd" x={170} y={128}/>
+    {host&&<Flow d={supply+'H60V128'} current={VDD/rp}/>}
+    {slave&&<Flow d={supply+'H240V128'} current={VDD/rp}/>}
+    {!host&&!slave&&<Flow d={supply+'H170V86'} current={(VDD-v)/rp}/>}
+    <text x="122" y="16">VDD 3.3 V</text><text x="120" y="38">Rp</text><text x="120" y="54">{rp} kΩ</text><text x="66" y="64">DQ</text>
+    <text x="182" y="98">Cb</text><text x="182" y="114">{cb} pF</text>
+    <text x="14" y="94" fill={host?clay:gray}>{host?'ON':'OFF'}</text><text x="196" y="94" fill={slave?clay:gray}>{slave?'ON':'OFF'}</text>
+    <text x="22" y="164">ATE 主机</text><text x="212" y="164">GX1831</text>
+    <Bubble x={205} y={46} text={'DQ '+volts(v)} color={high?blue:gray}/></Circuit>
+    <Scope label={`DQ(t) · ${w0}–${w1} µs · 钢蓝 DQ / 灰框 ${slot?'60 µs 时隙':'480 µs 复位'} · 虚线 VIH、VIL、${slot?'15 µs 采样窗边界与采样点':'存在采样点'}`}
+      levels={[VIL/VDD,VIH/VDD]} marks={slot?[x(15),x(sample)]:[x(sample)]} cursor={x(t)} ticks={ticks}
+      traces={[{token:'--ink-3',at:p=>{const us=w0+p*span;return us>=box[0]&&us<=box[1]?1.08:-0.06}},{token:'--primary',at:p=>bus(w0+p*span).v/VDD}]}/>
+    <span style={{color:bad?clay:blue}}>阶段 {STAGES[stage]} · {Math.round(t)} µs · {what} · DQ {high?'高':v<VIL?'低':'过渡'} {volts(v)} · τ {tau.toFixed(1)} µs · {result}</span>
+    <Choices label="阶段" items={STAGES} value={stage} change={setStage}/>
+    <Slider label="上拉 Rp" min={1} max={20} step={1} value={rp} unit="kΩ" change={setRp}/><Slider label="总线 Cb" min={10} max={1000} step={10} value={cb} unit="pF" change={setCb}/></div>
 }
