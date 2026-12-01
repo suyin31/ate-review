@@ -17,7 +17,7 @@ function stripCitations(text: string): string {
 }
 
 export function buildPrompt(question: string, contexts: RetrievedChunk[], currentRef?: string, history: Message[] = []): Message[] {
-  let system = '你是顶策 ATE 培训助教，只依据【资料】回答；每条结论后用 [1][2] 标出处；资料不足就说资料没写、建议问老师或上机确认；不要编造电压/时序数值。'
+  let system = '你是 ATE 芯片测试教学助教，只依据【资料】回答；每条结论后用 [1][2] 标出处；资料不足就说资料没写、建议问老师或上机确认；不要编造电压/时序数值。'
   if (history.length) system += '编号只对本次提供的资料有效，之前对话里的出处不要沿用。'
   const blocks = contexts.map((c, i) => `[${i + 1}] ${c.sourceType} · ${c.title} › ${c.heading}\n${c.text}`)
   const past = history.map(m => m.role === 'assistant' ? { ...m, content: stripCitations(m.content) } : m)
