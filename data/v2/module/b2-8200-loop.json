@@ -1,445 +1,289 @@
 {
   "id": "b2-8200-loop",
-  "blockId": "b2",
-  "layer": "platform",
-  "platform": "STS8200",
   "title": "源测闭环与结果回填",
-  "question": "",
+  "question": "STS8200 如何完成 Set 与 Measure 闭环、量程钳位控制，并把结果回填到 PGS 与 Bin？",
   "minutes": 10,
   "status": "pending",
   "blocks": [
     {
       "type": "takeaway",
       "tone": "core",
-      "text": "硬件抓回来的结果只是“第几个采样点”的序号而非电压值。"
-    },
-    {
-      "type": "text",
-      "text": "配置 AWG 斜坡扫描时，波形数组名、通道对象、触发边沿和量程档位必须四处严格对应，且运行函数要填 0 等扫描彻底跑完。"
+      "text": "先定档位钳位再设源采样，换算后写入 PGS，由 TestLimit 判限分 Bin。"
     },
     {
       "type": "list",
+      "caption": "为什么先 Set 后 MeasureVI 并带负号抽流",
       "ordered": false,
       "items": [
-        "AwgLoader 里起的名字必须和 AwgSelect 选的一致",
-        "扫 VIN 就用 VIN 对象并调 STSEnableAWG(&VIN)，扫 VEN 就用 VEN 对象",
-        "上升扫配上升沿（TRIG_RISING），下降扫配下降沿（TRIG_FALLING）",
-        "AwgLoader 的电压与电流量程也必须和前面 Set 设的一致",
-        "启动扫描要用 STSAWGRun(0) 等跑完再读数，不能填 1（填 1 会提前返回，只读到第 4 步左右，触发点还没出现）",
-        "还要注意区分参考示例（0.5 V → 3 V、200 点、200 µs / 点）与最终代码 VIN 段（上升表 0.4 V → 4.0 V，下降表 4.0 V → 0.4 V，镜像对应点之和为 4.4）"
+        "测量芯片导通压降、静态功耗与带载稳压特性",
+        "先建电源与继电器通路，稳定后再触发采样",
+        "多工位时循环外触发测量，循环内按工位读回",
+        "`8200` 上 `FI` 设负值才吸流，模拟后级负载",
+        "顺序或符号写反会读出浪涌假值，放行坏片"
       ]
     },
     {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "直流源测闭环怎么配",
+      "columns": [
         {
-          "label": "数值",
-          "value": "0.5 V",
-          "kind": "val"
+          "key": "c1",
+          "label": "施加什么"
         },
         {
-          "label": "数值",
-          "value": "3 V",
-          "kind": "val"
+          "key": "c2",
+          "label": "读什么"
         },
         {
-          "label": "数值",
-          "value": "200 µs",
-          "kind": "val"
+          "key": "c3",
+          "label": "判什么"
         },
         {
-          "label": "数值",
-          "value": "0.4 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_RISING",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_FALLING",
-          "kind": "flag"
+          "key": "c4",
+          "label": "不合格的后果"
         }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "硬件抓回来的结果只是“第几个采样点”的序号而非电压值，先做越界容错再减 1 去波形数组里查表，才能拿到真实阈值。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "T04 把触发阈值设为 1 V，即 VOUT 上升超过 1 V 或下降跌破 1 V 时记下触发点",
-        "TRIG_RESULT 返回的采样点号要先强转为整数：如果芯片一直没开启（触发点为 0）或一开始就开着（触发点落到 200），点号处于小于等于 0 或大于等于 199 的越界范围，需先置为 1 防护，再去取 awg_pattern[T_Point - 1]（下标减 1 是因为数组从 0 开始计数）",
-        "T04 四段扫描最终实测值为 VIN_H 1.938、VIN_L 1.684、VEN_H 0.704、VEN_L 0.583"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      ],
+      "rows": [
         {
-          "label": "数值",
-          "value": "1 V",
-          "kind": "val"
+          "cells": {
+            "c1": "`Set` 设 `FV`/`FI`、`RELAY_ON`，切电容后 `delay_ms(3)`",
+            "c2": "循环外 `MeasureVI(20, 10)`，循环内 `GetMeasResult(site, MVRET/MIRET)`",
+            "c3": "`T03` `VOUT` `3.234～3.366 V`（实测 `3.300 V`）",
+            "c4": "未等稳定就采会把上电冲击当稳态值，客户板供电偏压"
+          }
         },
         {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
+          "cells": {
+            "c1": "`iq_noload` 先大量程上电再切小档；`iq_load` 设 `VOUT` 为 `FI` `-300e-3`",
+            "c2": "`VIN.MIRET + VOUT.MIRET` 算 `iq_load`（`VOUT` 读数为负）",
+            "c3": "`iq_noload` `≤55 µA`（实测 `35 µA`）；`iq_load` 实测 `324～345 µA`（上限【待确认】）",
+            "c4": "符号写正算出 `600 mA` 假值；漏电超标芯片耗干电池"
+          }
         },
         {
-          "label": "标志",
-          "value": "TRIG_RESULT",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_L",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_L",
-          "kind": "flag"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "用 QTMU 测启动时间要对调起止角色并开启双源模式，严格遵守“配置、连线、武装、设超时、给信号、读数”的先后顺序。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "硬件上 CHA 接 VOUT、CHB 接 EN，选 CHA_STOP 让角色对调——CHB（EN）当起点 Start、CHA（VOUT）当终点 Stop，且必须配 DUAL_SOURCE（双信号源模式），否则检测不到 CHB",
-        "输入阻抗设 1 MΩ、电压量程 25 V，测方波信号不建议开滤波，直接选直通 FILTER_PASS",
-        "选用 COARSE（低分辨率粗测模式）配合 SetSinglePulseMeas，顺序固定为：配置 → Connect → SetSinglePulseMeas → SetTimeOut(10)（最长等 10 ms 超时返回异常值，防程序卡死）→ 拉 EN → SinglePlsMeas",
-        "T06 用 Start 触发 1.6 V、Stop 触发 1.0 V，实测结果落在 70~130 µs 窗口"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "25 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10 ms",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.6 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "130 µs",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "CHA_STOP",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "DUAL_SOURCE",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "FILTER_PASS",
-          "kind": "flag"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "板卡电流量程只能从固定档位里选，且在 8200 上让板卡当负载抽电流必须写负数，不能照搬 T861 的符号习惯。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "FPVI10 的电流量程（IRNG）只有 10UA / 100UA / 1MA / 10MA / 100MA / 1A / 10A，没有 20MA 和 200UA 这两档",
-        "FOVI 的电流量程为 1UA / 10UA / 100UA / 1MA / 10MA / 100MA / 1A",
-        "8200 中 FI（加电流模式）填负值才代表吸收电流当负载：例如 T02 测带载静态电流时 VOUT 抽 -300e-3，读数为负，因此 iq_load = VIN.MIRET + VOUT.MIRET",
-        "T04 四段均用 FPVI10_1MA 量程与 RELAY_ON，上升扫设 VOUT.Set(FI, 0)，下降扫设 VOUT.Set(FI, -1e-3) 抽流放电（若写成 +1e-3 会顶住 VOUT 导致下降扫等不到触发，该下降扫设置为调试结论，待进一步确认）"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "1A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10A",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "RELAY_ON",
-          "kind": "flag"
+          "cells": {
+            "c1": "测完调 `Set` 归零电流电压并切 `RELAY_OFF` 断开通道",
+            "c2": "下电后无残留激励，复核通道处于安全复位态",
+            "c3": "禁止带载直接关 `VIN`/`EN`，先撤 `VOUT` 负载再断输入",
+            "c4": "残留电流或反灌电压击穿芯片引脚，污染下一颗器件"
+          }
         }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么必须匹配量程与重设钳位",
       "ordered": false,
       "items": [
-        "AWG 四对应",
-        "数组名对应：AwgLoader 里起的名字，必须和 AwgSelect 里选的名字一致。",
-        "通道对象对应：扫 VIN 就用 VIN 对象并 STSEnableAWG(&VIN)，扫 VEN 就用 VEN 对象，不能张冠李戴。",
-        "扫描方向与触发沿对应：上升扫配 TRIG_RISING，下降扫配 TRIG_FALLING。",
-        "量程对应：AwgLoader 的电压、电流量程必须与前面 Set 的量程一致，否则硬件保护报错或波形异常。",
-        "STSAWGRun 与读数"
+        "量程决定 ADC 分辨率与硬件过流过压边界",
+        "钳位按满量程百分比限幅，护住芯片与板卡",
+        "切换 `FV` 与 `FI` 会自动重置钳位至 `102%`",
+        "量程或钳位错配会触发保护报错或烧毁器件",
+        "触发设定与采样之间严禁插改量程的 `Set`"
       ]
     },
     {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "最终代码用 STSAWGRun(0)，表示等扫描跑完再往下读结果。",
-        "不要填 1：按核实要点，填 1 会提前返回，只读到第 4 步左右，触发点还没出现。",
-        "触发阈值在 T04 里设为 1 V：VOUT 上升超过 1 V 或下降跌破 1 V 时记触发点。",
-        "触发点反查",
-        "TRIG_RESULT 返回的是触发点号（第几个采样点），不是电压值，拿到后要强转为整数。",
-        "容错：触发点小于等于 0 或大于等于 199 时置为 1，防止数组越界；再取 awg_pattern\\[T_Point - 1\\]，下标减 1 是因为数组从 0 开始。异常的来由：芯片一直没开启，触发点为 0；一开始就开着，触发点落到 200 越界。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "上升与下降表镜像：VIN 上升表 0.4 V → 4.0 V，下降表 4.0 V → 0.4 V，两表对应点之和为 4.4。",
-        "QTMU",
-        "接线：CHA 接 VOUT，CHB 接 EN；选 CHA_STOP 时角色对调——CHB（EN）作 Start、CHA（VOUT）作 Stop，且必须配 DUAL_SOURCE，否则检测不到 CHB 信号。",
-        "输入设置：阻抗 1 MΩ、电压量程 25 V、滤波直通 FILTER_PASS；被测信号是方波时不建议用输入滤波器。",
-        "模式与顺序：COARSE 低分辨率模式，配 SetSinglePulseMeas 使用；顺序是配置 → Connect → SetSinglePulseMeas → SetTimeOut → 拉 EN → SinglePlsMeas。",
-        "超时保护：SetTimeOut(10) 表示最长等 10 ms，超时直接返回异常值，防止程序卡死；T06 实测用 Start 触发 1.6 V、Stop 触发 1.0 V，结果单位为 µs。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "量程表与符号",
-        "FPVI10 的 IRNG：10UA / 100UA / 1MA / 10MA / 100MA / 1A / 10A，没有 20MA 和 200UA 这两档。",
-        "FOVI 的 IRNG：1UA / 10UA / 100UA / 1MA / 10MA / 100MA / 1A。",
-        "FI 为负表示吸收 / 负载：VOUT 接负载抽流要写负值，如 -300e-3；T861 的符号约定不可照搬到 8200。"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "量程与钳位怎么配",
+      "columns": [
         {
-          "label": "数值",
-          "value": "1 V",
-          "kind": "val"
+          "key": "c1",
+          "label": "施加什么"
         },
         {
-          "label": "数值",
-          "value": "0.4 V",
-          "kind": "val"
+          "key": "c2",
+          "label": "读什么"
         },
         {
-          "label": "数值",
-          "value": "4.0 V",
-          "kind": "val"
+          "key": "c3",
+          "label": "判什么"
         },
         {
-          "label": "数值",
-          "value": "25 V",
-          "kind": "val"
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`FPVI10` 电流选 `10UA～10A`（无 `20MA`/`200UA`），电压选 `100MV～100V`",
+            "c2": "`GetVrange`/`GetIrange` 核对当前有效档位",
+            "c3": "`FPVI10_100V` 需 `REV3.10+` 且与 `10A` 互斥；`FOVI` 电流 `1UA～1A`",
+            "c4": "写错不存在档位编译或运行报错；量程过大精度骤降放走漏电"
+          }
         },
         {
-          "label": "数值",
-          "value": "10 ms",
-          "kind": "val"
+          "cells": {
+            "c1": "设模式后调 `SetClamp(percent_PFS, percent_NFS)` 限幅（`10～102%`）",
+            "c2": "`GetClamp(site, UPCLAMP/DOWNCLAMP)` 核对上下钳位",
+            "c3": "每次 `FV`/`FI` 切换后必须重设，防自动还原为 `102%`",
+            "c4": "钳位失效时开路或短路能量直接打坏芯片与负载板"
+          }
         },
         {
-          "label": "数值",
-          "value": "1.6 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10A",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_RISING",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_FALLING",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_RESULT",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "CHA_STOP",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "DUAL_SOURCE",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "FILTER_PASS",
-          "kind": "flag"
+          "cells": {
+            "c1": "开启 `STSSetEnableAlarm(TRUE)` 监控硬件钳位与越限",
+            "c2": "`GetClampAlarmMask` / `STSGetSiteTestStatus` 查报警状态",
+            "c3": "返回 `-1` 代表当前工位触发 `Alarm`，可分入 `Alarm Bin`",
+            "c4": "隐藏钳位碰撞后继续读数，把限幅假电压当合格品"
+          }
         }
       ]
     },
     {
-      "type": "text",
-      "text": "A010 到 A019 按模块分工明确，遇到机台软件或联机疑问可按号索骥。"
-    },
-    {
       "type": "list",
+      "caption": "为什么用 AWG 硬扫配 TRIG_RESULT 查表",
       "ordered": false,
       "items": [
-        "A010 专门讲硬件系统",
-        "A011–A015 顺着操作流程讲软件安装、TestControl（测试控制主程序）、TestUI（测试操作界面）、PGSEdit（图形与程序编辑工具）和调试工具",
-        "A016–A019 则覆盖数据分析、检查与校准、Handler/Prober（分选机与探针台联机）、程序开发及自动测试，查界面问题直接翻对应编号就行"
+        "`T04` 测内部比较器开启、关断与防抖迟滞特性",
+        "`AWG` 硬件斜坡配同步触发，比软件步进更快更稳",
+        "`TRIG_RESULT` 只锁存点号，必须反查波形数组",
+        "四处参数须严格对齐并等 `STSAWGRun(0)` 跑完",
+        "触发漏抓或查错表会放出不开机或抖动废品"
       ]
     },
     {
-      "type": "text",
-      "text": "摘录截图先核对总数与合格数的比例关系，防住看串行和抄错数。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "常见操作失误是在整理 A010 第 12 页截图时把 Total Tested（总测试颗数）和 Pass（合格颗数）认错",
-        "回查原图能看到总数是 10,000、通过数是 7,755，两者相除正好对应 77.55% 良率，三个数互相咬合才算抄准"
+      "type": "table",
+      "caption": "AWG 同步闭环与反查怎么配",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`AwgLoader`、`Set`、`AwgSelect`、`STSEnableAWG` 四处对齐名称、对象、方向与量程",
+            "c2": "`SetMeasVTrig(1.0, TRIG_RISING/TRIG_FALLING)` 配 `MeasureVI(200, 200, MEAS_AWG)`",
+            "c3": "`STSEnableMeas` 后调 `STSAWGRun(0)`（禁止填 `1` 提前返回）",
+            "c4": "填 `1` 在第 `4` 步提前返回；`VIN`/`VEN` 错绑致测不出数"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`VIN` 扫 `0.4→4.0 V`（上升 `VOUT` `FI 0`）与 `4.0→0.4 V`（下降 `FI -1e-3`）",
+            "c2": "`GetMeasResult(site, MVRET, TRIG_RESULT)` 强转 `(int)`；`<=0` 或 `>=199` 置 `1` 后查 `awg_pattern[T_Point-1]`",
+            "c3": "实测 `VIN_H` `1.938 V`、`VIN_L` `1.684 V`、`VEN_H` `0.704 V`、`VEN_L` `0.583 V`（下降扫及 `VEN` 限值【待确认】）",
+            "c4": "漏减 `1` 读错步；未防越界致数组崩溃；兜底首格 `0.400 V` 误当阈值"
+          }
+        }
       ]
     },
     {
-      "type": "text",
-      "text": "哪些页对过原图、哪些页还没核，必须在笔记里标得明明白白。"
-    },
-    {
       "type": "list",
+      "caption": "为什么 QTMU 先武装设超时再拉 EN",
       "ordered": false,
       "items": [
-        "比如 A010 整理出的 30 页文字核对记录里，明确标出了第 4、9、12、20、26、29 页已经翻回原图确认过",
-        "而 A011–A019 的资料笔记还标着“待人工核图”，用之前心里要有底，不能当成完全核准的定稿盲信"
+        "`T06` 测基准建立与输出电容充电的启动延时",
+        "`CHA` 接 `VOUT`、`CHB` 接 `EN`，须用双源模式角色对调",
+        "须先配输入、`Connect` 武装与设超时，再拉 `EN`",
+        "启动过长会让后级芯片在供电未稳时复位死机",
+        "先拉 `EN` 后武装会漏抓起点，无超时会卡死"
       ]
     },
     {
-      "type": "text",
-      "text": "看真实批次日志既要手算良率对账，也要揪住 Warning 查明合格状态。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "读 T01–T07 批次日志时，同样可以把单批通过数除以总数去跟界面良率对账",
-        "若某测项只亮了 Warning（警告），还得另看警告说明和对应芯片的 Pass/Fail 记录，同时记住课件第 12 页那组数字只是练核图的例子，别跟实测数据混为一谈"
+      "type": "table",
+      "caption": "QTMU 启动时间闭环怎么配",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`SetStartInput`/`SetStopInput` 设 `1M`、`25V`、`QTMU_PLUS_FILTER_PASS`；`ChannelSetup(QTMU_PLUS_CHA_STOP)` 配 `QTMU_PLUS_DUAL_SOURCE`",
+            "c2": "`SetStartTrigger(1.6, QTMU_PLUS_POS_SLOPE)`、`SetStopTrigger(1.0, QTMU_PLUS_POS_SLOPE)`",
+            "c3": "方波禁止开滤波器；未配 `DUAL_SOURCE` 无法检测 `CHB`",
+            "c4": "滤波拖慢边沿致计时虚高；漏设双源测不出起点"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`Connect` → `SetSinglePulseMeas(QTMU_PLUS_COARSE, QTMU_PLUS_TRNG_US, 0)` → `SetTimeOut(10)` → 拉 `EN` 到 `2 V`",
+            "c2": "`SinglePlsMeas(0)` 后用 `GetMeasureResult(site)` 读 `µs`，测完 `Disconnect`",
+            "c3": "实测 `70～130 µs`（`datasheet` 典型 `100 µs`，终点口径与上下限【待确认】）",
+            "c4": "超时 `10 ms` 防止死等；未断开继电器会干扰后续直流通道"
+          }
+        }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么必须换算单位后再回填 PGS 与 Bin",
       "ordered": false,
       "items": [
-        "先找到那一份课件",
-        "A010 讲硬件系统。A011–A015 依次覆盖安装、TestControl、TestUI、PGSEdit 和调试工具。",
-        "A016–A019 分别讲数据分析、检查与校准、Handler／Prober、程序开发与自动测试。遇到界面问题可以直接按编号回查。",
-        "核图时记下页码",
-        "A010 第 12 页曾把 Total Tested 和 Pass 识错。回看图后记录为总数 10,000、通过 7,755，对应 77.55%。",
-        "A010 有 30 页文字核对记录，明确回看了第 4、9、12、20、26、29 页原图。A011 至 A019 的本机笔记保留“待人工核图”的状态。"
+        "`SetTestResult` 只交实测值，`TestLimit` 负责判限",
+        "硬件默认返回 `V`、`A`、`µs`，须按 `PGS` 口径乘系数",
+        "`PGS` 参数名与工位数必须与代码一一对齐",
+        "换算漏乘或重名会致空值、假 PASS 或误入良品",
+        "触发 `FailStop` 时须在 `SetupFailSite` 撤离激励"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "结果回填到 PGS 与 Bin 怎么配",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`StsGetParam(funcindex, \"名称\")` 绑定唯一 `CParam*`；按项乘 `1`（`V`/`µs`）、`1e3`（`mV`/`mA`）、`1e6`（`µA`）",
+            "c2": "`SetTestResult(site, 0, val)` 写入对应工位（单子单元第 `2` 参数恒 `0`）",
+            "c3": "`T02` `iq` 报 `µA`；`T03` 压差/调整率报 `mV`；`T05` 限流报 `mA`",
+            "c4": "漏乘系数把微安漏电报成 `0.0000` 放行；参数重名致报表留空"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`PGS` 配好上下限、`SiteCnt` 与单参数/复合分档规则",
+            "c2": "`GetMinLimit`/`GetMaxLimit` 判 Pass/Fail；`BinOutDut` 用 `STSGetCurrentDutSwBin`/`STSGetCurrentDutHwBin` 读档号",
+            "c3": "未设分档走默认 `Pass Bin`/`Fail Bin`；开启 `STSSetFailStop` 后失效即进 `SetupFailSite`",
+            "c4": "`SiteCnt` 少配漏掉工位结果；限值录反或放宽使坏片混入良品窗"
+          }
+        }
       ]
     }
   ],
@@ -447,12 +291,31 @@
   "codeRefs": [],
   "sourceRefs": [
     {
-      "path": "src/data/stations.json",
-      "locator": "S15"
+      "path": "10_资料蒸馏/STS8200板卡与API.md"
     },
     {
-      "path": "src/data/stations.json",
-      "locator": "S26"
+      "path": "10_资料蒸馏/STS8200标准参考库/04_API_13_FPVI10.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/04_API_14_FOVI100.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/04_API_07_QTMU_PLUS.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/04_API_01_系统函数.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "path": "src/data/stations.json"
     }
-  ]
+  ],
+  "blockId": "b2",
+  "layer": "platform",
+  "platform": "STS8200"
 }

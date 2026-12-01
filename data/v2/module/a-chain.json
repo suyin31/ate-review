@@ -1,997 +1,418 @@
 {
   "id": "a-chain",
-  "blockId": "b1",
-  "layer": "chip",
-  "platform": null,
   "title": "测试链与规格判据",
   "question": "怎么区分 DUT 异常与测试系统异常？判读数前要抄哪些条件、单位、上下限？",
-  "minutes": 19,
+  "minutes": 12,
   "status": "pending",
   "blocks": [
     {
       "type": "takeaway",
       "tone": "core",
-      "text": "电气特性表里的每一个数字都绑着特定的电压、电流和温度前提。"
-    },
-    {
-      "type": "text",
-      "text": "IC（集成电路，把晶体管、阻容等元件和连线做在一小块晶片上的微型结构）分六大类，封装则是给裸片加上引脚骨架和绝缘保护壳。"
+      "text": "先抄条件、单位、上下限与量程；换工位或换负载板复测，区分 DUT 与系统异常。"
     },
     {
       "type": "list",
+      "caption": "为什么测试链要从激励走到比规格",
       "ordered": false,
       "items": [
-        "六类 IC 为分立器件、模拟、数字、混合信号、RF（射频）和 SOC（系统级芯片），一一对应六类测试机",
-        "常见封装如 DIP-14、SOP-8、SOT-23、QFN3×3-16L、BGA 等正往更小更密发展",
-        "把裸片粘在 Die Pad（芯片座）上打金线、包塑封料属一级封装，TSSOP/SOIC/QFP 流程需过 4 道光检，晶圆切割、粘片、打线和注塑最易出缺陷",
-        "把封装好的器件焊上 PCB 则属二级封装"
+        "`ATE` 在下游封测把关，良率合格才能量产",
+        "数字与模拟机同走加激励、测响应、比规格",
+        "晶圆靠探针台与探针卡（易磨损耗材）导通",
+        "成品靠分选机与 `Loadboard` 连 `Socket`",
+        "封装缺陷与接触不良都会让输出响应失真",
+        "分清硬件段与机台分工，才能定位失效环节"
       ]
     },
     {
-      "type": "text",
-      "text": "ATE（自动测试设备）由电脑、软件与受控源表硬件组成，测晶圆要配探针台和探针卡，测成品要配机械手和负载板。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "测晶圆时，探针台负责高精度移动晶圆，靠探针卡（连接机台与晶圆焊盘的 PCB 组件，属于易磨损需更换的耗材，扎针擦洗会留痕）导通信号",
-        "测成品芯片时，Handler（分选机械手，分重力式、转塔式、平移式以匹配不同封装，核心看每小时产出 UPH、分 bin 数、并测数和故障率）负责抓放分拣，Loadboard（负载板/DUT 板）负责把机台资源转接到测试座上"
-      ]
-    },
-    {
-      "type": "text",
-      "text": "两类机台都在做‘加激励、测响应、比规格’，但数字机靠高速向量并行跑逻辑，模拟机靠多功能高精度源表细测单脚参数。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "数字机如 S100 侧重高通道密度（每板卡 128 通道）和 ns 级切换，配 PPMU（每引脚精密测量单元）和 DPS（器件电源），靠 Pattern（测试向量）驱动输入高低电平 VIH/VIL 并比对输出电平 VOH/VOL",
-        "模拟/混合机（如 STS8200、T861）侧重单通道多功能切换，可在同一通道灵活切 AWG（任意波形发生器）、数字化仪和高精度 PMU（精密测量单元）"
-      ]
-    },
-    {
-      "type": "text",
-      "text": "S100 测 74LS138 译码器按 TEST00 到 TEST09 排布：先测开短路查通路，再测 8 项直流参数，最后按 10 行真值表跑功能测试。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "供电电压按最恶劣边界给：测输出电平（VOH、VOL、VIK）取下限 4.75 V（电压越低输出越弱），测电流（II、IIH、IIL、IOS、ICC）取上限 5.25 V（电压越高电流越大）",
-        "禁止态（G1=0.8 V、/G2A=/G2B=2 V）下 8 路全高，VOH（拉 0.4 mA）可 8 路一次测完",
-        "正常译码每次仅 1 路为低，VOL（灌 8 mA）和短路电流 IOS（单次不超 1 秒，因超 PPMU 的 32 mA 上限需改用 PMU）必须逐路换地址单测"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "测试链分段与机台分工",
+      "columns": [
         {
-          "label": "数值",
-          "value": "4.75 V",
-          "kind": "val"
+          "key": "c1",
+          "label": "施加什么"
         },
         {
-          "label": "数值",
-          "value": "5.25 V",
-          "kind": "val"
+          "key": "c2",
+          "label": "读什么"
         },
         {
-          "label": "数值",
-          "value": "0.8 V",
-          "kind": "val"
+          "key": "c3",
+          "label": "判什么"
         },
         {
-          "label": "数值",
-          "value": "2A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.4 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "8 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "32 mA",
-          "kind": "val"
+          "key": "c4",
+          "label": "不合格的后果"
         }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "测引脚开短路通常抽小电流看寄生二极管压降，但碰到只能加压不能加流的电源板卡时，必须反过来用加压测流判别。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "74LS138 信号脚 CH1~CH14 测试时先断开 PE（引脚电子电路），把 VCC 接地后用 PMU/PPMU 抽 200 μA 测电压（STS8200 测 TLV70233 也是加流测压，要读数设 FI 0，不读数才调 RELAY_OFF 关继电器）",
-        "而 S100 的 DPS 只能 FV（加电压）不能 FI（加电流），所以电源脚 OS 改用 LOGIC_FORCE_DPS 加小负压、设小钳位和小量程，再用 LOGIC_DPS_MI 读电流（失效进 bin5），电流约 0 是开路，顶到钳位是短路，在中间为正常"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      ],
+      "rows": [
         {
-          "label": "数值",
-          "value": "200 μA",
-          "kind": "val"
+          "cells": {
+            "c1": "晶圆 `CP`：`Prober` 定位晶圆，经 `Probe card`（耗材，擦洗留痕）向焊盘加电",
+            "c2": "经探针卡回传焊盘电流、电压或逻辑响应",
+            "c3": "判定单颗管芯好坏并生成 `Map` 图",
+            "c4": "探针磨损或接触不良引发假失效，良率失真或误改设计"
+          }
         },
         {
-          "label": "标志",
-          "value": "RELAY_OFF",
-          "kind": "flag"
+          "cells": {
+            "c1": "成品 `FT`：`Handler`（重力/转塔/平移式）送入 `Socket`，经 `Loadboard` 加激励",
+            "c2": "源表或数字通道采集参数并按 `Bin` 归类",
+            "c3": "`Bin` 良率过关才允许正式量产",
+            "c4": "一级封装断线/分层或 `Loadboard` 错配致坏片流出"
+          }
         },
         {
-          "label": "标志",
-          "value": "LOGIC_FORCE_DPS",
-          "kind": "flag"
+          "cells": {
+            "c1": "数字机（`S100`/`93K`）用 `Pattern` 配 `Driver`（`VIH`/`VIL`）并行驱动",
+            "c2": "`Receiver`（`VOH`/`VOL`）采逻辑并送 `Compare`",
+            "c3": "真值表、建立保持延迟与噪声容限",
+            "c4": "通道或向量配置错位致多脚并行批量误判"
+          }
         },
         {
-          "label": "标志",
-          "value": "LOGIC_DPS_MI",
-          "kind": "flag"
+          "cells": {
+            "c1": "模拟机（`T861`/`STS8200`）单脚切 `AWG`/`PMU` 多功能加激励",
+            "c2": "`Digitizer` 或高精度 `PMU` 采连续直流与波形",
+            "c3": "直流精度、动态特性与阈值是否入窗",
+            "c4": "跨机台照搬 `FI` 方向（如 `8200` 负号吸流）致测错"
+          }
         }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么先分清 DUT 与系统异常",
       "ordered": false,
       "items": [
-        "什么是 IC 与分类",
-        "IC 是把 MOS 管、三极管、二极管、电阻、电容、电感等元件及布线互连，做在一小块半导体晶片或介质基片上，再封装成具有电路功能的微型结构。",
-        "包含关系：半导体 ⊃ 硅片 / 晶圆 ⊃ IC；六类是分立器件、模拟芯片、数字芯片、混合信号芯片、RF 芯片、SOC，这六类一一对应 ATE 的六种机型。",
-        "讲义认可的封装举例：TO-220S、TO-252、TO-92、DIP-14、SOP-8、SOT-23、QFN3×3-16L、QFP-44、BGA、SIP-Module 等；封装趋势是面积效率越来越高、尺寸越来越小、引脚越来越多、间距越来越小。",
-        "产业链与流程",
-        "上游是芯片设计（华为海思、紫光展锐、ARM 等），中游是晶圆代工（台积电、中芯国际等），下游是封装测试（日月光、长电科技等），ATE 测试就在下游。"
+        "异常读数可能来自芯片缺陷或测试系统故障",
+        "不经隔离就放宽限值，会放走坏片或误杀好片",
+        "机台先跑自检与定期校准，排除板卡带病上机",
+        "先查连通性与空载漏电，再单步隔离好坏片",
+        "单工位异常互换负载板，区分夹具与机台通道",
+        "换工位或换机复测仍复现，才判芯片真实不良"
       ]
     },
     {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "全流程：功能定义 → 设计 → 光罩 → 晶圆制造 → 切割 → 封装 → 成品测试 → 包装出货；制造前端是拉晶、切片、研磨、抛光，再做光刻、刻蚀、薄膜等前道工艺。",
-        "设计有三条路径：反向设计周期短、见效快；正向设计周期长、可做系列产品；测试验证是加工完成后确认是否符合要求，验证 fail 就改设计，验证 OK 且良率 OK 才能正式量产，这就是 ATE 的介入点。",
-        "封装内部与工艺",
-        "五个关键部件：引线框架是封装的骨架，Die Pad 是放置和固定 Die 的区域，金线连接 Die 上的 Pad 与引线框架，银浆把 Die 粘贴固定到 Die Pad 上，塑封料起保护、防潮、绝缘作用。",
-        "工艺流程（TSSOP / SOIC / QFP）：磨片 → 安装 → 切割 → 清洗 → 第二道光检 → 粘片 → 固化 → 打线 → 第三道光检 → 注塑 → 高温固化 → 去溢料 / 电镀 → 退火 → 激光打字 → 切筋 / 成型 → 第四道光检，共 4 道光检。",
-        "质量重灾区：晶圆切割（崩边、裂纹）、粘片（空洞、分层）、打线（断裂、短路、碰脚）、注塑；其中 Wire Bond 单列一页，拉力、推力、弧高、球厚、弹坑、金属间化合物都要控制。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "什么是芯片测试与 ATE",
-        "测试参数分三类：直流参数（OS、漏电、电压、电流）、交流参数（时间、频率）、功能测试。",
-        "ATE 由计算机、硬件系统、软件系统三部分组成，硬件是一组可用软件控制的电压源、电流源、信号源、示波器、万用表等仪器；类型分分立器件、模拟、数字、混合信号、SOC 等。",
-        "厂商与机型：国外有泰瑞达、NI，国内有长川、华峰测控、宏泰等；SOC 有 UltraFLEX、T800 等，混合信号有 TS8200、T861、ETS364，分立器件有 T362B，RF 有 NI RF ATE。",
-        "探针台、机械手、探针卡与负载板",
-        "探针台承载并高精度移动 wafer，由显微镜、探针座、屏蔽箱、防震桌、真空泵组成，分手动、半自动、全自动；Probe 一词两义，既指探针台，也指探针卡上的那根针。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "Handler 夹持、传送并按 bin 归类 IC，关键参数是 UPH（index time）、bin 数、并测数、故障率；重力式配 DIP / SOP，转塔式配 SOT / QFN，平移式配 QFP / BGA / QFN。",
-        "探针卡是实现 ATE 与 wafer PAD 电气连接的 PCB 组件，有方卡、圆卡、悬臂针、垂直针等，老师手写批注“耗材”，会磨损、要更换；擦洗动作会在接触点留下痕迹。",
-        "Loadboard / DIB / DUT 板是实现 ATE 资源与 socket 电气连接的 PCB 板；Loadboard 与 ATE 相对应，Handler 不同，接口 DUT 板也不同。",
-        "数字测试机 vs 模拟测试机",
-        "目标一致：都是“施加激励→测量响应→对比规格”判芯片合格；对象不同：数字机测数字芯片，模拟机（课件称“大模小数”）测模拟芯片。",
-        "数字机以 Pattern / 向量驱动：Pattern Memory 给激励与期望向量，Timing 配 Driver（VIH/VIL）驱动 DUT，Receiver（VOH/VOL）收响应，Compare 与期望向量比对；测逻辑功能、时序参数、高低电平与噪声容限。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "资源不同：数字机是高速数字通道、PPMU（每引脚精密单元）、DPS，讲并行测试、高通道密度（每板卡 128 通道）、ns 级激励切换；模拟机是 AWG、数字化仪、高精度 PMU，单引脚流程复杂、同一通道可切换 AWG / 数字化仪 / PMU，侧重资源多功能性。",
-        "一个完整测试方案长什么样：74LS138（S100 项目）",
-        "10 项按 TEST00~TEST09 顺序：OS、VIK、VOH、VOL、II、IIH、IIL、Ios、Icc、FUNCTION；OS 先查通路，中间 8 项是直流参数，FUNCTION 最后按真值表编 pattern 比对输出。",
-        "VOL 要逐路测：正常译码时只有一路输出为低，8 路输出互斥，不能一次全测。",
-        "VOH 一次测完：禁止态（G1=0.8 V、/G2A=/G2B=2 V）下 8 路全高，所以 VOH 在禁止态 8 路一起测；IOS 和 VOL 一样要逐路换地址，一次只短一路、不超 1 秒，电流大要用 PMU（PPMU 最大只有 32 mA）。",
-        "VCC 按最恶劣条件取：测输出电平的 VOH、VOL、VIK 用下限 4.75 V（电源越低输出越弱）；测电流的 II、IIH、IIL、IOS、ICC 用上限 5.25 V（电源越高电流越大）；VOH 拉 0.4 mA、VOL 灌 8 mA 正好是 IOH / IOL 上限，功能测试 Active Load 设 8 mA / 0.4 mA 也来自这里。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "信号脚 OS：VCC 接地，CH1~CH14 用 PMU / PPMU 抽 200 μA 测压，PE 断开；方案典型值 0.6 V 与手册参考指令限值 −0.2~−1.2 V 对不上，待确认。",
-        "电源脚 OS（OS_POWER_Test，失效进 bin5）：S100 的 DPS 只能 FV、不能 FI，所以改用加压测流：LOGIC_FORCE_DPS 给 VCC 加小负压、钳位电流设小、量程选小档，LOGIC_DPS_MI 读电流；约 0 是开路，被钳位顶住是短路，落在中间是正常（VCC 到 GND 的寄生二极管导通）。负压值、钳位和上下限框架里只占位，待确认。",
-        "FUNCTION：真值表 10 行（2 行禁止态 + 8 行译码）写进 pattern 逐行比较；方案没有 AC 项（地址到输出 tPHL 最多约 41 ns），要测得另定限值。"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "区分 DUT 与测试系统异常",
+      "columns": [
         {
-          "label": "数值",
-          "value": "0.8 V",
-          "kind": "val"
+          "key": "c1",
+          "label": "施加什么"
         },
         {
-          "label": "数值",
-          "value": "2A",
-          "kind": "val"
+          "key": "c2",
+          "label": "读什么"
         },
         {
-          "label": "数值",
-          "value": "2 V",
-          "kind": "val"
+          "key": "c3",
+          "label": "判什么"
         },
         {
-          "label": "数值",
-          "value": "32 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.75 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "5.25 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.4 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "8 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "200 μA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.6 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "−1.2 V",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "GND",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "LOGIC_FORCE_DPS",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "LOGIC_DPS_MI",
-          "kind": "flag"
+          "key": "c4",
+          "label": "不合格的后果"
         }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "先摸清被测芯片的能力边界、安全耐压和不同封装的引脚号。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "TLV70233 是固定 3.3 V 输出的 LDO（低压差线性稳压器，后缀 33 代表 3.3 V，同系列覆盖 1.2–4.8 V），最大输出电流 300 mA，空载接地电流典型值 35 µA",
-        "推荐工作范围 VIN 为 2–5.5 V、IOUT 为 0–300 mA",
-        "IN、EN、OUT 绝对最大耐压都是 −0.3–6 V，其中 EN 还要同时满足不超过 min(VIN+0.3, 6.0)",
-        "脚位随封装变化：SOT-23（DBV）是 1 脚 IN、2 脚 GND、3 脚 EN、4 脚 NC（空脚）、5 脚 OUT",
-        "WSON（DSE）在修订 D 版把 OUT 从 5 脚改到了 3 脚（1 脚 IN、2 脚 GND、3 脚 OUT、4 和 5 脚 NC、6 脚 EN）"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      ],
+      "rows": [
         {
-          "label": "数值",
-          "value": "3.3 V",
-          "kind": "val"
+          "cells": {
+            "c1": "上机自检：`T861` 进 `MAINTENANCE` 接六位半表按 `F8`；`93K` 核 `Diagnostic` 与版本",
+            "c2": "自检灯色、版本匹配度与板卡校准状态",
+            "c3": "`T861` 绿灯、`93K` 版本一致且校准在期",
+            "c4": "黄红灯或固件不匹配上机，引发随机报错与测量漂移"
+          }
         },
         {
-          "label": "数值",
-          "value": "4.8 V",
-          "kind": "val"
+          "cells": {
+            "c1": "空载检查：取下 `DUT` 测 `DPS` 空载漏电；先跑 `Continuity` 连续性测试",
+            "c2": "空载漏电流值与各引脚连通性压降",
+            "c3": "空载漏电近零、通路正常才进入电参数",
+            "c4": "把 `Loadboard` 漏电或触点积污误判成芯片漏电"
+          }
         },
         {
-          "label": "数值",
-          "value": "300 mA",
-          "kind": "val"
+          "cells": {
+            "c1": "换工位/换板：单 `Site` 持续 `Fail` 时，互换两 `Site` 负载板；或换工位复测",
+            "c2": "比对换板前后的 `Site` 与器件实测读数",
+            "c3": "不良随 `Loadboard` 走属夹具；留原 `Site` 属机台通道",
+            "c4": "未做互换盲修程序或报废整批，延误停线排查"
+          }
         },
         {
-          "label": "数值",
-          "value": "35 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "5.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "6 V",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "GND",
-          "kind": "pin"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "电气特性表里的每一个数字都绑着特定的电压、电流和温度前提，脱离条件谈限值毫无意义。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "读表先看表头公共条件：TLV70233 默认 VIN 取 VOUT 标称值加 0.5 V 与 2 V 中的较大者，IOUT = 10 mA，VEN = 0.9 V，输出电容 COUT = 1 µF，结温 TJ = −40–125 °C，而典型值（Typ）是在 25 °C 下测出来的",
-        "另外单项指标常带专属条件，比如测压差必须设 VIN = 0.98 × VOUT 且 IOUT = 300 mA，测限流必须设 VOUT = 0.9 × 标称输出电压，换了条件就等于换了另一个参数"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "0.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.9 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "125 °C",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "25 °C",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "300 mA",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "有上下限保证值的照搬 Min 和 Max，只有典型值的项目不能硬填，需走工程确认。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "双边规格直接卡两头：比如 3.3 V 输出精度 ±2% 对应 T01–T07 里的 Vout 限值 3.234–3.366 V，限流 ICL 卡 320–860 mA（不能填典型值 500 mA）",
-        "单边上限只卡 Max：空载接地电流 Max 55 µA、压差 Max 375 mV、线性调整率 Max 5 mV、负载调整率 Max 15 mV、关断电流（VIN 4.0 V 且 EN 拉低）Max 2 µA",
-        "至于手册没给上下限的项目——开短路（手册无此项，保护二极管压降约 0.4–0.7 V）、300 mA 满载接地电流（仅 Typ 370 µA）、UVLO（上升仅 Typ 1.9 V、下降无规格）、启动时间（仅 Typ 100 µs），都属于待工程确认项"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "3.3 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3.366 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "860 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "500 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "55 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.7 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "300 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "370 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.9 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "100 µs",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "手册写的是外部至少给多少电芯片才必动作，机台实测芯片动作点时上下限方向刚好相反。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "手册写开启电平 VEN_H 为 0.9 V，意思是“外部给到 0.9 V 时芯片必须已经开启”，所以芯片真正的开启门槛电压不能高于 0.9 V，转成测试限值必须卡上限 Max = 0.9 V（实测值 ≤ 0.9 V 才算合格）",
-        "反过来，关断电平 VEN_L 给 0.4 V 意思是“降到 0.4 V 时芯片必须已经关断”，所以实测关断门槛不能低于 0.4 V，必须卡下限 Min = 0.4 V"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "0.9 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.4 V",
-          "kind": "val"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_L",
-          "kind": "flag"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "数字芯片同样要连着测试条件记限值，哪怕逻辑功能完全相同，换了工艺系列也得重设整套标准。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "S100 项目测的数字译码器 74LS138，推荐 VCC 为 4.75~5.25 V（绝对最大 7 V）、温度 0~70 °C，输入高电平 VIH ≥ 2.0 V、低电平 VIL ≤ 0.8 V，最大拉电流 IOH 为 −0.4 mA、灌电流 IOL 为 8 mA",
-        "关键判据包括 VIK 最大 −1.5 V（VCC=4.75 V，II=−18 mA）、VOH 最小 2.7 V（IOH=−0.4 mA）、VOL 在 IOL=4 mA 时最大 0.4 V 及 8 mA 时最大 0.5 V、II 最大 0.1 mA（VI=7 V）、IIH 最大 20 µA、IIL 使能端最大 −0.4 mA 且选择端最大 −0.2 mA、短路电流 Ios 为 −20~−100 mA（一次只短一路且不超 1 秒）、供电电流 Icc 最大 10 mA",
-        "若换成同功能的 74HC138，供电变成 2.0~6.0 V，4.5 V 下 VIH ≥ 3.15 V、VIL ≤ 1.35 V，静态 Icc 最大仅 8.0 µA，绝不能混用限值"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "5.25 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "7 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "70 °C",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.8 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "−0.4 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "8 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "−1.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.75 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "−18 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2.7 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.4 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.1 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "20 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "−0.2 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "−100 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "6.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3.15 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.35 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "8.0 µA",
-          "kind": "val"
+          "cells": {
+            "c1": "隔离复测：关无关项单跑失效项，拿好坏片交叉或换机台复测",
+            "c2": "对比两台机或两次复测的读数与 `Shmoo` 窗口",
+            "c3": "换机仍复现或 `Shmoo` 无窗属 `DUT` 异常并转 `FA`",
+            "c4": "A 机全过 B 机批量 `Fail` 时误把机台故障当芯片坏"
+          }
         }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么判读数前必须抄齐四要素",
       "ordered": false,
       "items": [
-        "对象与引脚：TLV70233",
-        "TLV70233 是固定 3.3 V 输出的 LDO，最大输出电流 300 mA，空载接地电流典型值 35 µA；后缀 33 即 3.3 V，本系列覆盖 1.2–4.8 V。",
-        "SOT-23（DBV）脚号：IN 1、GND 2、EN 3、NC 4、OUT 5；WSON（DSE）脚号不同：IN 1、GND 2、OUT 3、NC 4／5、EN 6，修订 D 已把 WSON 的 OUT 由 5 改为 3，画板和 pinmap 时别按旧版。",
-        "极限与推荐条件：IN／EN／OUT 绝对最大值均为 −0.3–6 V，EN 另受 min(VIN+0.3, 6.0) 限制；推荐 VIN 为 2–5.5 V，IOUT 为 0–300 mA。",
-        "怎么读电气特性表",
-        "先看表头条件：VIN = VOUT(nom)+0.5 V 或 2 V 取大，IOUT = 10 mA，VEN = 0.9 V，COUT = 1 µF，TJ = −40–125 °C，典型值在 25 °C 下。条件不对，数值就不成立。"
+        "电气指标都绑定电压、负载、电容与结温前提",
+        "单位错一级或符号弄反，合格读数也会算成废品",
+        "`Min`/`Max` 是保证值，`Typ` 只是常温参考",
+        "阈值规格与实测判据方向相反，最易写反",
+        "量程决定分辨力与告警，过大噪跳、过小顶钳位",
+        "切源测模式会清掉钳位，未重设就失保护"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "判读数前四要素核对表",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "抄条件：核对表头公共条件（`COUT=1 µF`、`TJ=-40~125 °C`）与单项专属条件",
+            "c2": "核实实测 `VIN`、`IOUT` 与温度口径",
+            "c3": "`VDO` 须设 `VIN=0.98×VOUT(nom)`、`IOUT=300 mA`；`ICL` 须 `VOUT=0.9×VOUT(nom)`",
+            "c4": "沿用表头条件测 `VDO`/`ICL`，所测非规格定义参数"
+          }
+        },
+        {
+          "cells": {
+            "c1": "抄单位：对齐手册单位（`V`/`mV`/`mA`/`µA`/`µs`）与上报系数",
+            "c2": "核对原始值、上报倍率（如 `POWER_MICRO`）与正负号",
+            "c3": "`IIL` 负号表示流出芯片；`8200` `FI` 负号表示吸流",
+            "c4": "量级错配致漏电读成 `0.0000`，或正负算反出 `600 mA` 假值"
+          }
+        },
+        {
+          "cells": {
+            "c1": "抄上下限：只抄 `Min`/`Max` 保证值，无上下限的项不硬填",
+            "c2": "核对实测读数是否落在双边或单边保证窗口内",
+            "c3": "仅给 `Typ` 或无此项（如 `OS`、`tSTR`）标【待确认】",
+            "c4": "拿 `Typ` 当限值会把正常工艺波动片整批误杀"
+          }
+        },
+        {
+          "cells": {
+            "c1": "抄量程与钳位：按限值选档（`L293D` 用 `20 µA` 档、`7400` 用 `2 mA` 档），重设 `SetClamp`",
+            "c2": "读电流稳定值与量程告警（如低于满量程 `10%` 告警）",
+            "c3": "读数居量程有效区；`8200` 切 `FV`/`FI` 后重设百分比钳位",
+            "c4": "大档测微安电流精度骤降，小档或未重设钳位则顶限失真"
+          }
+        }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么数字芯片按最严边界与分组设限",
       "ordered": false,
       "items": [
-        "Min／Max 是保证值，Typ 只是典型参考：有 Min／Max 的按 Min／Max 判限，只有 Typ 的不能直接当限值。",
-        "每个参数都要连条件一起记，例如压差和限流的条件各不相同，换条件就等于换了参数。",
-        "Min／Typ／Max 如何转成测试限值",
-        "双边限值直接照抄：输出精度 ±2%，3.3 V 对应限值 3.234–3.366 V；限流 ICL 为 320–860 mA（典型值 500 mA）。",
-        "只有上限的只填 Max：空载接地电流 Max 55 µA，压差 Max 375 mV，线性调整率 Max 5 mV，负载调整率 Max 15 mV，关断电流 Max 2 µA。",
-        "阈值类方向是反的：datasheet 给的是“你应给多少”，实测是“芯片多少才动作”。VEN_H 实测开启阈值应 ≤0.9 V，故 Max = 0.9 V；VEN_L 实测关断阈值应 ≥0.4 V，故 Min = 0.4 V。"
+        "测输出驱动取 `VCC` 下限，测输入漏电取上限",
+        "同功能芯片换工艺系列，门限与功耗差几个量级",
+        "不同逻辑家族 `IIL` 跨两量级，不可共用限值",
+        "同芯片内使能端与地址端输入结构不同须分设限",
+        "短路电流超 `PPMU` 上限，须改 `PMU` 且限时防烧",
+        "排在功能向量前先验直流，防带伤跑全真值表"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "数字芯片最严条件与输入电流判据",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`74LS138` 测输出：`VCC=4.75 V`（下限）；`VOH` 拉 `-0.4 mA`、`VOL` 灌 `4`/`8 mA`、`VIK` 拉 `-18 mA`",
+            "c2": "各引脚对应电压读数",
+            "c3": "`VOH≥2.7 V`、`VOL≤0.4 V`（`4 mA`）/`0.5 V`（`8 mA`）、`VIK` `0~-1.5 V`",
+            "c4": "高电压掩盖弱驱动，低压时板级片选抬高致误触发"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`74LS138` 与 `74HC138` 对照：分别设 `4.75~5.25 V` 与 `2.0~6.0 V`（`4.5 V` 口径）",
+            "c2": "输入门限 `VIH`/`VIL` 与静态 `ICC`",
+            "c3": "`LS`：`VIH≥2.0 V`、`VIL≤0.8 V`、`ICC≤10 mA`；`HC`：`≥3.15 V`/`≤1.35 V`/`≤8.0 µA`",
+            "c4": "同功能异工艺照搬旧限值，整批门限与功耗误判"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`IIL` 输入电流：`VCC=5.25 V`（上限）、`VI=0.4 V`；`7400`/`7405` 与 `74LS138` 分组测",
+            "c2": "从输入脚流出进测试机的负电流",
+            "c3": "`7400`/`7405` `≥-1.6 mA`；`74LS138` 使能端 `≥-0.4 mA`、`A`/`B`/`C` `≥-0.2 mA`",
+            "c4": "用 `-0.4 mA` 混判地址脚会漏掉 `-0.3 mA` 坏片"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`L293D` `I_en H` 与 `74LS138` `IOS`：`2.3 V≤V_en H≤VSS-0.6 V`；输出短地 `≤1 s`",
+            "c2": "`20 µA` 档读 `I_en H`；`PMU` 读 `IOS`",
+            "c3": "`I_en H` `±10 µA`；`IOS` `-100~-20 mA`（`PPMU` 上限 `32 mA` 改 `PMU`）",
+            "c4": "`mA` 档测 `I_en H` 分辨力不足；`IOS` 超时烧毁芯片"
+          }
+        }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么模拟芯片要先核封装与反向阈值",
       "ordered": false,
       "items": [
-        "T01–T07 实际用的限值口径",
-        "开短路组：datasheet 无此项，典型二极管压约 0.4–0.7 V，需自定，待确认。",
-        "电流组：空载接地电流 Max 55 µA；满载 300 mA 接地电流只有典型值 370 µA，无上限，待确认；关断电流（VIN 4.0 V、EN 拉低）Max 2 µA。",
-        "电压组：Vout 限值 3.234–3.366 V；压差 Max 375 mV，条件必须是 VIN = 0.98 × VOUT、IOUT = 300 mA；线性调整率 Max 5 mV，负载调整率 Max 15 mV。",
-        "UVLO 与功能、时间组：UVLO 上升只有典型值 1.9 V，下降无规格，均待确认；VEN_H 的 Max 为 0.9 V，VEN_L 的 Min 为 0.4 V；限流 320–860 mA，条件为 VOUT = 0.9 × VOUT(nom)；启动时间只有典型值 100 µs，无限值，待确认。",
-        "第二只 DUT：74LS138（数字译码器，S100 项目）"
+        "封装改版会换脚号，画板与映射前必须先核对",
+        "绝不越过绝对最大耐压，防测前先打穿引脚",
+        "`VEN_H`/`VEN_L` 手册指外部驱动，实测动作点反过来",
+        "只给 `Typ` 的参数无保证上限，不能直接当卡控线",
+        "`OS` 无手册标准，只看保护二极管工程压降窗口",
+        "测关断电流甩掉输入输出电容，防电容漏电垫高"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "TLV70233 封装、反向阈值与待确认项",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "核引脚与极限：`SOT-23` `OUT=5`/`EN=3`；`WSON` 修订 `D` `OUT=3`/`EN=6`；加压不超 `-0.3~6 V`",
+            "c2": "核对 `EN≤min(VIN+0.3, 6.0) V` 约束",
+            "c3": "推荐 `VIN=2~5.5 V`、`IOUT=0~300 mA`",
+            "c4": "沿用旧版 `WSON` 脚号将 `3`/`5` 脚接反，上电损坏器件"
+          }
+        },
+        {
+          "cells": {
+            "c1": "保证限项：`VIN=3.8 V`、`10 mA` 测 `VOUT`；`VOUT=0.9×VOUT(nom)` 测 `ICL`；空载测 `IGND`；`EN=0 V` 测 `ISHDN`",
+            "c2": "稳压输出、限流点、静态与关断电流",
+            "c3": "`VOUT` `3.234~3.366 V`、`ICL` `320~860 mA`、`IGND≤55 µA`、`ISHDN≤2 µA`",
+            "c4": "未甩电容测 `ISHDN` 垫高漏流；拿 `ICL` `Typ 500 mA` 当限误杀"
+          }
+        },
+        {
+          "cells": {
+            "c1": "反向阈值：`VIN=4 V`，`EN` 上扫至开、回扫至关，判 `VOUT` 过 `1.0 V`",
+            "c2": "实测开启点 `VEN_H` 与关断点 `VEN_L`",
+            "c3": "`VEN_H` 卡 `Max=0.9 V`（`≤0.9 V`）；`VEN_L` 卡 `Min=0.4 V`（`≥0.4 V`）",
+            "c4": "上下限方向写反，放行开不了机的坏片且误杀正常器件"
+          }
+        },
+        {
+          "cells": {
+            "c1": "无保证限项：三脚 `OS`、满载 `300 mA` 测 `IGND`、`VIN` 扫 `UVLO`、`EN` 上电测 `tSTR`",
+            "c2": "保护二极管压降、满载地电流、欠压点与启动时间",
+            "c3": "`OS`（约 `0.4~0.7 V`）、`Iq_load`（`Typ 370 µA`）、`UVLO`（上升 `Typ 1.9 V`）、`tSTR`（`Typ 100 µs`）限值【待确认】",
+            "c4": "无官方 `Min`/`Max` 时瞎填死限，引发批量误杀或漏判"
+          }
+        }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么开短路首测且板卡受限要变通",
       "ordered": false,
       "items": [
-        "推荐工作条件：VCC 4.75~5.25V，VIH≥2.0V、VIL≤0.8V，IOH 最大 -0.4mA、IOL 最大 8mA，工作温度 0~70°C；绝对最大 VCC 7V。",
-        "关键限值（条件须连同记）：VIK 最大 -1.5V（VCC=4.75V，II=-18mA）；VOH 最小 2.7V（IOH=-0.4mA）；VOL 最大 0.4V（IOL=4mA）、0.5V（IOL=8mA）；II 最大 0.1mA（VI=7V）；IIH 最大 20μA；IIL 使能端最大 -0.4mA、选择端最大 -0.2mA；Ios -20~-100mA（一次只短路一路、不超 1 秒）；Icc 最大 10mA。",
-        "LS 与 HC 对照：74HC138 供电 2.0~6.0V，门限随 VCC 成比例（4.5V 时 VIH≥3.15V、VIL≤1.35V），静态 Icc 最大仅 8.0μA；同一功能、两套限值，换器件必须重设条件与限值。"
+        "引脚开路或短路不拦住，后面电参数全是假数据",
+        "常规用 `FIMV` 加流测压，看保护二极管正向压降",
+        "只能 `FV` 的电源板卡，须改用加压测流判通断",
+        "要读数设 `FI 0`，不读数才关继电器防热切换",
+        "大电流脚须用四线开尔文，扣掉引线与接触压降",
+        "`8200` 配独立 `DGS`，连地线压降一并补偿"
       ]
     },
     {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "OS 开短路与通道受限变通判据",
+      "columns": [
         {
-          "label": "数值",
-          "value": "3.3 V",
-          "kind": "val"
+          "key": "c1",
+          "label": "施加什么"
         },
         {
-          "label": "数值",
-          "value": "300 mA",
-          "kind": "val"
+          "key": "c2",
+          "label": "读什么"
         },
         {
-          "label": "数值",
-          "value": "35 µA",
-          "kind": "val"
+          "key": "c3",
+          "label": "判什么"
         },
         {
-          "label": "数值",
-          "value": "4.8 V",
-          "kind": "val"
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "信号脚 `FIMV`：`VCC` 接地，断开 `PE`，用 `PMU`/`PPMU` 或 `VI` 源灌 `-200 µA`",
+            "c2": "稳定后读引脚对地保护二极管压降",
+            "c3": "工程窗约 `-0.9~-0.2 V`；`S100` `0.6 V` 与 `-1.2~-0.2 V` 限值口径【待确认】",
+            "c4": "近 `0 V` 短路或撞钳位开路漏检，后续全项成假数据"
+          }
         },
         {
-          "label": "数值",
-          "value": "6 V",
-          "kind": "val"
+          "cells": {
+            "c1": "`S100` `DPS` 电源脚 `FVMI`：`DPS` 仅 `FV`，`LOGIC_FORCE_DPS` 加小负压并设小钳位小量程",
+            "c2": "`LOGIC_DPS_MI` 读 `VCC` 电流（失效进 `bin5`）",
+            "c3": "约 `0` 开路、顶钳位短路、中间导通；负压与上下限占位【待确认】",
+            "c4": "电源板卡硬套 `FIMV` 报错，漏检虚焊致上电烧片"
+          }
         },
         {
-          "label": "数值",
-          "value": "5.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.9 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "125 °C",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "25 °C",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3.366 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "860 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "500 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "55 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.4 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.7 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "370 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.9 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "100 µs",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "5.25V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2.0V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.8V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-0.4mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "8mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "70°C",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "7V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-1.5V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.75V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-18mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2.7V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.4V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.5V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.1mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "20μA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-0.2mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-100mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "6.0V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.5V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3.15V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.35V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "8.0μA",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "GND",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_L",
-          "kind": "flag"
+          "cells": {
+            "c1": "继电器与开尔文：要读数设 `FI 0`，不读数才 `RELAY_OFF`；大电流脚走 `Force`/`Sense`/`DGS`",
+            "c2": "读 `Sense` 节点电压与多次复测稳定性",
+            "c3": "零电流切换无电弧告警；`Sense` 在插座端贴脚补偿压降",
+            "c4": "热切换烧蚀触点致接触电阻漂移，缺 `Sense` 把线压降算进 `DUT`"
+          }
         }
       ]
     }
@@ -1000,12 +421,40 @@
   "codeRefs": [],
   "sourceRefs": [
     {
-      "path": "src/data/stations.json",
-      "locator": "S03"
+      "path": "10_资料蒸馏/教学/老师讲义_芯片测试基础.md"
     },
     {
-      "path": "src/data/stations.json",
-      "locator": "S07"
+      "path": "10_资料蒸馏/教学/测试原理与平台资源.md"
+    },
+    {
+      "path": "10_资料蒸馏/教学/作业延伸知识.md"
+    },
+    {
+      "path": "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+    },
+    {
+      "path": "10_资料蒸馏/通信协议与测试基础/测试基础_数字芯片输入电流IIL与IenH规格对照.md"
+    },
+    {
+      "path": "10_资料蒸馏/平台/AccotestSTS8200.md"
+    },
+    {
+      "path": "10_资料蒸馏/平台/宏邦T861.md"
+    },
+    {
+      "path": "10_资料蒸馏/平台/爱德万93K.md"
+    },
+    {
+      "path": "10_资料蒸馏/TLV70233/DUT数据手册.md"
+    },
+    {
+      "path": "10_资料蒸馏/TLV70233/测试限值对照.md"
+    },
+    {
+      "path": "src/data/stations.json"
     }
-  ]
+  ],
+  "blockId": "b1",
+  "layer": "chip",
+  "platform": null
 }

@@ -6,13 +6,12 @@
     "platform": null,
     "title": "测试链与规格判据",
     "question": "怎么区分 DUT 异常与测试系统异常？判读数前要抄哪些条件、单位、上下限？",
-    "minutes": 19,
+    "minutes": 12,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -26,9 +25,9 @@
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table",
+      "lab"
     ]
   },
   {
@@ -42,10 +41,9 @@
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges",
-      "table"
+      "table",
+      "lab"
     ]
   },
   {
@@ -55,13 +53,11 @@
     "platform": null,
     "title": "等待、边沿与触发",
     "question": "继电器刚切换就取样会读到什么？启动时间起止是哪两个边沿？",
-    "minutes": 7,
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges",
       "table"
     ]
   },
@@ -72,13 +68,12 @@
     "platform": null,
     "title": "用 C 读懂工位循环",
     "question": "循环下标一变，结果写进哪个数组元素？",
-    "minutes": 7,
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -88,13 +83,12 @@
     "platform": null,
     "title": "MSL 七段式",
     "question": "哪句建条件、哪句采样、哪句撤激励？顺序换了坏在哪？",
-    "minutes": 7,
+    "minutes": 12,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -104,13 +98,12 @@
     "platform": null,
     "title": "从异常读数定位故障",
     "question": "单工位异常怎样换位复测区分器件与工位？",
-    "minutes": 7,
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -120,11 +113,12 @@
     "platform": null,
     "title": "ATE 名词速查",
     "question": "DUT / SITE / OS / PGS / Bin / Yield 各指什么？",
-    "minutes": 1,
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "list"
+      "list",
+      "table"
     ]
   },
   {
@@ -165,14 +159,13 @@
     "layer": "platform",
     "platform": "T861",
     "title": "从工程入口追到工位结果",
-    "question": "",
-    "minutes": 3,
+    "question": "在 T861 工程里，如何从工程入口与测试流程一路追到某工位某个测试项的结果？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -181,14 +174,14 @@
     "layer": "platform",
     "platform": "T861",
     "title": "T01 OS 与 T02/T03 静态量测",
-    "question": "",
-    "minutes": 11,
+    "question": "T01 OS 与 T02/T03 静态量测在 T861 上如何接线、选档并判限？",
+    "minutes": 9,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table",
+      "lab"
     ]
   },
   {
@@ -197,14 +190,13 @@
     "layer": "platform",
     "platform": "T861",
     "title": "T04 UVLO 与 T05 限流",
-    "question": "",
-    "minutes": 9,
+    "question": "T04 UVLO 与 T05 限流在 T861 上怎么扫描接法、判据和定位失效？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -213,14 +205,13 @@
     "layer": "platform",
     "platform": "T861",
     "title": "T06 启动计时与 T07 复盘",
-    "question": "",
-    "minutes": 15,
+    "question": "T06 启动计时怎么定起止沿与采样窗？为什么最后还要测 T07 并复盘？",
+    "minutes": 8,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -229,14 +220,13 @@
     "layer": "platform",
     "platform": "STS8200",
     "title": "软件、PGS 与工程入口",
-    "question": "",
-    "minutes": 8,
+    "question": "STS8200 软件如何分层？PGS 怎么配置到通道与限值，为何空值会静默通过？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -245,14 +235,13 @@
     "layer": "platform",
     "platform": "STS8200",
     "title": "板卡、工位与通道",
-    "question": "",
+    "question": "板卡、工位与通道怎么映射？各类板卡能测什么，多工位并测时资源怎么分？",
     "minutes": 9,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -261,14 +250,13 @@
     "layer": "platform",
     "platform": "STS8200",
     "title": "源测闭环与结果回填",
-    "question": "",
+    "question": "STS8200 如何完成 Set 与 Measure 闭环、量程钳位控制，并把结果回填到 PGS 与 Bin？",
     "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -339,14 +327,13 @@
     "layer": "chip",
     "platform": null,
     "title": "GX100 内部结构与测温原理",
-    "question": "",
+    "question": "GX100 内部怎么测温？为什么数字输出芯片也要测模拟量？",
     "minutes": 11,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -403,14 +390,13 @@
     "layer": "chip",
     "platform": null,
     "title": "成测方案：电流与温度测什么",
-    "question": "",
-    "minutes": 11,
+    "question": "成测方案：电流与温度测什么",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -419,14 +405,13 @@
     "layer": "chip",
     "platform": null,
     "title": "变地址与 T02 电流",
-    "question": "",
-    "minutes": 11,
+    "question": "变地址怎么在一套程序里测多个地址？T02 电流随之怎么变？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -435,14 +420,13 @@
     "layer": "chip",
     "platform": null,
     "title": "温度换算与温差判定",
-    "question": "",
-    "minutes": 11,
+    "question": "温度码怎么换算成 °C？为什么两颗传感器做差比单看绝对温度更可靠？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -451,14 +435,13 @@
     "layer": "platform",
     "platform": "STS8200",
     "title": "用 DIO 画 I²C / 1-Wire Pattern",
-    "question": "",
+    "question": "用 DIO 怎么排 I²C / 1-Wire 的 bit 时序、采样窗与 pattern 行？为什么软件模拟 I²C 也能测？",
     "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -467,14 +450,13 @@
     "layer": "platform",
     "platform": "STS8200",
     "title": "BGS 框架与测试代码",
-    "question": "",
-    "minutes": 11,
+    "question": "BGS 框架如何分层调度？初始化与 FUSE_B4_02 代码怎么按序调用？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -483,14 +465,14 @@
     "layer": "platform",
     "platform": "STS8200",
     "title": "1SITE 原理图与测试板交付",
-    "question": "",
-    "minutes": 6,
+    "question": "GX100 1SITE 测试板如何把六脚连到 STS8200？制板与交付红线是什么？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table",
+      "lab"
     ]
   },
   {
@@ -514,14 +496,13 @@
     "layer": "chip",
     "platform": null,
     "title": "DC/AC 特性与功能向量",
-    "question": "",
-    "minutes": 17,
+    "question": "74LS138 的 DC/AC 参数测什么物理特性？为什么按此顺序施加与判定？",
+    "minutes": 12,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -530,14 +511,13 @@
     "layer": "chip",
     "platform": null,
     "title": "功能向量与 DC 判据的通用做法",
-    "question": "",
+    "question": "真值表怎么变成功能向量？禁止态为什么要单独测，DC 判据又怎么设？",
     "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -546,14 +526,13 @@
     "layer": "platform",
     "platform": "S100",
     "title": "从模拟机到数字机（Logic / PE / TimeSet / Pattern）",
-    "question": "",
+    "question": "数字机与模拟机差在哪？Logic、PE、TimeSet、Pattern 怎样协同并靠向量并行？",
     "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -562,14 +541,13 @@
     "layer": "platform",
     "platform": "S100",
     "title": "五套 1SITE 工程对照",
-    "question": "",
+    "question": "同一颗 74LS138 在五套 1SITE 工程里怎样分工、有哪些差异与复用关系？",
     "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -578,14 +556,14 @@
     "layer": "platform",
     "platform": "MS8000",
     "title": "MS8000 硬件通路与资源互斥",
-    "question": "",
-    "minutes": 9,
+    "question": "DCBU、DPO16 与 BPMU 如何分工？继电器互斥和电源切换写错为何会烧板？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table",
+      "lab"
     ]
   },
   {
@@ -594,14 +572,13 @@
     "layer": "platform",
     "platform": "MS8000",
     "title": "C++ 内存模型与 TestLimit 多工位",
-    "question": "",
+    "question": "堆栈容器与工位下标怎么管？TestLimit 重载如何按工位给限值？",
     "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -625,14 +602,13 @@
     "layer": "chip",
     "platform": null,
     "title": "GRR 与 Correlation",
-    "question": "",
-    "minutes": 11,
+    "question": "怎么用 GRR 与 Correlation 校核机台，并区分差异是机台还是器件？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -641,14 +617,13 @@
     "layer": "chip",
     "platform": null,
     "title": "异常点与 PAT",
-    "question": "",
-    "minutes": 11,
+    "question": "怎么从分布里找异常点，并用 PAT 规则拦住边缘器件？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   },
   {
@@ -657,14 +632,13 @@
     "layer": "chip",
     "platform": null,
     "title": "Cpk 与规格限",
-    "question": "",
-    "minutes": 11,
+    "question": "Cp 与 Cpk 差在哪？为什么 Cpk 低不一定是器件坏？",
+    "minutes": 10,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
       "list",
-      "badges"
+      "table"
     ]
   }
 ]

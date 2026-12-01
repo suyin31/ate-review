@@ -1,648 +1,481 @@
 {
   "id": "b4-s100-projects",
-  "blockId": "b4",
-  "layer": "platform",
-  "platform": "S100",
   "title": "五套 1SITE 工程对照",
-  "question": "",
+  "question": "同一颗 74LS138 在五套 1SITE 工程里怎样分工、有哪些差异与复用关系？",
   "minutes": 10,
   "status": "pending",
   "blocks": [
     {
       "type": "takeaway",
       "tone": "core",
-      "text": "用 @@BOOKING 确认实际跑哪些 @@PLAN。"
-    },
-    {
-      "type": "text",
-      "text": "从 .prj 顺藤摸瓜找齐源码，用 @@BOOKING 确认实际跑哪些 @@PLAN。"
+      "text": "五套共用 11 项主体，差异在文件分工、OS 测法、VOL 负载及分 Bin。"
     },
     {
       "type": "list",
+      "caption": "为什么先查 .prj 入口再对照五类源码",
       "ordered": false,
       "items": [
-        "S100 工程由 .prj（总入口）、.prg（测试流程）、.sd（数字向量 Pattern）、.hed（向量列引脚定义）、.tim（驱动与采样时刻，如 PERIOD=10000T、DRV_RS=0T、DRV_FL=1900T、STB_RS=1000T）组成",
-        "PRJ 里 SYSTEM_CLK=200MHz（周期 5ns）、TESTER_TYPE 填 7D（勿抄错成 2C）、OVERWRITE=OFF（判废分 bin 后立即跳出）",
-        "引脚表不写 GND，去掉 GND 后按 1–14 连续编号，电源从 1001 起编，软件 pass bin 为 1、fail 从 4 起编"
+        "工程分 `.prj`/`.prg`/`.sd`/`.hed`/`.tim` 五类文件",
+        "`.prj` 锁入口、向量、列序与时序，防找错版本",
+        "五套均设 `TEST_DIE=1`、`200Mhz`、`OVERWRITE=OFF`",
+        "引脚表略 `GND` 编 `1~14`，`VCC` 从 `1001` 接 `DPS1`",
+        "`多种 OS` 用 `Big5`，其余四套根 `.prg` 用 `UTF-8`",
+        "`Source/` 副本、`HISTORY` 与实跑机台均【待确认】"
       ]
     },
     {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "五套工程入口、版本标示与通道分工对照",
+      "columns": [
         {
-          "label": "引脚",
-          "value": "GND",
-          "kind": "pin"
+          "key": "c1",
+          "label": "施加什么"
         },
         {
-          "label": "标志",
-          "value": "DRV_RS",
-          "kind": "flag"
+          "key": "c2",
+          "label": "读什么"
         },
         {
-          "label": "标志",
-          "value": "DRV_FL",
-          "kind": "flag"
+          "key": "c3",
+          "label": "判什么"
         },
         {
-          "label": "标志",
-          "value": "STB_RS",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "SYSTEM_CLK",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TESTER_TYPE",
-          "kind": "flag"
+          "key": "c4",
+          "label": "不合格的后果"
         }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "74LS138 被选中的输出脚变低电平，测 VOH 和 VOL 必须一边带载拉灌电流一边看电压。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        ".hed 前六列为使能与地址脚 G1、G2A、G2B、C、B、A，后八列为输出 Y0–Y7",
-        "例如向量 100000LHHHHHHH 表示 100 使能、CBA=000 选中 Y0 输出低电平（L），其余七路为高（H）",
-        "测 VOH（输出高电平）要先让输出为高再抽 0.4mA 电流，稳定后电压须 ≥2.7V",
-        "测 VOL（输出低电平）在 VCC=4.75V 下选中目标路为低并灌入 8mA，电压须落在 0~0.5V"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      ],
+      "rows": [
         {
-          "label": "数值",
-          "value": "2A",
-          "kind": "val"
+          "cells": {
+            "c1": "`XH`：`SN74LS138_XH.prj` 绑同名 `.prg`、`pattern1~3.SD`、`.hed`/`.tim`",
+            "c2": "`@@START_UP_TABLE` 与 `@@HISTORY`（`SN74LS138_XH_v01`、`2026/11/12`、`S100_2C`）",
+            "c3": "`SYSTEM_CLK=200Mhz`、`OVERWRITE=OFF` 一致；`S100_2C` 与目标 `7D` 机型【待确认】",
+            "c4": "错把 `2C` 当 `7D` 机台配置，导致通道映射或编译报错"
+          }
         },
         {
-          "label": "数值",
-          "value": "0.4mA",
-          "kind": "val"
+          "cells": {
+            "c1": "`多种 OS`：`.prj` 绑 `Big5` 编码 `.prg`、`SN74LS138_S100_FT_1SITE.SD`、`SN74LS138_OS.SD`",
+            "c2": "`@@HISTORY`（`V0`、`2024/12/26`、`S100_7D`）及 `Source/` 时间前缀 `.PRG`",
+            "c3": "主 `.prg` 与 `Source/` 副本字节不同；含 `?` 号残缺注释",
+            "c4": "用 `UTF-8` 乱码或误编译 `Source/` 旧副本，实测逻辑跑偏"
+          }
         },
         {
-          "label": "数值",
-          "value": "2.7V",
-          "kind": "val"
+          "cells": {
+            "c1": "`HGW`：`.prj` 绑 `..._HGW.prg` 与 `ACTIVELOAD`/`FUNTION`/`RESISTORLOAD`/`VOL` 四 `.SD`",
+            "c2": "`@@HISTORY`（`..._HGW_V0`、`2026/11/12`、`S100_2C`）与 `Source/` 副本",
+            "c3": "四套 `.SD` 按项独立；`2C` 字段与实际 `datalog` 版本【待确认】",
+            "c4": "漏编或错绑四套 `.SD` 之一，对应测试项无法执行"
+          }
         },
         {
-          "label": "数值",
-          "value": "4.75V",
-          "kind": "val"
+          "cells": {
+            "c1": "`SCL`：`.prj` 绑 `..._SCL.prg`、`OS.SD`、`FUNC.SD`、`jioupinceshi.SD`",
+            "c2": "`@@HISTORY`（`V0`、`2026/11/22`、`S100_7D`）与 `Source/` 副本",
+            "c3": "`DATE` 晚于交付日 `2026/11/18`；`jioupinceshi.SD` 在主 `.prg` 被注释【待确认】",
+            "c4": "仅凭 `DATE` 误选基准或误以为注释向量已实测"
+          }
         },
         {
-          "label": "数值",
-          "value": "8mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.5V",
-          "kind": "val"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "I/O 开短路拆成奇偶两组轮流测以防相邻脚短路漏网，电源脚单独用 DPS 测。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "分选机放歪压弯引脚会导致相邻脚沾连，整组同测抓不出这种短路，坏片混进良品库就叫“测试逃逸”",
-        "因此把信号脚分奇偶两组，先将偶数组钳 0V、给奇数组加流测压，再互换重测（PPMU 激励 -200µA 判 -0.9~-0.2V 或 -1.2~-0.2V，正向 200µA 判 0.2~0.9V）",
-        "VCC 属于 DPS 电源通道不能混进 OS 组，需单独按 0V→1.0V→0V、限流 100µA 测，判 0.2~0.9V"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "0V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-200µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-0.2V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "200µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.9V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.0V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "100µA",
-          "kind": "val"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "FIMV 复合指令一句话搞定加流测压，但只适合小压降项目，且要注意通道串行与烧针红线。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "LOGIC_PPMU_FI_MV_SHORT_PIN 按「引脚组 → 电流 → 量程」传参，量程 I1–I8 覆盖 2µA~32mA（OS 用 I5=512µA，VIK 拉 -18mA 用 I8=32mA 判 0~-1.5V），内部钳位约 ±3V 不可改，仅用于 OS、VIK，不能测 VOH/VOL",
-        "机台每 1 个 PMU 串行服务 8 个数字通道，先加激励（Force）等稳定再测量（Measure）",
-        "单根探针电流上限 250–300mA，DPS 建议不超 200mA 以防烧针烧焊盘"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "2µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "32mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "512µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-18mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-1.5V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "300mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "200mA",
-          "kind": "val"
-        },
-        {
-          "label": "标志",
-          "value": "LOGIC_PPMU_FI_MV_SHORT_PIN",
-          "kind": "flag"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "每项开头重置继电器、动态测试结束清零电平，看日志要分清 Pass 与量程 Warning。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "每个 @@PLAN 开头固定重置用户、PE、PMU 继电器",
-        "动态负载 OS（VTT -2.0V，比较电平 -0.2/-1.2V，电流设 400µA 比 200µA 更稳）下电前必须把驱动和比较电平归 0，免得残留状态污染后项（如前序 VIK 加流后可能干扰后续微安级漏流读取，改用 PMU 逐脚测可恢复正常）",
-        "日志里 Pass 与 Warning 可同时出现，例如测 2mA 用 DPS 的 I5 档只占满量程 8%（低于机台建议的 10%），代表芯片合格但量程选大了"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "-2.0V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-1.2V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "400µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "200µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2mA",
-          "kind": "val"
+          "cells": {
+            "c1": "`ZYX`：`.prj` 绑 `..._ZYX.prg`、`VOL_TEST.SD`、`FUNCTION_TEST.SD`、`OPEN_SHORT_PATTERN.SD`",
+            "c2": "`@@HISTORY`（`V0`、`2026/11/12`、`S100_7D`）与 `@@PIN_DEFINE_TABLE`",
+            "c3": "信号脚映 `1~14`、`VCC` 映 `1001` 至 `LOGIC_DPS1`；`DATALOG_DIR` 固定 `D:\\S100_DATA`",
+            "c4": "器件脚号与通道号混淆（如 `Y7` 错位），激励打错引脚"
+          }
         }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么以 @@BOOKING 为准而非看 @@PLAN 顺序",
       "ordered": false,
       "items": [
-        "先找到工程入口",
-        "S100 工程先认五类文件。.prj 是入口，.prg 写测试流程，.sd 存向量，.hed 定义向量列，.tim 设驱动和采样时刻。用 .prj 找到这套工程实际引用的文件。",
-        "一个计划可以有完整代码，当前工程也可以暂时不排它。多种 OS 工程的电阻负载 OS 就是这个例子。",
-        "读懂一行功能向量",
-        "ZYX 的 .hed 把前六列定为 G1、G2A、G2B、C、B、A，后八列定为 Y0–Y7。",
-        "读 100000LHHHHHHH 时，前三位 100 表示使能，接着 CBA=000。后八位要求 Y0 为低、其余为高。74LS138 选中的输出是低电平。"
+        "`@@START_UP` 上电并加载 `UNIT.TXT` 管单位",
+        "`@@PLAN` 项首重闭 `USER`/`PE`/`PMU` 继电器",
+        "`.prg` 定义顺序与 `Bin` 号均不代表预约顺序",
+        "五套共排 `11` 项：先 `OS` 驱动，后漏电功能",
+        "`BIN_MAP` 设良品 `1`，失效从 `4` 起映射物理盒",
+        "预约被注释不执行，重复 `Bin` 会合并失效"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "五套 @@BOOKING 预约、Pattern OS 位置与分 Bin 对照",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "共有 `11` 项基线：`@@START_UP` 开 `IO_SET_DUT_BOARD_POWER`，按序排 `OS_IO`→`OS_POWER`→`VIK`→`VOH`→`VOL`→`Iin*`→`IOS`→`ICC`→`FUNCTION`",
+            "c2": "`GO_THROUGH=ON`、`SITE_SEQUENCE=OFF` 与各 `REJECT_BIN`",
+            "c3": "首尾贯通“连通→低电驱动→高电漏电功耗→真值表”，坏片遇 `OVERWRITE=OFF` 即跳出",
+            "c4": "漏重置继电器致残态串扰，或调乱顺序让大电流打伤漏电"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`XH`（`13` 项）：`Pattern OS` 写在 `.prg` 前部，但 `@@BOOKING` 排在 `FUNCTION_TEST` 后",
+            "c2": "`ICC=13`、`FUNCTION=14`，两个 `Pattern OS` 的 `REJECT_BIN`",
+            "c3": "电阻与主动负载均分入 `Bin 4`；前序判废时不重跑后置项",
+            "c4": "误按 `.prg` 文本先后读结果，或 `Bin 4` 混叠两种负载失效"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`多种 OS`（`12` 项）：主动负载 `OS` 紧跟 `OS_IO_TEST`，电阻负载 `OS` 在 `@@BOOKING` 被注释",
+            "c2": "`ACTIVELOAD=4`、`ICC=13`、`FUNCTION=13`",
+            "c3": "仅 `12` 项生效；`ICC` 与 `FUNCTION` 同占 `Bin 13` 区分【待确认】",
+            "c4": "误以为电阻负载已上机实测，且 `Bin 13` 混叠功耗与功能不良"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`HGW`（`13` 项）：`FUNCTION_TEST` 后依次排电阻负载与主动负载 `Pattern OS`",
+            "c2": "`ICC=13`、`FUNCTION=14`、`RESISTORLOAD=15`、`ACTIVELOAD=16`",
+            "c3": "四类失效 `Bin` 号独立拆开；实机 `datalog` 覆盖【待确认】",
+            "c4": "前序 `OVERWRITE=OFF` 截停后未查日志，误判后置项未覆盖"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`SCL`（`13` 项）：`FUNCTION_TEST` 后先排电阻负载 `OS`，再排主动负载 `OS`",
+            "c2": "`ICC=13`、`FUNCTION=14`、`RESISTORLOAD=16`、`ACTIVELOAD=15`",
+            "c3": "先跑 `Bin 16` 后跑 `Bin 15`，证明预约顺序独立于 `Bin` 编号大小",
+            "c4": "按 `Bin` 大小倒推执行顺序，排查失效拦截点时定位错误"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`ZYX`（`13` 项）：`FUNCTION_TEST` 后排电阻负载与主动负载 `Pattern OS`",
+            "c2": "`ICC=13`、`FUNCTION=14`、`RESISTORLOAD=15`、`ACTIVELOAD=16`",
+            "c3": "与 `HGW` 分 `Bin` 体系一致，可作单站静态流程基线对照",
+            "c4": "硬件 `Bin` 映射未同步配置时，坏片落错分选机物理料盒"
+          }
+        }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么 I/O OS 分奇偶钳位且 VCC 须单独测",
       "ordered": false,
       "items": [
-        "换成 VOL，除了选中某一路为低，还要看 PLAN 有没有设定负载和低电平判定条件。",
-        "读 PRJ 的三张表",
-        "START_UP_TABLE 定入口与全局参数：SYSTEM_CLK=200MHz（5ns）、OVERWRITE=OFF（分 bin 后跳出，不跑后面 PLAN）、TESTER_TYPE 写 7D（样例写 2C，老师指出是错的）、DATALOG_DIR=D:\\S100_DATA 不要改。",
-        "PIN_DEFINE_TABLE 四列：引脚名、类型（IO/PWR）、器件管脚号、工位通道号；GND 不定义，去掉 GND 后 1–14 连续编号（与规格书引脚号不同）；电源编号从 1001 开始；通道号对原理图（如 A=CH14、Y7=CH8）。",
-        "PIN_GROUP_TABLE 按需要分组（OS_PINS、ALLIO_PINS、SELECT_PINS、EN_PINS、INPUT_PINS、OUT_PINS、奇偶两组）；OS 分组不能含电源（电源是 DPS 通道）。BIN_MAP：software_bin 1 为 pass bin，fail 从 4 开始，数量须与测试项对应；软件 BIN 是变量，硬件 BIN 是分选机物理盒子，可一对多。",
-        "PRG 框架"
+        "`OS` 测引脚保护二极管，排除压弯虚焊连锡",
+        "整组同压测不出邻脚沾连，会致测试逃逸",
+        "奇偶轮流钳 `0 V` 互测可逼出组间短接",
+        "`FIMV` 选 `I5`（`512 µA`），`±3 V` 钳位【待确认】",
+        "每 `8` 脚共用 `1` 个 `PMU`，先加激励等稳再测",
+        "`VCC` 走 `DPS` 须单测，混入 `OS` 组会报错"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "五套 OS_IO_TEST 与 OS_POWER_TEST 实现对照",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`XH`：一组 `LOGIC_PPMU_FV` 钳 `0.0V`，另一组 `LOGIC_PPMU_FI_MV_SHORT_PIN` 加 `-200UA` 后互换（整组块注释）",
+            "c2": "被测组对地保护二极管负向压降",
+            "c3": "窗口 `-0.9~-0.2V`；手册无 `OS` 限值【待确认】",
+            "c4": "删掉互换只留整组同测时，邻脚粘连坏片直接逃逸入库"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`多种 OS`：整组负向/正向（`200UA`）、奇偶钳位轮测及 `SELECT`/`EN`/`OUT` 分组均在生效语句中",
+            "c2": "多分组正负向二极管压降",
+            "c3": "整组正向例判 `0.2~0.9V`；多方法同项并跑校验",
+            "c4": "同一计划内不同分支口径混跑，汇总日志易混淆分组判据"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`HGW`：先跑整组负向（`-200UA`），再跑奇偶钳 `0 V` 互换；整组正向已注释",
+            "c2": "负向保护二极管压降",
+            "c3": "窗口 `-0.9~-0.2V`；正向分支当前未启用",
+            "c4": "误解注正向分支后未配对等限值，引发假失效"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`SCL`：整组 `FI_MV_SHORT_PIN` 与拆分 `PPMU_FI→MV`（`-250UA`）；奇偶段 `-200UA` 且未钳对组 `0 V`",
+            "c2": "各组对地保护二极管压降",
+            "c3": "整组字面 `-0.9~-0.2V`（注释写 `-1.2V`）；奇偶 `-1.2~-0.2V`【待确认】",
+            "c4": "未钳对组 `0 V` 时邻脚短接电位同浮，可能漏检组间连锡"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`ZYX`：偶组钳 `0 V` 测奇组 `-200uA`，互换后统一断开 `PPMU`/`PE`/`DPS` 输出继电器",
+            "c2": "奇偶两组负向压降",
+            "c3": "窗口 `-0.9~-0.2V`；测毕断开三类输出继电器",
+            "c4": "测完未断继电器，残余电位串入后项造成误判"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`OS_POWER_TEST`（`ZYX` 实例）：信号脚钳 `0 V`，`LOGIC_FORCE_DPS(VCC, 1.0V, 100uA, I3, WAIT=1MS)`（`0→1.0→0 V`）",
+            "c2": "`LOGIC_DPS_MV` 读 `VCC` 压降",
+            "c3": "窗口 `0.2~0.9V`（不可套 `I/O` 负压窗）；手册无限值【待确认】",
+            "c4": "`VCC` 混入 `OS_PINS` 报资源冲突，或错套负压窗全判废"
+          }
+        }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么增加 Pattern OS 且下电必须清零",
       "ordered": false,
       "items": [
-        "@@START_UP 只执行一次：接通用户电源（IO_SET_DUT_BOARD_POWER），LOAD UNIT.TXT 管单位显示（C_LOAD_CSV_LOG_UNIT，Setting 文件夹自建）。",
-        "@@PLAN 固定配置：GO_THROUGH=ON（失败不停，跑完）、SITE_SEQUENCE=OFF（多 site 并行）；每项开头重置继电器（IO_CLOSE_USER_RELAY、LOGIC_CLOSE_PE_RELAY、LOGIC_CLOSE_PMU_RELAY）。",
-        "FIMV 复合指令与 PMU",
-        "LOGIC_PPMU_FI_MV_SHORT_PIN 一条语句完成加流测压：必选引脚组、电流、量程；量程 I1–I8 为 2µA 至 32mA（OS 用 I5=512µA，VIK 用 I8=32mA）；钳位电压不开放设置，老师估计约 ±3V；只用于 OS、VIK 这类压降小的场合，VOH/VOL 不用这条复合指令。",
-        "1 个 PMU 对 8 个数字通道，串行动作；探针单针电流上限 250–300mA，DPS 建议不超 200mA，防烧 PAD/烧针；先 Force 再 Measure，并自行加稳定时间。",
-        "用两次测量理解奇偶通道 OS"
+        "`PMU` 串行慢，`Pattern OS` 用 `Z` 码并行更快",
+        "电阻负载串 `RS_7.81K`，主动负载靠 `VTT` 拉流",
+        "主动负载 `400 µA` 比 `200 µA` 稳，常单边设流",
+        "下电须把驱动与比较归 `0`，防污染漏电",
+        "五套对 `.SD` 的复用与归并方式各自不同"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "五套 Pattern OS 负载参数、向量复用与复位对照",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`XH`：电阻负载与主动负载 `@@PLAN` 均复用 `pattern2.SD` 的 `START/STOP`",
+            "c2": "`Pattern` 比较输出状态",
+            "c3": "两项失败均分入 `Bin 4`；具体负载参数回查源码【待确认】",
+            "c4": "改写 `pattern2.SD` 时同时影响两种负载向量"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`多种 OS`：共用 `SN74LS138_OS.SD`；主动负载对 `ALLIO_PINS` 设 `400uA, 400uA`；电阻负载（`RS_7.81K`）预约已注释",
+            "c2": "主动负载下各脚开短路状态",
+            "c3": "比较电平 `-0.2/-1.2 V`；电阻负载是否专版运行【待确认】",
+            "c4": "忽视 `@@BOOKING` 注释状态而误报电阻负载已覆测"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`HGW`：拆为 `..._RESISTORLOAD.SD`（`-2V, RS_7.81K`）与 `..._ACTIVELOAD.SD`（`200UA, 200UA`）",
+            "c2": "各自独立向量的比较结果",
+            "c3": "分别落入 `Bin 15` 与 `Bin 16`；`200UA` 负载偏小易波动",
+            "c4": "负载电流偏小时调试稳定性变差，出现边缘误判"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`SCL`：在 `OS_IO_TEST` 主体中内嵌调用 `OS.SD` 主动/电阻负载，末尾再约两项（`jioupinceshi.SD` 已注释）",
+            "c2": "嵌套与后置两处 `Pattern` 结果",
+            "c3": "后置分别分 `Bin 16`/`Bin 15`；两处重叠预期【待确认】",
+            "c4": "前段内嵌未清零或已判废，影响后置项判定独立性"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`ZYX`：共用 `OPEN_SHORT_PATTERN.SD`；电阻负载 `-2V, RS_7.81K`；主动负载 `0.0uA, 400uA`，测毕置零恢复 `NORMAL`",
+            "c2": "`VTT=-2.0 V` 下比较输出",
+            "c3": "比较 `-0.2/-1.2 V` 判 Pass；测毕驱动与比较电平归 `0`",
+            "c4": "下电不清零且未恢复 `NORMAL`，残态污染后项漏电"
+          }
+        }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么 VOL 分 PPMU 与 Pattern 两种测法",
       "ordered": false,
       "items": [
-        "ZYX 先把偶数组固定到 0 V，给奇数组施加电流并测电压，随后交换。这样能观察某些组间短接造成的电压异常。",
-        "整组加流、分组加流和带负载跑 Pattern 都出现在这批工程中。比较做法时，先对齐引脚组、激励、读数或判定、资源恢复这四件事。",
-        "漏掉沾连叫测试逃逸：分选机放歪压弯引脚会造成沾连，坏芯片测过入库就是漏测；分奇偶就是为了检出它。",
-        "五套共有的 11 项计划",
-        "顺序是 OS_IO_TEST → OS_POWER_TEST → VIK_TEST → VOH_TEST → VOL_TEST → Iin_TEST → IinH_TEST → IinL_TEST → IOS_TEST → ICC_TEST → FUNCTION_TEST；I/O OS 与 VCC OS 分开测，IOS 在 Y0–Y7 上用 PMU 测输出短路电流，ICC 用 DPS 读 VCC 供电电流。",
-        "预约共 12–13 项，差异在两个 Pattern OS（电阻负载 / 主动负载）的位置与分 Bin：XH、HGW、ZYX 的两个 Pattern OS 都排在 FUNCTION 之后，HGW、ZYX 分 Bin 15/16，XH 的两个均 REJECT_BIN=4；SCL 先电阻负载 Bin 16、再主动负载 Bin 15；多种 OS 只有 12 项，主动负载 OS 紧跟 I/O OS，电阻负载 OS 只留 PLAN、BOOKING 已注释，ICC 与 FUNCTION 的失败 Bin 字面同为 13。"
+        "`VOL` 测 `4.75 V` 灌 `8 mA` 时的低电平，防片选拉不低",
+        "`FIMV` 约 `±3 V` 钳位，不用于测 `VOH`/`VOL`",
+        "`多种 OS` 用 `PPMU` 逐脚测，另四套挂负载跑向量",
+        "`.SD` 管真值比对，`PLAN` 负载定是否测 `VOL`",
+        "`.hed` 前六列 `G1~A`，后八列对应 `Y0~Y7`",
+        "`多种 OS` 八路 `LOG_ALIAS` 全写 `VOL_Y0`【待确认】"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "五套 VOL_TEST 测法与 FUNCTION_TEST 向量时序对照",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`多种 OS` `VOL`：`VCC=4.75 V`，逐选 `Y0~Y7` 调 `LOGIC_PPMU_FI_MV_SHORT_PIN(Yn, 8MA, I7)`",
+            "c2": "八路输出脚低电平实际电压",
+            "c3": "判 `0~0.5V`；八处 `LOG_ALIAS` 均写 `VOL_Y0`，导出区分【待确认】",
+            "c4": "`CSV` 导出列名撞车，无法定位具体哪一路输出超标"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`XH` / `HGW` / `SCL` `VOL`：分别跑 `pattern3`、`..._VOL`（`OUT_PINS` 主动负载）、`FUNC:FUNC_START/STOP`（主动负载）",
+            "c2": "带载向量在 `STB_RS` 沿的比对结果",
+            "c3": "带载低电平满足门限判 `L`；各套负载设定差异【待确认】",
+            "c4": "漏挂主动负载变成空载向量，放行重载 `VOL` 漂高坏片"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`ZYX` `VOL`：`VCC=4.75 V`，`ALLIO_PINS` 配比较 `2.7V, 0.5V` 与主动负载 `16mA, 0mA` 跑 `VOL_TEST.SD`",
+            "c2": "`RUN_PATTERN(..., LOG_ALIAS=VOL_TEST)`",
+            "c3": "带载比对为 `L`，测毕负载归零恢复 `NORMAL`；`16mA` 非通用规格",
+            "c4": "负载未清零或误把 `16mA` 当统一限值，导致过杀或污染"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`ZYX` `FUNCTION`：`.tim` 设 `PERIOD=10000T`、`DRV_RS=0T`、`DRV_FL=1900T`、`STB_RS=1000T` 跑 `FUNCTION_TEST.SD`",
+            "c2": "采 `Y0~Y7` 匹配如 `100000LHHHHHHH`",
+            "c3": "使能 `100`、`CBA=000` 时 `Y0=L` 其余 `H`；`100111HHHHHHHL` 对应 `Y7=L`",
+            "c4": "`.hed` 列序错位或采样时刻不当，译码错拍芯片流入产线"
+          }
+        }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么关注共有 DC 项分工与量程 Warning",
       "ordered": false,
       "items": [
-        "OS 与 VOL 的关键数值",
-        "I/O OS：PPMU 激励 -200 µA，读数 -0.9 至 -0.2 V；正向 200 µA、0.2 至 0.9 V。SCL 用 -1.2 至 -0.2 V 的窗口，且未把对组钳到 0 V。",
-        "VCC OS 走另一条路：DPS 依次设 0 V、1.0 V、0 V，限流 100 µA，判定 0.2 至 0.9 V；I/O 的负压读数条件不能直接套用。",
-        "VOL：VCC 设 4.75 V，逐脚加 8 mA 再读压，窗口 0 至 0.5 V；多种 OS 的八条命令 LOG_ALIAS 全写 VOL_Y0，CSV 是否按引脚区分需核对。",
-        "时序（ZYX）：PERIOD=10000T，DRV_RS=0T、DRV_FL=1900T、STB_RS=1000T。",
-        "VIK：VCC 上 4.75V，INPUT_PINS 拉 -18mA，量程 I8（32mA），窗口 0 至 -1.5V。"
+        "五套共有 `VIK`/`VOH`/`Iin*`/`IOS`/`ICC`",
+        "`Iin`/`IinH`/`IinL` 独立成项，条件不可合并",
+        "单针限 `250~300 mA`，`DPS` 勿超 `200 mA`",
+        "`VIK` 后残态扰 `PPMU` 漏流，改 `PMU` 可恢复",
+        "`Pass` 与 `Warning` 可并存，`<10%` 满量程告警",
+        "师生归属、实机与 `datalog` 对应均【待确认】"
       ]
     },
     {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "动态负载 OS：VTT -2.0V，比较电平 -0.2/-1.2V，电流写 400µA（200µA 时有时调不过）；IOL/IOH 只写一个；下电须清零（驱动、比较电归 0），否则影响后面测试项。"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "共有 DC 项资源分工、限值与工程待确认项对照",
+      "columns": [
         {
-          "label": "数值",
-          "value": "2A",
-          "kind": "val"
+          "key": "c1",
+          "label": "施加什么"
         },
         {
-          "label": "数值",
-          "value": "2µA",
-          "kind": "val"
+          "key": "c2",
+          "label": "读什么"
         },
         {
-          "label": "数值",
-          "value": "32mA",
-          "kind": "val"
+          "key": "c3",
+          "label": "判什么"
         },
         {
-          "label": "数值",
-          "value": "512µA",
-          "kind": "val"
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`VIK_TEST`：`VCC=4.75 V`，`LOGIC_PPMU_FI_MV_SHORT_PIN` 对 `INPUT_PINS` 拉 `-18mA`、选 `I8`（`32mA`）",
+            "c2": "输入肖特基钳位二极管压降",
+            "c3": "窗口 `0~-1.5V`；`±3 V` 硬件钳位不开放设置【待确认】",
+            "c4": "钳位失效放行负向振铃，且加流残态易干扰后项漏流"
+          }
         },
         {
-          "label": "数值",
-          "value": "3V",
-          "kind": "val"
+          "cells": {
+            "c1": "`VOH_TEST`：`VCC=4.75 V`，输出置高后抽 `0.4mA` 稳定读压",
+            "c2": "`Y0~Y7` 输出高电平电压",
+            "c3": "须 `≥2.7V`；不可直接套 `FIMV` 复合指令",
+            "c4": "误用 `FIMV` 压降判错，或高电平塌陷致后级误判低电平"
+          }
         },
         {
-          "label": "数值",
-          "value": "300mA",
-          "kind": "val"
+          "cells": {
+            "c1": "`Iin` / `IinH` / `IinL`：三项各自建 `@@PLAN` 测输入电流（`ZYX` 分 `Bin 9~11`）",
+            "c2": "微安至百微安级输入漏电",
+            "c3": "须逐项核 `LOG` 名与限值；`VIK` 干扰机制【待确认】",
+            "c4": "混用条件或错选毫安档位，漏电失真致坏片逃逸"
+          }
         },
         {
-          "label": "数值",
-          "value": "200mA",
-          "kind": "val"
+          "cells": {
+            "c1": "`IOS_TEST` / `ICC_TEST`：`IOS` 用 `LOGIC_PMU_FV_MI_PIN` 逐测 `Y0~Y7`；`ICC` 用 `LOGIC_DPS_MI` 测 `VCC`",
+            "c2": "短路输出电流与 `VCC` 供电电流",
+            "c3": "`DPS` 用 `I5` 测 `2 mA` 仅占 `8%`（`<10%`）报 `Warning` 仍判 Pass",
+            "c4": "忽视量程告警降低分辨力，或超 `200 mA` 烧毁探针焊盘"
+          }
         },
         {
-          "label": "数值",
-          "value": "0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-200 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-0.2 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "200 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.9 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "100 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.75 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "8 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.75V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-18mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-1.5V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-2.0V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-1.2V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "400µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "200µA",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "GND",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "SCL",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "START_UP_TABLE",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "SYSTEM_CLK",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TESTER_TYPE",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "DATALOG_DIR",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "PIN_DEFINE_TABLE",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "PIN_GROUP_TABLE",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "OS_PINS",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "ALLIO_PINS",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "SELECT_PINS",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "EN_PINS",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "INPUT_PINS",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "OUT_PINS",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "BIN_MAP",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "START_UP",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "IO_SET_DUT_BOARD_POWER",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "C_LOAD_CSV_LOG_UNIT",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "GO_THROUGH",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "SITE_SEQUENCE",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "IO_CLOSE_USER_RELAY",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "LOGIC_CLOSE_PE_RELAY",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "LOGIC_CLOSE_PMU_RELAY",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "LOGIC_PPMU_FI_MV_SHORT_PIN",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "OS_IO_TEST",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "OS_POWER_TEST",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VIK_TEST",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VOH_TEST",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VOL_TEST",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "IOS_TEST",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "ICC_TEST",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "FUNCTION_TEST",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "REJECT_BIN",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "LOG_ALIAS",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "DRV_RS",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "DRV_FL",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "STB_RS",
-          "kind": "flag"
+          "cells": {
+            "c1": "工程证据缺口：交叉核对根 `.prj`/`.prg`、`Source/*.PRG`、`HISTORY` 与上机 `datalog`",
+            "c2": "静态源码流程与真实运行记录",
+            "c3": "五套归属基准、实机型号、`SCL` 窗口与 `多种 OS` 别名均【待确认】",
+            "c4": "未核同版 `datalog` 直接套用源码参数，量产发生错漏测"
+          }
         }
       ]
     }
@@ -651,8 +484,16 @@
   "codeRefs": [],
   "sourceRefs": [
     {
-      "path": "src/data/stations.json",
-      "locator": "S22"
+      "path": "10_资料蒸馏/S100与74LS138/S100_项目一_74LS138五套1SITE工程对照.md"
+    },
+    {
+      "path": "10_资料蒸馏/S100与74LS138/S100_项目一_工程证据_待确认.md"
+    },
+    {
+      "path": "src/data/stations.json"
     }
-  ]
+  ],
+  "blockId": "b4",
+  "layer": "platform",
+  "platform": "S100"
 }

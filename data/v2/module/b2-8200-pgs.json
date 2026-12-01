@@ -1,234 +1,303 @@
 {
   "id": "b2-8200-pgs",
-  "blockId": "b2",
-  "layer": "platform",
-  "platform": "STS8200",
   "title": "软件、PGS 与工程入口",
-  "question": "",
-  "minutes": 8,
+  "question": "STS8200 软件如何分层？PGS 怎么配置到通道与限值，为何空值会静默通过？",
+  "minutes": 10,
   "status": "pending",
   "blocks": [
     {
       "type": "takeaway",
       "tone": "core",
-      "text": "测试计划就是 T01 到 T07 排好队的函数流水线。"
-    },
-    {
-      "type": "text",
-      "text": "写代码、查硬件、跑量产分在三个独立窗口里干活，测前先通硬件，改码前必关执行界面。"
+      "text": "控编测三层软件协同，PGS 定计划与限值；限值留空落默认宽窗会静默通过。"
     },
     {
       "type": "list",
+      "caption": "为什么软件分三层并按序启停",
       "ordered": false,
       "items": [
-        "Control（系统控制）是第一关，用来确认主机、板卡以及测试盒、Handler 卡、GPIB 卡的握手连接状态",
-        "PGSEdit 是敲 C/C++ 代码、编排测试计划的编辑器",
-        "TestUI 是真正跑测试流程、按工位展示结果的运行界面",
-        "注意每次回 PGSEdit 改代码前要先关掉 TestUI，否则程序还被占用，新改的逻辑不会生效"
+        "`Control` 先查板卡、测试盒与外设握手，防硬件未通就加电误判",
+        "`PGSEdit` 管测试数据中心与代码生成，`TestUI` 专管运行与分档",
+        "校准与自检保障源表读数精度，防器件漏电或稳压超差流向客户板",
+        "`StsDebug` 单步抓虫、`dataAnalyse` 看良率，免去整轮重跑",
+        "改码重编前必先关闭 `TestUI`，防旧 `DLL` 被占用继续放行坏片"
       ]
     },
     {
-      "type": "text",
-      "text": "测试计划就是 T01 到 T07 排好队的函数流水线，每个函数里面再拆出具体的测量小项。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "一份完整测试计划由 T01–T07 按顺序串成，从头跑到尾才算测完一颗料",
-        "单个测试项对应一个测试函数加一组 CParam 参数对象（比如 T02 静态电流函数里细分为 iq_noload 空载、iq_load 带载、iq_shdn 关断三小项）",
-        "代码套路很固定：先调 StsGetParam 取出参数，量出结果并做完单位系数换算（如 T02、T03、T05），最后调 SetTestResult(工位号, 0, 数值) 上报，单子单元芯片的第 2 个参数恒填 0"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "STS8200 软件分层怎么配",
+      "columns": [
         {
-          "label": "API",
-          "value": "StsGetParam",
-          "kind": "api"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "代码里 SetTestResult 交上去的只是「实测考了多少分」，及不及格要靠限值表另外判卷。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "新手常以为上报函数自带卡控，其实 SetTestResult 只负责把算好单位的实测数值递交上去",
-        "真正的上下限卡控和分 Bin（把芯片分进良品盒或不同不良品盒），是由系统的 TestLimit 环节拿实测值对比标准上下限来完成的"
-      ]
-    },
-    {
-      "type": "text",
-      "text": "多工位同时测几颗芯片时，要在硬件配置里把板卡通道认领到对应工位名下，并用 -1 收尾。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "工程代码的 HardWareCfg 函数专门用 StsSetModuleToSite 把板卡通道绑给各工位（Site），参数末尾必须写 -1 代表通道列表结束",
-        "例如双工位工程里，FPVI10 把通道 0、1 绑给 SITE_1，通道 2、3 绑给 SITE_2",
-        "FOVI 把通道 0 绑给 SITE_1，把通道 8 绑给 SITE_2"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "API",
-          "value": "StsSetModuleToSite",
-          "kind": "api"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "除了跑通主流程，量产还得靠单步抓虫、良率看盘、板卡自校准和自动上下料机台打配合。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "某一步卡住不过时，用「调试工具」单独跑这一项找病根，省去整轮重跑",
-        "「数据分析」用来看数据分布与良率（相当于 T861 里的分 bin 和 data_log 统计）",
-        "「自检校准」保证板卡读数不飘（像 DVI400 的校准数据就存在板卡自身上）",
-        "「Handler 设置」用来对接自动分选机 Handler（标配 Handler 卡）或晶圆探针台 Prober（选配 GPIB 通信卡）"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "Control",
-        "是软件介绍里的系统控制一环，先确认主机与板卡状态，再进入测试。",
-        "与测试盒、Handler 卡、GPIB 卡等接口卡的连接状态都在这一层打通。",
-        "TestUI",
-        "是跑测试、看结果的执行界面，测试流程在这里按顺序跑完。",
-        "结果按工位上报：代码里是 SetTestResult(工位号, 0, 数值)，单子单元时第 2 个参数恒为 0。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "改码前要先关 TestUI，否则程序可能还被执行界面占用，改动不生效。",
-        "PGSEdit",
-        "是编测试程序、编测试计划的编辑器，测试计划就是 T01–T07 这样一串测试函数的顺序流。",
-        "每个测试项在代码里先用 StsGetParam 取到 CParam，再用 SetTestResult 上报结果。",
-        "调试工具与数据分析",
-        "调试工具用于单项调试、定位某一步为什么不通过，而不是整轮重跑。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "数据分析用于看结果分布与良率；对应 T861 的分 bin / data_log 环节，知识库里标注为待查（PAT 方向）。",
-        "校准与 Handler 设置",
-        "自检校准保证板卡读数准确；DVI400 这类板卡的校准数据保存在本板上。",
-        "Handler 设置对接 Handler 与 Prober：Handler 卡为标配，Prober 用的 GPIB 卡为选配。",
-        "测试计划、测试项、限值、工位怎么组织",
-        "测试计划：T01–T07 按顺序组成的一条流程，跑完才算一轮完整测试。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "测试项：一个函数加一组 CParam，如 T02 的 iq_noload、iq_load、iq_shdn。",
-        "限值：上报值本身不是限值，限值判定用 TestLimit 做上下限判定、分 Bin。",
-        "工位：用 StsSetModuleToSite 把模块通道绑到工位，如 FPVI10 的 SITE_1 绑 0、1，SITE_2 绑 2、3，FOVI 的 SITE_2 绑 8，通道列以 -1 结尾。"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "API",
-          "value": "StsGetParam",
-          "kind": "api"
+          "key": "c1",
+          "label": "施加什么"
         },
         {
-          "label": "API",
-          "value": "StsSetModuleToSite",
-          "kind": "api"
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "启动 `control.exe` 登录并跑 `SelfTest`，确认测试盒、`Handler` 卡与选配 `GPIB` 卡",
+            "c2": "各板卡自检状态（`OK`/`Fail`）与授权界面",
+            "c3": "全部自检 `OK` 后再由控制台拉起 `StationA`/`StationB` 的 `Testui.exe`",
+            "c4": "未插软件狗进 `demo` 限测 `100` 次；硬件离线硬跑读出假数据"
+          }
+        },
+        {
+          "cells": {
+            "c1": "运行 `STSCAL.exe` 连 `Keithley2000`/`Agilent34401` 做校准，关 `Testui.exe` 再开 `PGSEdit.dll`",
+            "c2": "`\\clbdata\\*.clb`（`DVI400` 存本板）与 `Check` 输出",
+            "c3": "误差不超红字判据；重编前确保 `Testui.exe` 已关闭释放 `DLL`",
+            "c4": "校准飘移放走超差芯片；`DLL` 被占致新改程序未生效"
+          }
+        },
+        {
+          "cells": {
+            "c1": "产线跑 `Testui.exe` 存 `MDB`/`CSV`，用 `StsDebug.exe` 单步、用 `dataAnalyse.exe` 看良率",
+            "c2": "`DUTDATA`/`PARAMINFO` 表分布与分档统计",
+            "c3": "良率与分档正常（`PAT` 方向【待确认】）；`Inline QA` 函数排在正常项后",
+            "c4": "抽检或 `Handler` 握手超时漏分选，整批混料流到客户板"
+          }
         }
       ]
     },
     {
-      "type": "text",
-      "text": "硬件查板卡能力，编程查函数调用，软件查界面操作。"
-    },
-    {
       "type": "list",
+      "caption": "为什么工程入口按序初始化并绑定工位",
       "ordered": false,
       "items": [
-        "在STS8200体系里，硬件手册说明哪块板卡能测以及对应的量程和单位",
-        "编程手册说明控制函数该怎么调",
-        "软件手册则用来查PGS、校准、数据分析或Inline QA（量产过程中抽检已通过芯片做追加检查的功能）等界面在哪里配置和看结果"
+        "工程分框架入口与 `T01`–`T07` 流水线，确保先通断后功耗时序",
+        "`HardWareCfg` 把物理通道绑给 `SITE`，隔绝多工位串扰与共地压降",
+        "`T01` 首测排开短路，避免 `T02`–`T06` 在断脚上读出假数据",
+        "`T07` 尾测复查引脚保护二极管，拦住 `T05` 大电流打坏的器件",
+        "判失效后进 `SetupFailSite` 撤激励，防高压大流烧毁下颗芯片"
       ]
     },
     {
-      "type": "text",
-      "text": "读工程先定位实际绑定的板卡通道，再去对应章节查资料。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "翻看TLV70233的T04或T06等现成工程时，第一步是在资源绑定里查清实际调用了哪块板卡、哪个通道和哪个SITE（测试工位），随后再去该板卡对应的手册章节核对测量条件与日志单位，T04和T06真正用的板卡一律以代码为准"
-      ]
-    },
-    {
-      "type": "text",
-      "text": "机台编程常把触发测量动作和读取测量数值拆成两个函数。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "以ZMU板卡的参考示例来说，Measure()只负责让硬件执行测量动作，GetMeasResult()才负责按指定的结果类型把测出来的数取回程序里",
-        "借助这个例子可以快速练会区分开始测量与取得结果两步操作"
-      ]
-    },
-    {
-      "type": "text",
-      "text": "不同板卡可能有同名API，参数和返回单位都得看板卡对象。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "同叫Measure的函数放在另一种板卡类里，参数要求可能完全不同",
-        "同样地，GetMeasResult()返回的数值单位也取决于板卡对象和结果类型，例如ZMU电容测量示例返回的是电容单位F（法拉），不能盲目当成电压伏特去比对"
-      ]
-    },
-    {
-      "type": "text",
-      "text": "培训课件与手册函数原型对不上时，先核对并记下双方版本号。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "本机手册索引对应的版本分别是中文硬件Rev3.31、编程Rev3.55和软件1.0.9",
-        "平时学习或调试如果碰到课件里的写法和手册API原型冲突，不要凭猜测硬改，先把两个版本号都记录下来以便核验"
+      "type": "table",
+      "caption": "工程入口与通道绑定怎么配",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "按 `UserLoad`→`HardWareCfg`→`UserInit`→`OnSot`→`InitBeforeTestFlow`→`T01`–`T07` 跑流",
+            "c2": "框架 `11` 函数回调与 `STSEnableCfgCheck()` 检查结果",
+            "c3": "`test.cpp` 含 `HardWareCfg` 等 `4` 函，`<prog>.cpp` 含 `7` 函；失效走 `SetupFailSite`",
+            "c4": "顺序乱或漏安全复位，芯片带电插拔烧毁并污染后续工位"
+          }
+        },
+        {
+          "cells": {
+            "c1": "在 `HardWareCfg` 调 `StsSetModuleToSite(mdtype, site, ch..., -1)` 绑定资源",
+            "c2": "双工位如 `FPVI10` `SITE_1`=`0,1,-1`/`SITE_2`=`2,3,-1`；`FOVI` `0,-1`/`8,-1`",
+            "c3": "通道列表必以 `-1` 结尾；`OVI40` `0` 指 `CH0~3`、`FOVI100` `0` 指 `CH0`；`DIO`/`CBIT128`/`TRM` 不绑站",
+            "c4": "漏 `-1` 或通道错位使激励加错脚；`PGS` `SiteCnt` 与 `SITENUM` 冲突致工位丢数"
+          }
+        }
       ]
     },
     {
       "type": "list",
+      "caption": "为什么 PGS 分三层并解耦上报与判限",
       "ordered": false,
       "items": [
-        "先确定是哪块板",
-        "在工程的资源绑定里找实际使用的板卡、通道与 SITE。读板卡章节时特别留意量程和单位，再去同名 API 章节查原型。",
-        "例如 ZMU 的参考示例把 Measure() 和 GetMeasResult() 分开。前者执行测量，后者按结果类型取数。同名的 Measure 放在另一种板卡类里，参数可能不同。",
-        "再核软件与版本",
-        "在 PGS、校准、数据分析或 Inline QA 中找不到某个界面时，去对应软件章节。Inline QA 示例讲量产中抽取已通过器件追加检查。",
-        "本机手册索引给出中文硬件 Rev3.31、编程 Rev3.55 和软件 1.0.9。课件与原型冲突时，把两个版本记下来。"
+        "`PGS` 是数据中心，把测试函数、参数和条件与硬件代码分离",
+        "函数序定 `funcIndex` 与测试顺序，改顺序不必重写测控逻辑",
+        "`Param` 供 `StsGetParam` 绑代码，`Symbol` 仅作显示标识",
+        "`SetTestResult` 只交实测值，由 `TestLimit` 判限分 `Bin`",
+        "实测值不经单位换算与限值比对，客户板会收到电压或漏电失准料"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "PGS 测试项到通道与限值怎么配",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "在 `PGSEdit` 建 `Function`、`Param`（如 `T02` 下 `iq_noload`/`iq_load`/`iq_shdn`）与 `Condition`",
+            "c2": "`Param` 合 C 命名、`Symbol` 禁 `;`/`,`、`SubUnit Count`≥`0`、勾选参测/显示/存库",
+            "c3": "函数按序编为 `funcIndex`；`Condition` 选 `Fill in`/`Drop List`/`Digital Pins`",
+            "c4": "`Param` 非法命名报错；漏勾参测或显示致整项跳过不测"
+          }
+        },
+        {
+          "cells": {
+            "c1": "代码调 `StsGetParam(funcIndex, \"ParamName\")` 取 `CParam*`，再用 `GetConditionCurSelDouble()` 读条件",
+            "c2": "经 `HardWareCfg` 通道对象执行 `Set`→`MeasureVI`→`GetMeasResult`",
+            "c3": "`StsGetParam` 按 `Param`（非 `Symbol`）匹配；换算 `1`/`1e3`/`1e6` 后调 `SetTestResult(site, 0, val)`",
+            "c4": "误用 `Symbol` 或 `Param` 拼错返回 `NULL`；漏乘系数把微安漏电报成 `0`"
+          }
+        },
+        {
+          "cells": {
+            "c1": "在 `PGS` 配 `Min`/`Max` 与单参数/复合 `Bin`（`SWBin`/`HWBin` `1~32767`），代码可查 `GetMinLimit()`/`GetMaxLimit()`",
+            "c2": "`BinOutDut` 读分档结果与 `TestLimit` 判定（`Pass`/`High`/`Low`/`All`/`Detailed Fail`）",
+            "c3": "上下限均设才可配 `High`/`Low Fail`；未设分档走默认 `Pass Bin`/`Fail Bin`",
+            "c4": "限值极性录反（如 `os_ven` 上限 `+0.2`）使 `0 V` 短路芯片永远 PASS"
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "caption": "为什么改 PGS 要区分更新还是重编译",
+      "ordered": false,
+      "items": [
+        "改界面标签、限值或条件不改 `DLL` 符号表，只需 `Update` 同步",
+        "增删改测试函数或参数会改变 `CParam` 绑定面，必须重编 `DLL`",
+        "翻现成工程先查通道绑定再看板卡手册，防止同名 `API` 混用量程",
+        "未核 `API` 与手册版本就改代码，会让程序在产线运行错条件或错单位"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "PGS 同步、读工程与版本核对怎么配",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "只改 `Symbol`、`limits`、`units`、`DataFormat`、`SubUnit` 或 `conditions`",
+            "c2": "保存 `PGS` 后点 `Check` 与 `Update`（同步到 `TestUI`）",
+            "c3": "`Check` 无报错即生效，无需点 `Code` 或重编译 `VC` 工程",
+            "c4": "改完忘点 `Update` 导致 `TestUI` 仍沿用旧限值判片"
+          }
+        },
+        {
+          "cells": {
+            "c1": "增删改测试函数或测试参数后点 `Code`（`Overwrite` 重建或 `Update`/`Modify` 增量）",
+            "c2": "`VC` 编译输出与 `TestUI` 重新加载的 `DLL`",
+            "c3": "编译 `0 error`；改前须关 `TestUI`，且不可用 `Overwrite` 误删手写代码",
+            "c4": "编译失败删空旧 `DLL` 报 `Load dll fail[7e]`，或运行旧 `DLL`"
+          }
+        },
+        {
+          "cells": {
+            "c1": "翻 `T04`/`T06` 工程先核 `HardWareCfg` 板卡与通道，再查对应板卡与软件章节",
+            "c2": "`Measure()` 触发与 `GetMeasResult()` 返回值单位（如 `ZMU` 电容为 `F`）",
+            "c3": "按实际板卡对象查同名 `API`；核对硬件 `Rev3.31`、编程 `Rev3.55`、软件 `1.0.9`",
+            "c4": "把电容法拉当伏特判限，或按旧版课件原型调参致编译运行异常"
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "caption": "为什么 PGS 限值留空或参数空值会漏检",
+      "ordered": false,
+      "items": [
+        "`Param Editor` 限值留空会自动填入默认超宽上下限，坏片全进良品",
+        "`Param` 重名或未绑定时 `StsGetParam` 赋不了值，参数行变空白",
+        "未勾选函数测试、界面显示或对应 `Site`，硬件跳过该项无读数",
+        "手册无「空白即判 `Fail`」规则，未拦住时缺陷芯片可能静默流往客户板"
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "PGS 空值与静默通过怎么排查",
+      "columns": [
+        {
+          "key": "c1",
+          "label": "施加什么"
+        },
+        {
+          "key": "c2",
+          "label": "读什么"
+        },
+        {
+          "key": "c3",
+          "label": "判什么"
+        },
+        {
+          "key": "c4",
+          "label": "不合格的后果"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "核查 `Param Editor` 的 `Min` 与 `Max` 是否留空或极性填反",
+            "c2": "参数上下限（未填时手册默认 `10^-10` 与 `10^10`，精确符号 `-10^10`【待确认】）",
+            "c3": "所有量产项必须显式填规格上下限并配失效 `Bin`（如 `os_ven` 上限 `-0.2`）",
+            "c4": "留空触发超宽默认窗或错填 `+0.2`，坏片静默通过流向客户板"
+          }
+        },
+        {
+          "cells": {
+            "c1": "逐项核对 `PGS` 函数参测勾选、参数显示/存库勾选及 `Test Control` `Sites`",
+            "c2": "`TestUI` 参数行数值、`SiteCnt` 与代码 `SITENUM` 一致性",
+            "c3": "参测、显示、`Site` 全勾且两边工位数对齐；同函数内 `Param` 唯一（跨函数【待确认】）",
+            "c4": "任一未勾或工位数错配致参数行空白，`SkipDatalog=0` 全未测时跳过存盘"
+          }
+        },
+        {
+          "cells": {
+            "c1": "排查 `StsGetParam(funcIndex, \"name\")`、`Code` 重编及 `SetTestResult` 调用",
+            "c2": "`CParam*` 是否 `NULL`、`TestUI` 是否点 `Update`、`DLL` 时间戳",
+            "c3": "非 `NULL` 且已重编更新（`TestUI` 空白官方判据【待确认】）；`时间列` 仅首行统计不作漏测判据",
+            "c4": "指针 `NULL` 或旧 `DLL` 致关键参数不写值，漏检不良品无报警放行"
+          }
+        }
       ]
     }
   ],
@@ -236,12 +305,40 @@
   "codeRefs": [],
   "sourceRefs": [
     {
-      "path": "src/data/stations.json",
-      "locator": "S14"
+      "path": "10_资料蒸馏/STS8200软件与PGS.md"
     },
     {
-      "path": "src/data/stations.json",
-      "locator": "S25"
+      "path": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/03_软件_02_控制台.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/03_软件_03_主界面.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/03_软件_05_校准程序的使用.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/03_软件_06_数据分析与处理.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/03_软件_08_EQC(Inline QA)使用说明.md"
+    },
+    {
+      "path": "10_资料蒸馏/STS8200标准参考库/04_API_01_系统函数.md"
+    },
+    {
+      "path": "90_原始资料/ate_test/agents/资料agent/STS8200_PGS参数名与标识_StsGetParam取证.md"
+    },
+    {
+      "path": "src/data/stations.json"
     }
-  ]
+  ],
+  "blockId": "b2",
+  "layer": "platform",
+  "platform": "STS8200"
 }
