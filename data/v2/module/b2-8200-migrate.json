@@ -1,1160 +1,174 @@
 {
   "id": "b2-8200-migrate",
-  "blockId": "b2",
-  "layer": "platform",
-  "platform": "STS8200",
   "title": "七项迁移对照（T861→8200）",
-  "question": "",
-  "minutes": 16,
+  "question": "从 T861 迁移到 STS8200，各测试项与继电器控制分别要改哪些写法？",
+  "minutes": 6,
   "status": "pending",
   "blocks": [
     {
       "type": "takeaway",
       "tone": "core",
-      "text": "板卡电流量程只能从固定档位里选，且在 8200 上让板卡当负载抽电流必须写负数。"
+      "text": "迁移核心是换单位、档位、扫描方式与继电器控制，照搬 T861 量程或正负号必错。"
     },
     {
-      "type": "text",
-      "text": "每项都遵循「切继电器、加激励、等 3 ms、测 20 次取平均、下电分 bin」的标准节拍，首尾用 OS 保护全局。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "T01 与 T07 都是向 VIN、VEN、VOUT 三脚各灌 -200 µA 电流测引脚电压：约 0 V 是短路，超量程是开路，工程合格窗口为 -0.9～-0.2 V（正常约 -0.5 V，规格书无此项限值）",
-        "T07 独立记录，首尾都稳定在约 -0.46 V 才能证明 T02/T03 的 300 mA 和 T05 的 1 A 大电流没有损伤芯片"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "T01 OS",
+      "columns": [
         {
-          "label": "数值",
-          "value": "3 ms",
-          "kind": "val"
+          "key": "c1",
+          "label": "T861 写法"
         },
         {
-          "label": "数值",
-          "value": "-200 µA",
-          "kind": "val"
+          "key": "c2",
+          "label": "8200 写法"
         },
         {
-          "label": "数值",
-          "value": "0 V",
-          "kind": "val"
-        },
+          "key": "c3",
+          "label": "为什么"
+        }
+      ],
+      "rows": [
         {
-          "label": "数值",
-          "value": "-0.2 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-0.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-0.46 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "300 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1 A",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
+          "cells": {
+            "c1": "按 T861 量程与单位对三脚灌电流测压【待确认】",
+            "c2": "`VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V`",
+            "c3": "`FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错"
+          }
         }
       ]
     },
     {
-      "type": "text",
-      "text": "T02 测芯片在不同工作状态下「自己吃掉多少电」，分空载、带载和关断三档。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "iq_noload（空载静态电流）在 VIN 5 V、EN 2 V 下先用大量程抗上电冲击，再切 100 µA 档测，实测约 35 µA（上限 55 µA）",
-        "iq_load（带载静态电流）在 VIN 3.8 V、VOUT 吸收 300 mA 下，用 VIN 电流加上为负值的 VOUT 吸收电流，实测 324～345 µA（典型值 370 µA）",
-        "iq_shdn（关断漏电流）把 EN 拉到 0 V，甩开输入输出电容并让输出浮空防漏电污染，实测约 0.9 µA（上限 2 µA）"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "T02 静态电流",
+      "columns": [
         {
-          "label": "数值",
-          "value": "5 V",
-          "kind": "val"
+          "key": "c1",
+          "label": "T861 写法"
         },
         {
-          "label": "数值",
-          "value": "2 V",
-          "kind": "val"
+          "key": "c2",
+          "label": "8200 写法"
         },
         {
-          "label": "数值",
-          "value": "100 µA",
-          "kind": "val"
-        },
+          "key": "c3",
+          "label": "为什么"
+        }
+      ],
+      "rows": [
         {
-          "label": "数值",
-          "value": "35 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "55 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3.8 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "300 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "345 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "370 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.9 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2 µA",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
+          "cells": {
+            "c1": "按 T861 电流档与负载正负号读空载、带载与关断电流【待确认】",
+            "c2": "`iq_noload` 先大量程抗冲击再切 `100UA` 档；`iq_load` 设 `VOUT` 为 `FI` `-0.3`（`-300 mA`），用 `VIN.MIRET + VOUT.MIRET`；`iq_shdn` 甩开电容令输出浮空",
+            "c3": "`FI` 单位是 `A`，负值才代表吸收电流当负载（写正值算反会得约 `600 mA` 假值），且量程按 `1/10/100` 分档"
+          }
         }
       ]
     },
     {
-      "type": "text",
-      "text": "T03 检验芯片稳压准不准、输入变了或负载重了输出稳不稳。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "VIN 3.8 V 带 10 mA 负载测 VOUT 实测 3.300 V（精度要求 ±2%）",
-        "VIN 降到 3.234 V 吸 300 mA 测 VDROPOUT（压差，输入减输出实测值）为 204.318 mV",
-        "LNR（线性调整率，空载下 VIN 从 3.8 V 升到 5.5 V 的输出差值）实测 0.019～0.057 mV",
-        "LDR（负载调整率，VIN 3.8 V 下空载减 300 mA 带载的输出差值）实测 13.4～13.9 mV",
-        "LNR 与 LDR 看的都是差值而非绝对电压"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "T03 输出电压",
+      "columns": [
         {
-          "label": "数值",
-          "value": "3.8 V",
-          "kind": "val"
+          "key": "c1",
+          "label": "T861 写法"
         },
         {
-          "label": "数值",
-          "value": "10 mA",
-          "kind": "val"
+          "key": "c2",
+          "label": "8200 写法"
         },
         {
-          "label": "数值",
-          "value": "3.300 V",
-          "kind": "val"
-        },
+          "key": "c3",
+          "label": "为什么"
+        }
+      ],
+      "rows": [
         {
-          "label": "数值",
-          "value": "3.234 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "300 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "5.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
+          "cells": {
+            "c1": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】",
+            "c2": "`VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR`",
+            "c3": "`FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档"
+          }
         }
       ]
     },
     {
-      "type": "text",
-      "text": "T04 用 AWG（任意波形发生器，硬件自动生成斜坡电压的资源）扫 200 个点，抓输出跨过 1.0 V 的开关临界点。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "VIN_H（输入开启点，EN 2 V、VOUT 挂 FI 0，VIN 从 0.4 V 扫到 4.0 V）实测 1.938 V",
-        "VIN_L（输入关断点，4.0 V 扫回 0.4 V，VOUT 挂 FI -1 mA 吸收电流提供放电通路）实测 1.684 V",
-        "VEN_H（使能开启点，VIN 4 V，EN 从 0 V 扫到 2.5 V）实测 0.704 V",
-        "VEN_L（使能关断点，2.0 V 扫回 0 V）实测 0.583 V",
-        "开启与关断点不同源于芯片防抖动的迟滞特性",
-        "TRIG_RESULT 返回的是第几个采样点，须用 (int) 强转后去 awg 数组反查对应电压（下降扫 TRIG_FALLING 属扩展写法，待确认）"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "T04 UVLO（AWG 硬扫）",
+      "columns": [
         {
-          "label": "数值",
-          "value": "1.0 V",
-          "kind": "val"
+          "key": "c1",
+          "label": "T861 写法"
         },
         {
-          "label": "数值",
-          "value": "2 V",
-          "kind": "val"
+          "key": "c2",
+          "label": "8200 写法"
         },
         {
-          "label": "数值",
-          "value": "0.4 V",
-          "kind": "val"
-        },
+          "key": "c3",
+          "label": "为什么"
+        }
+      ],
+      "rows": [
         {
-          "label": "数值",
-          "value": "4.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.938 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-1 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.684 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.704 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.583 V",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_L",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_L",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_RESULT",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_FALLING",
-          "kind": "flag"
+          "cells": {
+            "c1": "软件逐点步进改电压测阈值【待确认】",
+            "c2": "`AWG` 硬扫只用于 `T04` `VIN_H`（`0.4 V→4.0 V`、`200` 点斜坡，`VOUT` 挂 `FI` `0`，`TRIG_RISING` 抓 `1.0 V` 后用 `(int)TRIG_RESULT` 反查数组）；下降与 `VEN` 段属扩展【待确认】",
+            "c3": "软件逐点改压慢，硬件斜坡同步触发快；原参考文档只给 `VIN_H` 上升硬扫，且 `TRIG_RESULT` 返回点号而非电压"
+          }
         }
       ]
     },
     {
-      "type": "text",
-      "text": "T05 抓稳压环交棒给限流环的拐点，T06 测从拉高使能到输出建立的时间差。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "T05 在 VIN 5 V、EN 2 V 下将 VOUT 吸入电流从 0.1 A 扫到 1.0 A，当首次出现「I_VIN + 0.01 A 小于负载电流绝对值」时即为限流点，核实终值 510 / 590，落在 320～860 mA 规格区间内（AWG 电流斜坡若不支持则回退软扫）",
-        "T06 用 QTMU（时间测量单元，测边沿时间差的模块）抓 EN 升过 1.0 V 到 VOUT 升过 1.6 V（规格书按 0.98 倍输出即 3.234 V 定义，工程复现用 1.6 V，两种口径都已核对）的时间，必须在 EN 从 0 V 拉到 2 V 之前启动计时，实测落入 70～130 µs 历史工程窗口（规格书典型值 100 µs，条件 COUT=1 µF、IOUT=300 mA，定义到 0.98 倍输出）"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "T05 限流",
+      "columns": [
         {
-          "label": "数值",
-          "value": "5 V",
-          "kind": "val"
+          "key": "c1",
+          "label": "T861 写法"
         },
         {
-          "label": "数值",
-          "value": "2 V",
-          "kind": "val"
+          "key": "c2",
+          "label": "8200 写法"
         },
         {
-          "label": "数值",
-          "value": "0.1 A",
-          "kind": "val"
-        },
+          "key": "c3",
+          "label": "为什么"
+        }
+      ],
+      "rows": [
         {
-          "label": "数值",
-          "value": "1.0 A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.01 A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "860 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.6 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3.234 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "130 µs",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "100 µs",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "300 mA",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "I_VIN",
-          "kind": "flag"
+          "cells": {
+            "c1": "按 T861 步进拉大负载找限流拐点【待确认】",
+            "c2": "`VIN` `5 V`、`EN` `2 V`，`VOUT` 设负值 `FI` 从 `-0.1` 扫到 `-1.0`（`0.1 A→1.0 A`），取首个 `I_VIN + 0.01 A` 小于负载电流绝对值的点（`AWG` 电流斜坡不可用时回退软扫【待确认】）",
+            "c3": "`FI` 单位为 `A`（`10 mA` 裕量即 `0.01 A`）且抽流为负；厂商原文仅给电压斜坡，电流硬扫未确认时须用软扫兜底"
+          }
         }
       ]
     },
     {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "通用套路：每项都长一个样",
-        "骨架是：继电器切通路，上电加激励，延时等稳定，测量 20 次取平均，下电复位，最后记数据、分 bin。",
-        "测量都用 20 次平均，不是单点读数；每段之间延时 3 ms 等稳定，这是全流程的节拍。",
-        "T01 OS：开短路，进门体检",
-        "向 VIN、VEN、VOUT 三个引脚各灌 −200 µA 电流，读引脚电压；正常约 −0.5 V，工程窗口为 −0.9～−0.2 V。",
-        "读数约 0 V 是短路，超量程是开路；这个窗口是工程记录值，规格书里没有 OS 限值条目。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "首测的意义是确认机台和芯片之间的通路正常，否则后面所有数据都是垃圾。",
-        "T02 电流：芯片自己耗多少电",
-        "iq_noload（空载静态电流）：VIN 5 V、EN 拉高 2 V，先大量程上电抗冲击，再切 100 µA 档测，实测约 35 µA，上限 55 µA。",
-        "iq_load（带载静态电流）：VIN 3.8 V、VOUT 吸 300 mA 当负载，芯片自身消耗等于 VIN 供给电流加 VOUT 吸入电流（后者读数为负），实测 324～345 µA，典型值 370 µA。",
-        "iq_shdn（关断漏电流）：EN 拉低到 0 V，须甩掉输入输出电容并让输出浮空，否则电容漏电和反向灌电流会污染读数；实测约 0.9 µA，上限 2 µA。",
-        "T03 电压：输出准不准、漂不漂"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "VOUT：VIN 3.8 V、挂 10 mA 负载，实测 3.300 V，精度要求 ±2%。",
-        "VDROPOUT：VIN 降到 3.234 V、吸 300 mA，压差等于 VIN 实测减 VOUT 实测，实测 204.318 mV。",
-        "LNR（线性调整率）：空载下 VIN 从 3.8 V 升到 5.5 V，两次 VOUT 读数之差，实测 0.019～0.057 mV。",
-        "LDR（负载调整率）：VIN 3.8 V，空载读数减 300 mA 负载读数，实测 13.4～13.9 mV；LNR 和 LDR 都是差值，不是绝对电压。",
-        "T04 阈值：四个开关点，扫出来",
-        "手法是 AWG 硬扫：200 点斜坡扫输入，VOUT 跨过 1.0 V 时触发，反查触发点对应的输入电压就是阈值。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "VIN_H：EN 固定 2 V，VOUT 挂 FI 0，VIN 从 0.4 V 扫到 4.0 V，实测 1.938 V；VIN_L：VIN 从 4.0 V 扫回 0.4 V，VOUT 改挂 FI -1 mA（负 = 吸收）留放电通路，实测 1.684 V。",
-        "VEN_H：VIN 固定 4 V，EN 从 0 V 扫到 2.5 V，实测 0.704 V；VEN_L：EN 从 2.0 V 扫回 0 V，实测 0.583 V。",
-        "上升点和下降点不一致是迟滞特性，不是误差；TRIG_RESULT 返回的是触发点号（第几个采样点）而不是电压，要 (int) 强转后反查 awg 数组取阈值（详见第 15 站）；下降扫用 TRIG_FALLING 属项目扩展，老师文档只给上升扫，待确认。",
-        "T05 限流：找到稳压环交棒给限流环的点",
-        "条件是 VIN 5 V、EN 拉高 2 V，VOUT 吸入电流从 0.1 A 扫到 1.0 A。",
-        "判据是相对判据：当 I_VIN + 0.01 A 小于负载电流绝对值时，第一个满足的点就是限流点；核实终值 510 / 590，规格区间 320～860 mA。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "AWG 电流斜坡在 v7 里是框架写法，厂商原文只有电压斜坡，电流斜坡须 SDK / 老师确认，不可用时回退软扫。",
-        "T06 启动时间：从拉高 EN 到输出立起来",
-        "QTMU 起点是 EN 上升跨过 1.0 V，终点是 VOUT 上升跨过 1.6 V；配置和起测必须在拉高 EN 之前完成，否则漏掉起点。",
-        "条件是 VIN 5 V，EN 从 0 V 拉到 2 V；实测落入 70～130 µs 窗口，该窗口是 T861 历史工程窗口，不是 datasheet 保证值，datasheet 典型值 100 µs、定义到 0.98 倍输出。",
-        "终点电平另有 3.234 V 的记录，v7 按 1.6 V，待确认。",
-        "T07 OS 复测：出门再体检一次"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "动作与 T01 逐项相同，区别只是独立记录项、判定与 T01 分开。",
-        "作用是抓测试过程中被打坏的芯片：T05 要跑 1 A、T02 / T03 要跑 300 mA，大电流可能在测试中损伤芯片，只查进门会放走坏片。",
-        "尾测大面积失败时先怀疑探针卡、插座、负载板，而不是整批判坏；首测约 −0.46 V、尾测约 −0.46 V 才算稳定。"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "继电器（KCvin→CBIT）",
+      "columns": [
         {
-          "label": "数值",
-          "value": "3 ms",
-          "kind": "val"
+          "key": "c1",
+          "label": "T861 写法"
         },
         {
-          "label": "数值",
-          "value": "−200 µA",
-          "kind": "val"
+          "key": "c2",
+          "label": "8200 写法"
         },
         {
-          "label": "数值",
-          "value": "−0.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "−0.2 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "100 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "35 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "55 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3.8 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "300 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "345 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "370 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.9 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3.300 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3.234 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "5.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.4 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.938 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "-1 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.684 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.704 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "2.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.583 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.1 A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.0 A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.01 A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "860 mA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.6 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "130 µs",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "100 µs",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1 A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "−0.46 V",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_L",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_L",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_RESULT",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_FALLING",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "I_VIN",
-          "kind": "flag"
+          "key": "c3",
+          "label": "为什么"
         }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "配置 AWG 斜坡扫描时，波形数组名、通道对象、触发边沿和量程档位必须四处严格对应，且运行函数要填 0 等扫描彻底跑完。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "AwgLoader 里起的名字必须和 AwgSelect 选的一致",
-        "扫 VIN 就用 VIN 对象并调 STSEnableAWG(&VIN)，扫 VEN 就用 VEN 对象",
-        "上升扫配上升沿（TRIG_RISING），下降扫配下降沿（TRIG_FALLING）",
-        "AwgLoader 的电压与电流量程也必须和前面 Set 设的一致",
-        "启动扫描要用 STSAWGRun(0) 等跑完再读数，不能填 1（填 1 会提前返回，只读到第 4 步左右，触发点还没出现）",
-        "还要注意区分参考示例（0.5 V → 3 V、200 点、200 µs / 点）与最终代码 VIN 段（上升表 0.4 V → 4.0 V，下降表 4.0 V → 0.4 V，镜像对应点之和为 4.4）"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      ],
+      "rows": [
         {
-          "label": "数值",
-          "value": "0.5 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "3 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "200 µs",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.4 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_RISING",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_FALLING",
-          "kind": "flag"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "硬件抓回来的结果只是“第几个采样点”的序号而非电压值，先做越界容错再减 1 去波形数组里查表，才能拿到真实阈值。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "T04 把触发阈值设为 1 V，即 VOUT 上升超过 1 V 或下降跌破 1 V 时记下触发点",
-        "TRIG_RESULT 返回的采样点号要先强转为整数：如果芯片一直没开启（触发点为 0）或一开始就开着（触发点落到 200），点号处于小于等于 0 或大于等于 199 的越界范围，需先置为 1 防护，再去取 awg_pattern[T_Point - 1]（下标减 1 是因为数组从 0 开始计数）",
-        "T04 四段扫描最终实测值为 VIN_H 1.938、VIN_L 1.684、VEN_H 0.704、VEN_L 0.583"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "1 V",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_RESULT",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_L",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_L",
-          "kind": "flag"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "用 QTMU 测启动时间要对调起止角色并开启双源模式，严格遵守“配置、连线、武装、设超时、给信号、读数”的先后顺序。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "硬件上 CHA 接 VOUT、CHB 接 EN，选 CHA_STOP 让角色对调——CHB（EN）当起点 Start、CHA（VOUT）当终点 Stop，且必须配 DUAL_SOURCE（双信号源模式），否则检测不到 CHB",
-        "输入阻抗设 1 MΩ、电压量程 25 V，测方波信号不建议开滤波，直接选直通 FILTER_PASS",
-        "选用 COARSE（低分辨率粗测模式）配合 SetSinglePulseMeas，顺序固定为：配置 → Connect → SetSinglePulseMeas → SetTimeOut(10)（最长等 10 ms 超时返回异常值，防程序卡死）→ 拉 EN → SinglePlsMeas",
-        "T06 用 Start 触发 1.6 V、Stop 触发 1.0 V，实测结果落在 70~130 µs 窗口"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "25 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10 ms",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.6 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "130 µs",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "CHA_STOP",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "DUAL_SOURCE",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "FILTER_PASS",
-          "kind": "flag"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "板卡电流量程只能从固定档位里选，且在 8200 上让板卡当负载抽电流必须写负数，不能照搬 T861 的符号习惯。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "FPVI10 的电流量程（IRNG）只有 10UA / 100UA / 1MA / 10MA / 100MA / 1A / 10A，没有 20MA 和 200UA 这两档",
-        "FOVI 的电流量程为 1UA / 10UA / 100UA / 1MA / 10MA / 100MA / 1A",
-        "8200 中 FI（加电流模式）填负值才代表吸收电流当负载：例如 T02 测带载静态电流时 VOUT 抽 -300e-3，读数为负，因此 iq_load = VIN.MIRET + VOUT.MIRET",
-        "T04 四段均用 FPVI10_1MA 量程与 RELAY_ON，上升扫设 VOUT.Set(FI, 0)，下降扫设 VOUT.Set(FI, -1e-3) 抽流放电（若写成 +1e-3 会顶住 VOUT 导致下降扫等不到触发，该下降扫设置为调试结论，待进一步确认）"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "1A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10A",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "RELAY_ON",
-          "kind": "flag"
-        }
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "AWG 四对应",
-        "数组名对应：AwgLoader 里起的名字，必须和 AwgSelect 里选的名字一致。",
-        "通道对象对应：扫 VIN 就用 VIN 对象并 STSEnableAWG(&VIN)，扫 VEN 就用 VEN 对象，不能张冠李戴。",
-        "扫描方向与触发沿对应：上升扫配 TRIG_RISING，下降扫配 TRIG_FALLING。",
-        "量程对应：AwgLoader 的电压、电流量程必须与前面 Set 的量程一致，否则硬件保护报错或波形异常。",
-        "STSAWGRun 与读数"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "最终代码用 STSAWGRun(0)，表示等扫描跑完再往下读结果。",
-        "不要填 1：按核实要点，填 1 会提前返回，只读到第 4 步左右，触发点还没出现。",
-        "触发阈值在 T04 里设为 1 V：VOUT 上升超过 1 V 或下降跌破 1 V 时记触发点。",
-        "触发点反查",
-        "TRIG_RESULT 返回的是触发点号（第几个采样点），不是电压值，拿到后要强转为整数。",
-        "容错：触发点小于等于 0 或大于等于 199 时置为 1，防止数组越界；再取 awg_pattern\\[T_Point - 1\\]，下标减 1 是因为数组从 0 开始。异常的来由：芯片一直没开启，触发点为 0；一开始就开着，触发点落到 200 越界。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "上升与下降表镜像：VIN 上升表 0.4 V → 4.0 V，下降表 4.0 V → 0.4 V，两表对应点之和为 4.4。",
-        "QTMU",
-        "接线：CHA 接 VOUT，CHB 接 EN；选 CHA_STOP 时角色对调——CHB（EN）作 Start、CHA（VOUT）作 Stop，且必须配 DUAL_SOURCE，否则检测不到 CHB 信号。",
-        "输入设置：阻抗 1 MΩ、电压量程 25 V、滤波直通 FILTER_PASS；被测信号是方波时不建议用输入滤波器。",
-        "模式与顺序：COARSE 低分辨率模式，配 SetSinglePulseMeas 使用；顺序是配置 → Connect → SetSinglePulseMeas → SetTimeOut → 拉 EN → SinglePlsMeas。",
-        "超时保护：SetTimeOut(10) 表示最长等 10 ms，超时直接返回异常值，防止程序卡死；T06 实测用 Start 触发 1.6 V、Stop 触发 1.0 V，结果单位为 µs。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "量程表与符号",
-        "FPVI10 的 IRNG：10UA / 100UA / 1MA / 10MA / 100MA / 1A / 10A，没有 20MA 和 200UA 这两档。",
-        "FOVI 的 IRNG：1UA / 10UA / 100UA / 1MA / 10MA / 100MA / 1A。",
-        "FI 为负表示吸收 / 负载：VOUT 接负载抽流要写负值，如 -300e-3；T861 的符号约定不可照搬到 8200。"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "1 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.4 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "4.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "25 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10 ms",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.6 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1.0 V",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "1A",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "10A",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_RISING",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_FALLING",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TRIG_RESULT",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "CHA_STOP",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "DUAL_SOURCE",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "FILTER_PASS",
-          "kind": "flag"
+          "cells": {
+            "c1": "用 `KCvin` 控制输入与外围电容继电器通路【待确认】",
+            "c2": "用 `CBIT` 替代 `KCvin` 切换负载板电容通路【待确认：控制位与 API 参数】，切换后延时 `3 ms` 等稳定",
+            "c3": "8200 由 `CBIT` 接管负载板继电器控制（如 `T02` `iq_shdn` 甩开输入输出电容防漏电污染），切通路后须延时等稳定"
+          }
         }
       ]
     }
@@ -1163,12 +177,10 @@
   "codeRefs": [],
   "sourceRefs": [
     {
-      "path": "src/data/stations.json",
-      "locator": "S09"
-    },
-    {
-      "path": "src/data/stations.json",
-      "locator": "S15"
+      "path": "src/data/stations.json"
     }
-  ]
+  ],
+  "blockId": "b2",
+  "layer": "platform",
+  "platform": "STS8200"
 }

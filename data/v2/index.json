@@ -293,14 +293,12 @@
     "layer": "platform",
     "platform": "STS8200",
     "title": "七项迁移对照（T861→8200）",
-    "question": "",
-    "minutes": 16,
+    "question": "从 T861 迁移到 STS8200，各测试项与继电器控制分别要改哪些写法？",
+    "minutes": 6,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
-      "list",
-      "badges"
+      "table"
     ]
   },
   {

@@ -410,19 +410,244 @@
     "moduleId": "b2-8200-cbit"
   },
   {
+    "term": "VOUT",
+    "context": "按 T861 量程与单位对三脚灌电流测压【待确认】 · `VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V` · `FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "FI",
+    "context": "按 T861 量程与单位对三脚灌电流测压【待确认】 · `VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V` · `FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "-200e-6",
+    "context": "按 T861 量程与单位对三脚灌电流测压【待确认】 · `VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V` · `FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "-200 µA",
+    "context": "按 T861 量程与单位对三脚灌电流测压【待确认】 · `VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V` · `FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "1MA",
+    "context": "按 T861 量程与单位对三脚灌电流测压【待确认】 · `VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V` · `FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "-0.9～-0.2 V",
+    "context": "按 T861 量程与单位对三脚灌电流测压【待确认】 · `VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V` · `FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "A",
+    "context": "按 T861 量程与单位对三脚灌电流测压【待确认】 · `VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V` · `FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "FPVI10",
+    "context": "按 T861 量程与单位对三脚灌电流测压【待确认】 · `VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V` · `FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "FOVI",
+    "context": "按 T861 量程与单位对三脚灌电流测压【待确认】 · `VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V` · `FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "200UA",
+    "context": "按 T861 量程与单位对三脚灌电流测压【待确认】 · `VIN`、`VEN`、`VOUT` 各设 `FI` `-200e-6`（`-200 µA`），选 `1MA` 档测电压，判 `-0.9～-0.2 V` · `FI` 单位是 `A`，且 `FPVI10`/`FOVI` 没有 `200UA` 档，须向上选 `1MA` 档防越档报错",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "iq_noload",
+    "context": "按 T861 电流档与负载正负号读空载、带载与关断电流【待确认】 · `iq_noload` 先大量程抗冲击再切 `100UA` 档；`iq_load` 设 `VOUT` 为 `FI` `-0.3`（`-300 mA`），用 `VIN.MIRET + VOUT.MIRET`；`iq_shdn` 甩开电容令输出浮空 · `FI` 单位是 `A`，负值才代表吸收电流当负载（写正值算反会得约 `600 mA` 假值），且量程按 `1/10/100` 分档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "100UA",
+    "context": "按 T861 电流档与负载正负号读空载、带载与关断电流【待确认】 · `iq_noload` 先大量程抗冲击再切 `100UA` 档；`iq_load` 设 `VOUT` 为 `FI` `-0.3`（`-300 mA`），用 `VIN.MIRET + VOUT.MIRET`；`iq_shdn` 甩开电容令输出浮空 · `FI` 单位是 `A`，负值才代表吸收电流当负载（写正值算反会得约 `600 mA` 假值），且量程按 `1/10/100` 分档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "iq_load",
+    "context": "按 T861 电流档与负载正负号读空载、带载与关断电流【待确认】 · `iq_noload` 先大量程抗冲击再切 `100UA` 档；`iq_load` 设 `VOUT` 为 `FI` `-0.3`（`-300 mA`），用 `VIN.MIRET + VOUT.MIRET`；`iq_shdn` 甩开电容令输出浮空 · `FI` 单位是 `A`，负值才代表吸收电流当负载（写正值算反会得约 `600 mA` 假值），且量程按 `1/10/100` 分档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "-0.3",
+    "context": "按 T861 电流档与负载正负号读空载、带载与关断电流【待确认】 · `iq_noload` 先大量程抗冲击再切 `100UA` 档；`iq_load` 设 `VOUT` 为 `FI` `-0.3`（`-300 mA`），用 `VIN.MIRET + VOUT.MIRET`；`iq_shdn` 甩开电容令输出浮空 · `FI` 单位是 `A`，负值才代表吸收电流当负载（写正值算反会得约 `600 mA` 假值），且量程按 `1/10/100` 分档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "-300 mA",
+    "context": "按 T861 电流档与负载正负号读空载、带载与关断电流【待确认】 · `iq_noload` 先大量程抗冲击再切 `100UA` 档；`iq_load` 设 `VOUT` 为 `FI` `-0.3`（`-300 mA`），用 `VIN.MIRET + VOUT.MIRET`；`iq_shdn` 甩开电容令输出浮空 · `FI` 单位是 `A`，负值才代表吸收电流当负载（写正值算反会得约 `600 mA` 假值），且量程按 `1/10/100` 分档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "VIN.MIRET + VOUT.MIRET",
+    "context": "按 T861 电流档与负载正负号读空载、带载与关断电流【待确认】 · `iq_noload` 先大量程抗冲击再切 `100UA` 档；`iq_load` 设 `VOUT` 为 `FI` `-0.3`（`-300 mA`），用 `VIN.MIRET + VOUT.MIRET`；`iq_shdn` 甩开电容令输出浮空 · `FI` 单位是 `A`，负值才代表吸收电流当负载（写正值算反会得约 `600 mA` 假值），且量程按 `1/10/100` 分档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "iq_shdn",
+    "context": "按 T861 电流档与负载正负号读空载、带载与关断电流【待确认】 · `iq_noload` 先大量程抗冲击再切 `100UA` 档；`iq_load` 设 `VOUT` 为 `FI` `-0.3`（`-300 mA`），用 `VIN.MIRET + VOUT.MIRET`；`iq_shdn` 甩开电容令输出浮空 · `FI` 单位是 `A`，负值才代表吸收电流当负载（写正值算反会得约 `600 mA` 假值），且量程按 `1/10/100` 分档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "600 mA",
+    "context": "按 T861 电流档与负载正负号读空载、带载与关断电流【待确认】 · `iq_noload` 先大量程抗冲击再切 `100UA` 档；`iq_load` 设 `VOUT` 为 `FI` `-0.3`（`-300 mA`），用 `VIN.MIRET + VOUT.MIRET`；`iq_shdn` 甩开电容令输出浮空 · `FI` 单位是 `A`，负值才代表吸收电流当负载（写正值算反会得约 `600 mA` 假值），且量程按 `1/10/100` 分档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "1/10/100",
+    "context": "按 T861 电流档与负载正负号读空载、带载与关断电流【待确认】 · `iq_noload` 先大量程抗冲击再切 `100UA` 档；`iq_load` 设 `VOUT` 为 `FI` `-0.3`（`-300 mA`），用 `VIN.MIRET + VOUT.MIRET`；`iq_shdn` 甩开电容令输出浮空 · `FI` 单位是 `A`，负值才代表吸收电流当负载（写正值算反会得约 `600 mA` 假值），且量程按 `1/10/100` 分档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "10 mA",
+    "context": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】 · `VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR` · `FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "20 mA",
+    "context": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】 · `VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR` · `FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "-0.01",
+    "context": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】 · `VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR` · `FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "100MA",
+    "context": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】 · `VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR` · `FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "300 mA",
+    "context": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】 · `VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR` · `FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "VDROPOUT",
+    "context": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】 · `VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR` · `FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "LDR",
+    "context": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】 · `VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR` · `FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "LNR",
+    "context": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】 · `VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR` · `FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "0.01",
+    "context": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】 · `VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR` · `FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "10MA",
+    "context": "挂 `10 mA` 负载配 `20 mA` 档测 `VOUT`，再测压差与调整率【待确认】 · `VOUT` 负载写 `FI` `-0.01`（吸收 `10 mA`）、选 `100MA` 档测 `VOUT`；`300 mA` 带载写 `-0.3` 测 `VDROPOUT`、`LDR`，空载变 `VIN` 测 `LNR` · `FI` 单位是 `A` 所以 `10 mA` 写 `0.01`（吸收带负号 `-0.01`）；`FPVI10` 没有 `20 mA` 档（`10MA` 顶格易饱和），须用 `100MA` 档",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "AWG",
+    "context": "软件逐点步进改电压测阈值【待确认】 · `AWG` 硬扫只用于 `T04` `VIN_H`（`0.4 V→4.0 V`、`200` 点斜坡，`VOUT` 挂 `FI` `0`，`TRIG_RISING` 抓 `1.0 V` 后用 `(int)TRIG_RESULT` 反查数组）；下降与 `VEN` 段属扩展【待确认】 · 软件逐点改压慢，硬件斜坡同步触发快；原参考文档只给 `VIN_H` 上升硬扫，且 `TRIG_RESULT` 返回点号而非电压",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "T04",
+    "context": "软件逐点步进改电压测阈值【待确认】 · `AWG` 硬扫只用于 `T04` `VIN_H`（`0.4 V→4.0 V`、`200` 点斜坡，`VOUT` 挂 `FI` `0`，`TRIG_RISING` 抓 `1.0 V` 后用 `(int)TRIG_RESULT` 反查数组）；下降与 `VEN` 段属扩展【待确认】 · 软件逐点改压慢，硬件斜坡同步触发快；原参考文档只给 `VIN_H` 上升硬扫，且 `TRIG_RESULT` 返回点号而非电压",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "0.4 V→4.0 V",
+    "context": "软件逐点步进改电压测阈值【待确认】 · `AWG` 硬扫只用于 `T04` `VIN_H`（`0.4 V→4.0 V`、`200` 点斜坡，`VOUT` 挂 `FI` `0`，`TRIG_RISING` 抓 `1.0 V` 后用 `(int)TRIG_RESULT` 反查数组）；下降与 `VEN` 段属扩展【待确认】 · 软件逐点改压慢，硬件斜坡同步触发快；原参考文档只给 `VIN_H` 上升硬扫，且 `TRIG_RESULT` 返回点号而非电压",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "200",
+    "context": "软件逐点步进改电压测阈值【待确认】 · `AWG` 硬扫只用于 `T04` `VIN_H`（`0.4 V→4.0 V`、`200` 点斜坡，`VOUT` 挂 `FI` `0`，`TRIG_RISING` 抓 `1.0 V` 后用 `(int)TRIG_RESULT` 反查数组）；下降与 `VEN` 段属扩展【待确认】 · 软件逐点改压慢，硬件斜坡同步触发快；原参考文档只给 `VIN_H` 上升硬扫，且 `TRIG_RESULT` 返回点号而非电压",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "TRIG_RISING",
+    "context": "软件逐点步进改电压测阈值【待确认】 · `AWG` 硬扫只用于 `T04` `VIN_H`（`0.4 V→4.0 V`、`200` 点斜坡，`VOUT` 挂 `FI` `0`，`TRIG_RISING` 抓 `1.0 V` 后用 `(int)TRIG_RESULT` 反查数组）；下降与 `VEN` 段属扩展【待确认】 · 软件逐点改压慢，硬件斜坡同步触发快；原参考文档只给 `VIN_H` 上升硬扫，且 `TRIG_RESULT` 返回点号而非电压",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "1.0 V",
+    "context": "软件逐点步进改电压测阈值【待确认】 · `AWG` 硬扫只用于 `T04` `VIN_H`（`0.4 V→4.0 V`、`200` 点斜坡，`VOUT` 挂 `FI` `0`，`TRIG_RISING` 抓 `1.0 V` 后用 `(int)TRIG_RESULT` 反查数组）；下降与 `VEN` 段属扩展【待确认】 · 软件逐点改压慢，硬件斜坡同步触发快；原参考文档只给 `VIN_H` 上升硬扫，且 `TRIG_RESULT` 返回点号而非电压",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "(int)TRIG_RESULT",
+    "context": "软件逐点步进改电压测阈值【待确认】 · `AWG` 硬扫只用于 `T04` `VIN_H`（`0.4 V→4.0 V`、`200` 点斜坡，`VOUT` 挂 `FI` `0`，`TRIG_RISING` 抓 `1.0 V` 后用 `(int)TRIG_RESULT` 反查数组）；下降与 `VEN` 段属扩展【待确认】 · 软件逐点改压慢，硬件斜坡同步触发快；原参考文档只给 `VIN_H` 上升硬扫，且 `TRIG_RESULT` 返回点号而非电压",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "TRIG_RESULT",
+    "context": "软件逐点步进改电压测阈值【待确认】 · `AWG` 硬扫只用于 `T04` `VIN_H`（`0.4 V→4.0 V`、`200` 点斜坡，`VOUT` 挂 `FI` `0`，`TRIG_RISING` 抓 `1.0 V` 后用 `(int)TRIG_RESULT` 反查数组）；下降与 `VEN` 段属扩展【待确认】 · 软件逐点改压慢，硬件斜坡同步触发快；原参考文档只给 `VIN_H` 上升硬扫，且 `TRIG_RESULT` 返回点号而非电压",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "5 V",
+    "context": "按 T861 步进拉大负载找限流拐点【待确认】 · `VIN` `5 V`、`EN` `2 V`，`VOUT` 设负值 `FI` 从 `-0.1` 扫到 `-1.0`（`0.1 A→1.0 A`），取首个 `I_VIN + 0.01 A` 小于负载电流绝对值的点（`AWG` 电流斜坡不可用时回退软扫【待确认】） · `FI` 单位为 `A`（`10 mA` 裕量即 `0.01 A`）且抽流为负；厂商原文仅给电压斜坡，电流硬扫未确认时须用软扫兜底",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
     "term": "EN",
-    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
-    "moduleId": "b2-8200-uvlo"
+    "context": "按 T861 步进拉大负载找限流拐点【待确认】 · `VIN` `5 V`、`EN` `2 V`，`VOUT` 设负值 `FI` 从 `-0.1` 扫到 `-1.0`（`0.1 A→1.0 A`），取首个 `I_VIN + 0.01 A` 小于负载电流绝对值的点（`AWG` 电流斜坡不可用时回退软扫【待确认】） · `FI` 单位为 `A`（`10 mA` 裕量即 `0.01 A`）且抽流为负；厂商原文仅给电压斜坡，电流硬扫未确认时须用软扫兜底",
+    "moduleId": "b2-8200-migrate"
   },
   {
     "term": "2 V",
-    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
-    "moduleId": "b2-8200-uvlo"
+    "context": "按 T861 步进拉大负载找限流拐点【待确认】 · `VIN` `5 V`、`EN` `2 V`，`VOUT` 设负值 `FI` 从 `-0.1` 扫到 `-1.0`（`0.1 A→1.0 A`），取首个 `I_VIN + 0.01 A` 小于负载电流绝对值的点（`AWG` 电流斜坡不可用时回退软扫【待确认】） · `FI` 单位为 `A`（`10 mA` 裕量即 `0.01 A`）且抽流为负；厂商原文仅给电压斜坡，电流硬扫未确认时须用软扫兜底",
+    "moduleId": "b2-8200-migrate"
   },
   {
-    "term": "VOUT",
-    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
-    "moduleId": "b2-8200-uvlo"
+    "term": "-0.1",
+    "context": "按 T861 步进拉大负载找限流拐点【待确认】 · `VIN` `5 V`、`EN` `2 V`，`VOUT` 设负值 `FI` 从 `-0.1` 扫到 `-1.0`（`0.1 A→1.0 A`），取首个 `I_VIN + 0.01 A` 小于负载电流绝对值的点（`AWG` 电流斜坡不可用时回退软扫【待确认】） · `FI` 单位为 `A`（`10 mA` 裕量即 `0.01 A`）且抽流为负；厂商原文仅给电压斜坡，电流硬扫未确认时须用软扫兜底",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "-1.0",
+    "context": "按 T861 步进拉大负载找限流拐点【待确认】 · `VIN` `5 V`、`EN` `2 V`，`VOUT` 设负值 `FI` 从 `-0.1` 扫到 `-1.0`（`0.1 A→1.0 A`），取首个 `I_VIN + 0.01 A` 小于负载电流绝对值的点（`AWG` 电流斜坡不可用时回退软扫【待确认】） · `FI` 单位为 `A`（`10 mA` 裕量即 `0.01 A`）且抽流为负；厂商原文仅给电压斜坡，电流硬扫未确认时须用软扫兜底",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "0.1 A→1.0 A",
+    "context": "按 T861 步进拉大负载找限流拐点【待确认】 · `VIN` `5 V`、`EN` `2 V`，`VOUT` 设负值 `FI` 从 `-0.1` 扫到 `-1.0`（`0.1 A→1.0 A`），取首个 `I_VIN + 0.01 A` 小于负载电流绝对值的点（`AWG` 电流斜坡不可用时回退软扫【待确认】） · `FI` 单位为 `A`（`10 mA` 裕量即 `0.01 A`）且抽流为负；厂商原文仅给电压斜坡，电流硬扫未确认时须用软扫兜底",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "I_VIN + 0.01 A",
+    "context": "按 T861 步进拉大负载找限流拐点【待确认】 · `VIN` `5 V`、`EN` `2 V`，`VOUT` 设负值 `FI` 从 `-0.1` 扫到 `-1.0`（`0.1 A→1.0 A`），取首个 `I_VIN + 0.01 A` 小于负载电流绝对值的点（`AWG` 电流斜坡不可用时回退软扫【待确认】） · `FI` 单位为 `A`（`10 mA` 裕量即 `0.01 A`）且抽流为负；厂商原文仅给电压斜坡，电流硬扫未确认时须用软扫兜底",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "0.01 A",
+    "context": "按 T861 步进拉大负载找限流拐点【待确认】 · `VIN` `5 V`、`EN` `2 V`，`VOUT` 设负值 `FI` 从 `-0.1` 扫到 `-1.0`（`0.1 A→1.0 A`），取首个 `I_VIN + 0.01 A` 小于负载电流绝对值的点（`AWG` 电流斜坡不可用时回退软扫【待确认】） · `FI` 单位为 `A`（`10 mA` 裕量即 `0.01 A`）且抽流为负；厂商原文仅给电压斜坡，电流硬扫未确认时须用软扫兜底",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "KCvin",
+    "context": "用 `KCvin` 控制输入与外围电容继电器通路【待确认】 · 用 `CBIT` 替代 `KCvin` 切换负载板电容通路【待确认：控制位与 API 参数】，切换后延时 `3 ms` 等稳定 · 8200 由 `CBIT` 接管负载板继电器控制（如 `T02` `iq_shdn` 甩开输入输出电容防漏电污染），切通路后须延时等稳定",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "CBIT",
+    "context": "用 `KCvin` 控制输入与外围电容继电器通路【待确认】 · 用 `CBIT` 替代 `KCvin` 切换负载板电容通路【待确认：控制位与 API 参数】，切换后延时 `3 ms` 等稳定 · 8200 由 `CBIT` 接管负载板继电器控制（如 `T02` `iq_shdn` 甩开输入输出电容防漏电污染），切通路后须延时等稳定",
+    "moduleId": "b2-8200-migrate"
+  },
+  {
+    "term": "T02",
+    "context": "用 `KCvin` 控制输入与外围电容继电器通路【待确认】 · 用 `CBIT` 替代 `KCvin` 切换负载板电容通路【待确认：控制位与 API 参数】，切换后延时 `3 ms` 等稳定 · 8200 由 `CBIT` 接管负载板继电器控制（如 `T02` `iq_shdn` 甩开输入输出电容防漏电污染），切通路后须延时等稳定",
+    "moduleId": "b2-8200-migrate"
   },
   {
     "term": "FI 0",
@@ -441,11 +666,6 @@
   },
   {
     "term": "1.938 V",
-    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
-    "term": "1.0 V",
     "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
     "moduleId": "b2-8200-uvlo"
   },
@@ -485,16 +705,6 @@
     "moduleId": "b2-8200-uvlo"
   },
   {
-    "term": "TRIG_RESULT",
-    "context": "`TRIG_RESULT` 怎么反查电压",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
-    "term": "200",
-    "context": "触发判据：AWG 扫 `200` 个斜坡点，在 `VOUT` 跨过 `1.0 V` 时锁存硬件触发位置。",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
     "term": "(int)",
     "context": "序号查表：`TRIG_RESULT` 返回触发点序号（第几个采样点）而非电压，须用 `(int)` 强转后回 `awg` 数组反查对应电压。",
     "moduleId": "b2-8200-uvlo"
@@ -507,11 +717,6 @@
   {
     "term": "Set",
     "context": "量程同步：每次 `Set` 必须同时给齐电压与电流量程，`AwgLoader` 的量程也须与 `Set` 保持一致。",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
-    "term": "FI",
-    "context": "放电符号：STS8200 上 `FI` 为负表示吸收电流，回扫挂 `FI -1e-3`（`-1 mA`）为输出端提供放电通路。",
     "moduleId": "b2-8200-uvlo"
   },
   {
@@ -625,17 +830,7 @@
     "moduleId": "b2-tests"
   },
   {
-    "term": "300 mA",
-    "context": "带载：`VIN=3.8 V`，`VOUT` 吸 `300 mA` · `VIN` 电流加 `VOUT` 电流（读数为负） · datasheet 只给典型 `370 µA`，上限【待确认】 · 重载时芯片自身额外耗电；符号算反会得到约 `600 mA` 假值",
-    "moduleId": "b2-tests"
-  },
-  {
     "term": "370 µA",
-    "context": "带载：`VIN=3.8 V`，`VOUT` 吸 `300 mA` · `VIN` 电流加 `VOUT` 电流（读数为负） · datasheet 只给典型 `370 µA`，上限【待确认】 · 重载时芯片自身额外耗电；符号算反会得到约 `600 mA` 假值",
-    "moduleId": "b2-tests"
-  },
-  {
-    "term": "600 mA",
     "context": "带载：`VIN=3.8 V`，`VOUT` 吸 `300 mA` · `VIN` 电流加 `VOUT` 电流（读数为负） · datasheet 只给典型 `370 µA`，上限【待确认】 · 重载时芯片自身额外耗电；符号算反会得到约 `600 mA` 假值",
     "moduleId": "b2-tests"
   },
@@ -657,11 +852,6 @@
   {
     "term": "−40～85 °C",
     "context": "关断：`EN=0 V`、`VIN=4 V`，切掉输入输出电容，输出浮空 · 输入端关断电流 · `≤2 µA`（`−40～85 °C`） · 关机后持续漏电；不切电容会被电容漏电垫高而误判",
-    "moduleId": "b2-tests"
-  },
-  {
-    "term": "10 mA",
-    "context": "`VIN=3.8 V`，负载 `10 mA` · 稳定后的 `VOUT` · `3.234～3.366 V`（`3.3 V ±2%`） · 后级供电偏离额定值",
     "moduleId": "b2-tests"
   },
   {
@@ -746,11 +936,6 @@
   },
   {
     "term": "I_VIN",
-    "context": "`VIN=5 V`、`EN=2 V`，`VOUT` 吸入电流从 `0.1 A` 扫到 `1.0 A` · 每步的 `I_VIN` · 首次满足 `I_VIN + 0.01 A` 小于负载电流绝对值的点为限流点 · 找不到拐点＝限流没起作用，短路时烧板",
-    "moduleId": "b2-tests"
-  },
-  {
-    "term": "I_VIN + 0.01 A",
     "context": "`VIN=5 V`、`EN=2 V`，`VOUT` 吸入电流从 `0.1 A` 扫到 `1.0 A` · 每步的 `I_VIN` · 首次满足 `I_VIN + 0.01 A` 小于负载电流绝对值的点为限流点 · 找不到拐点＝限流没起作用，短路时烧板",
     "moduleId": "b2-tests"
   },
@@ -1420,11 +1605,6 @@
     "moduleId": "b3-chip-open-drain"
   },
   {
-    "term": "20 mA",
-    "context": "高低电平机制 · 上管推高、下管挽低，驱动约 `20 mA`【待确认】，边沿 `ns` 级 · 下管导通强拉低；下管关断呈高阻 `Hi-Z`，高电平全靠外接 `Rp` 上拉",
-    "moduleId": "b3-chip-open-drain"
-  },
-  {
     "term": "ns",
     "context": "高低电平机制 · 上管推高、下管挽低，驱动约 `20 mA`【待确认】，边沿 `ns` 级 · 下管导通强拉低；下管关断呈高阻 `Hi-Z`，高电平全靠外接 `Rp` 上拉",
     "moduleId": "b3-chip-open-drain"
@@ -1467,11 +1647,6 @@
   {
     "term": "1-Wire",
     "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
-    "moduleId": "b3-chip-open-drain"
-  },
-  {
-    "term": "5 V",
-    "context": "跨电源域电平匹配：如 `3.3 V` 控制器引脚兼容 `5 V`（`FT`）时，配开漏并将 `Rp` 接到 `5 V`，释放时即可输出 `5 V` 高电平。",
     "moduleId": "b3-chip-open-drain"
   },
   {
@@ -1651,11 +1826,6 @@
   },
   {
     "term": "B",
-    "context": "三位地址输入 · `C`、`B`、`A` · `C` 高位、`B` 中位、`A` 低位 · 二进制 `CBA`（`000~111`）唯一选中 `Y0~Y7` 中一路为 `L`",
-    "moduleId": "b4-chip-truth"
-  },
-  {
-    "term": "A",
     "context": "三位地址输入 · `C`、`B`、`A` · `C` 高位、`B` 中位、`A` 低位 · 二进制 `CBA`（`000~111`）唯一选中 `Y0~Y7` 中一路为 `L`",
     "moduleId": "b4-chip-truth"
   },
