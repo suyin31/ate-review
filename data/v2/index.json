@@ -379,7 +379,8 @@
     "blockTypes": [
       "takeaway",
       "table",
-      "list"
+      "list",
+      "lab"
     ]
   },
   {

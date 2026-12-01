@@ -389,6 +389,12 @@
       "labId": "lab-vi-quadrant",
       "preset": {},
       "caption": ""
+    },
+    {
+      "type": "lab",
+      "labId": "lab-kelvin",
+      "preset": {},
+      "caption": ""
     }
   ],
   "testRefs": [],
