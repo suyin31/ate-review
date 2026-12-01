@@ -1,0 +1,487 @@
+{
+  "id": "b3-plan-temp",
+  "blockId": "b3",
+  "layer": "chip",
+  "platform": null,
+  "title": "温度换算与温差判定",
+  "question": "",
+  "minutes": 11,
+  "status": "pending",
+  "blocks": [
+    {
+      "type": "takeaway",
+      "tone": "core",
+      "text": "通过单总线协议读取旁边GX1831的环境温度Ta做温差比对。"
+    },
+    {
+      "type": "text",
+      "text": "成测第一步先用加流测压排查五根引脚开短路，随后按方案在1.4V供电下分别卡控转换工作电流与休眠关断电流。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "OS测试覆盖VDD、SCL、SDA、ADD0、ADD1五脚，BGS参数表限值统一为-0.7~-0.3V",
+        "电流检测严格执行测试方案的VCC=1.4V条件（不同于规格书2.7~5.5V）：上电延时10ms测工作电流I1，落在25~75μA内合格",
+        "再通过I2C向Config写01h进入关断，延时40ms测关断电流I2，落在0.2~1μA内合格"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "1.4V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "-0.3V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5.5V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "75μA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "40ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1μA",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "SCL",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "SDA",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "1.4V上电后直接读取三个寄存器核对出厂值，同时通过单总线协议读取旁边GX1831的环境温度Ta做温差比对。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Config读出须为80h、TLOW须为4B00h（+75°C）、THIGH须为5000h（+80°C），且被测件温度T与参考温度Ta的绝对误差|T-Ta|不能超过1.5°C，超限即判废片并由SetTestResult返回-1驱动分选机分Bin",
+        "GX1831走单总线（复位拉低约490µs，发CCh跳过ROM+44h启动转换，等10ms再发BEh按低位在先读16位），区分0和1看从机在15~60µs采样窗内的电平高低而非整个时隙总长"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "1.4V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "75°C",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "80°C",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.5°C",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "490µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "60µs",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "读写寄存器时要算准只读位和低4位恒零带来的读回差异，测试变地址切换引脚接法后必须复位或重新上电。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Config最高位Bit7为只读状态位，写AAh延时20ms正常应读回2Ah（GX101同时验ALERT拉低），写55h读回55h（ALERT变高），测完需掉电复位再进下一项",
+        "TLOW/THIGH为12位寄存器、低4位恒0，写AAAAh与5555h读回AAA0h与5550h属正常现象",
+        "变地址测试改变ADD1/ADD0三态接法后，必须发复位或掉电重上电芯片内部才更新地址"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "20ms",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "在3.3V供电下读取24位内部熔丝，用位掩码只检查全芯片统一的固定位，并改变加载条件做Margin（余量）一致性比对。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "先配B4h加载条件，从A4h和A5h读回3字节熔丝数据，机台代码将“高字节==0xA9、中字节&0xF8==0x48、低字节&0x0F==0x00”串联判定固定位，忽略每颗芯片不同的变化位",
+        "随后把B4h改写为01h和02h，依次走“关断、等35ms、单次转换81h、等1ms重读”比对结果是否一致",
+        "最后切到5.5V复测默认值与读写项"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "3.3V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "35ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5.5V",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "测试条件先行：以测试方案为准",
+        "权威文件：GX100测试方案（以此为准）.pdf；成测条件 VCC=1.4V（2.1/2.2 节），与规格书额定 2.7~5.5V 不同，成测以方案为准（差异已标待确认）。",
+        "参考温度：DUT 附近放一颗参考温度传感器 GX1831（越近越好），它的读数 Ta 作为环境参考；GX1831 在此仅作参考温度源，其规格不混入 GX100 判定。",
+        "判定口径：下述“废片”均为方案原文判定，读出值与限值不符即判废。",
+        "2.0 OS 测试",
+        "各管脚开短路测试（套路同 TLV70233 T01：加流测压）。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "BGS 参数表口径（20261029）：五引脚 VDD/SCL/SDA/ADD0/ADD1 限值均为 -0.7~-0.3V。",
+        "2.1 电流检测（VCC=1.4V）",
+        "上电延时 10ms，测 VCC 电流 I1：25μA ≤ I1 ≤ 75μA 通过（对应转换中电流，规格书典型 40μA）。",
+        "Config 写 01h（SD=1，关断），延时 40ms 测 I2：0.2μA ≤ I2 ≤ 1μA 通过（规格书关断典型 0.3μA）。",
+        "机台实现口径（20261030，T02_CURRENT 代码）：先断电（PULLUP1/VDD 置 FV 0.0），cbit.SetOn(K2, K3) 接入 SCL、SDA 到 DIO，再 VDD 1.4V 上电、延时 10ms、MeasureVI(20, 10) 测 ICC；ISHDN 段：PULLUP1 置 1.4V，ADD0/ADD1 均接地（FOVI 2V/1mA、RELAY_ON，从机地址 1001000、写地址 0x90），I2C_SET(10e-6, 1.4) 后写 0x90→指针 0x01→数据 0x01 进关断，延时 40ms 再 MeasureVI。",
+        "2.2 上电默认值（VCC=1.4V）"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Config 读出 ≠ 80h → 废片（Bit7 OS/ALERT 上电置 1，其余为 0）。",
+        "TLOW ≠ 4B00h → 废片（75°C：75/0.0625=1200=0x4B0，两字节 4B00h）；THIGH ≠ 5000h → 废片（80°C：1280=0x500，两字节 5000h）。",
+        "TEMP 与参考 Ta 比较：\\|T - Ta\\| > 1.5°C → 废片；GX1831 读法（方案原文）：单总线先发 RST+CCh+44h，delay 10ms，再发 RST+CCh+BEh + 读 16bit（LSB 先发）；最高位（位 15）=1 为负温：(~data+1)×1.0/16，最高位 =0 为正温：data×1.0/16。",
+        "机台口径（20261029）：默认值校验项 T03_DEFALUT_REG 以 SetTestResult 上报，符合为 1（PASS）、不符为 -1（FAIL），机台据此驱动 Handler 做 Bin 分选。",
+        "参考温度源 GX1831：单总线时隙（课件/代码口径，20261028）",
+        "读时隙：主机先拉低 ≥1µs 再释放，约 15µs 处采样；单个读时隙 ≥60µs，结束后 t_REC ≥1µs 再开下一时隙；采样窗内为低读 0、为高读 1。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "写时隙：写 0 低电平 60~120µs、写 1 低电平 1~15µs，从机在拉低后 15~60µs 窗内采样；t_REC ≥1µs。代码实测写 1 为 5+65µs、写 0 为 60+10µs（各 70µs）：低电平宽度与时隙总长是两个量，与课件规格表并列、不择一。",
+        "复位与 DIO：复位拉低约 490µs、释放约 300µs 等存在脉冲；DIO 时钟 1µs、通道 2，VIH/VIL=5.0/0.0V、VOH/VOL=4.0/1.0V，驱动后沿 1µs、比较时刻 50ns；指令 0xCC（跳过 ROM）、0x44（启动转换）、0xBE（读温度），LSB 先发。",
+        "口径说明：以上数字为课件图/代码拆解口径，未与 datasheet 逐条核对（待确认 10 项见 Drive 原件），只说明参考温度怎么读来，不混入 GX100 自身判定。",
+        "2.3 Config 读写",
+        "写 AAh，延时 20ms 读回应为 2Ah 且 ALERT 为低，否则废片；写 55h，延时 20ms 读回应为 55h 且 ALERT 为高，否则废片。",
+        "读回 2Ah 的原因：Bit7 是只读状态位（OS/ALERT），不随写值走；ALERT 相关判定仅 GX101（GX100 无 ALERT 引脚）。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "注：2.3 与 2.4 之间需要掉电复位。",
+        "2.4 TLOW/THIGH 读写",
+        "写 TLOW=AAAAh，读回应为 AAA0h；写 THIGH=AAAAh，读回应为 AAA0h；再延时 20ms，若 ALERT 为高 → 废片。",
+        "写 THIGH=5555h → 5550h；写 TLOW=5555h → 5550h；再写 Config=01h（关断），5ms 后写回 00h，30ms 后若 ALERT 为低 → 废片。",
+        "关键：限值寄存器 12 位，写 16 位、读回低 4 位恒 0（AAAAh→AAA0h 不是写丢了）。",
+        "2.5 变地址测试"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "ADD1/ADD0 按表改接法后，必须发复位信号或掉电，芯片内部才更新地址；上位机改成对应 slave addr，验证通信成功，否则坏片。",
+        "变地址原注（20261030，图 3 照录）：地址修改之后需重新上电才生效；同学口述变地址测法：四组 ADD 配置（0_0、F_0、1_1、1_F）依次写 AA/55 并回读比对，写入寄存器与回读判定细节、F 与 Float 的对应关系均待确认，不作正式参数。",
+        "待确认：方案中“四种情况”的表格图在文本提取中丢失，具体四种组合以原图为准。",
+        "BGS 参数表口径（20261029）：地址组合四项为 ADD_00、ADD_0F、ADD_11、ADD_F1；其中 ADD_00/11/F1 限值栏为 1~1，ADD_0F 上下限与单位栏空白（是否跳过判定待确认）。",
+        "2.6 熔丝读取（VCC=3.3V）",
+        "熔丝共 24 位：FUSE_R<23:16>=<1 010_10 01>、<15:8>=<0100_1 B5B4B3>、<7:0>=<B2B1B0F0_0000>；红色为固定位（各芯片一致，必须对应），绿色为变化位（每颗不定，不判断）。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "读法：指针 B4h 存加载条件，200μs 后默认条件（0000h）下读：A4h 指针读 FUSE_R\\[23:16\\] 与 \\[15:8\\]，A5h 指针读 FUSE_R\\[7:0\\] + 8'd0。",
+        "Margin read：写 B4h=01h 并验证写进去 → 进关断（01h+01h）→ 35ms 后单次转换（01h+81h）→ 1ms 后重读，比对与 ipd=00h 时是否一致；B4h=02h 再走一遍；不一致 → 废片，统计错误率。",
+        "机台实现口径（20261029）：FT 项 FUSE_B4_02 读法为 I2C 从机读地址 0x91，先读 0xA4 连续 2 字节（FUSE_R23_16、FUSE_R15_8），再读 0xA5 1 字节（FUSE_R7_0），读前 delay_ms(1)；三条件 && 串联：高字节 == 0xA9、(中字节 & 0xF8) == 0x48、(低字节 & 0x0F) == 0x00，全满足才 PASS（SetTestResult 1/-1）；与上文固定位/变化位描述对应（0xA9 = 1010_1001、高 5 位 01001、低 4 位 0000）。",
+        "BGS 参数表口径（20261029）：T06_READ_FUSE 共 5 子项 FUSE_B4_00、CHECK_01、FUSE_B4_01、CHECK_02、FUSE_B4_02，限值栏均为 1~1。",
+        "2.7 变电压测试",
+        "VCC=5.5V，重复 2.2~2.4 节测试内容。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "BGS 参数表口径（20261029）：T07_OS 五引脚限值与 T01 完全一致（-0.7~-0.3V），标识列带数字 1 后缀（OS_VDD1、OS_SCL1、OS_SDA1、OS_ADD01、OS_ADD11，推测为防 Datalog 同名冲突，待确认）。"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "1.4V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5.5V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "-0.3V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "25μA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "75μA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "40μA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "40ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.2μA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1μA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.3μA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "2V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1mA",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "75°C",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "80°C",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.5°C",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "15µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "60µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "120µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "65µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "70µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "490µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "300µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.0V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.0V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "20ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "30ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "3.3V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "200μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "35ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1ms",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "SCL",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "SDA",
+          "kind": "pin"
+        },
+        {
+          "label": "标志",
+          "value": "RELAY_ON",
+          "kind": "flag"
+        },
+        {
+          "label": "标志",
+          "value": "FUSE_R",
+          "kind": "flag"
+        }
+      ]
+    }
+  ],
+  "testRefs": [],
+  "codeRefs": [],
+  "sourceRefs": [
+    {
+      "path": "src/data/stations.json",
+      "locator": "S18"
+    }
+  ]
+}

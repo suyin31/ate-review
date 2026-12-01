@@ -1,0 +1,554 @@
+{
+  "id": "b3-8200-pattern",
+  "blockId": "b3",
+  "layer": "platform",
+  "platform": "STS8200",
+  "title": "用 DIO 画 I²C / 1-Wire Pattern",
+  "question": "",
+  "minutes": 10,
+  "status": "pending",
+  "blocks": [
+    {
+      "type": "takeaway",
+      "tone": "core",
+      "text": "STS8200 通过 DIO 数字板卡收发 I²C。"
+    },
+    {
+      "type": "text",
+      "text": "I²C 是短距离串行半双工总线，分四挡速率且固定高位先传，调不通时可降速排查。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "速率分为标准 100k、快速 400k、高速 3.4M 和超高速 5M（超高速仅单向，只支持该模式时不兼容其他挡位，其余一般向下兼容）",
+        "100k 速率下 1 个时钟 10µs 传 1 bit（对比单总线写 1 bit 要 60µs）",
+        "位序固定为 MSB（最高有效位）先发，与单总线的 LSB（最低有效位）先发正好相反"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "10µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "60µs",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "SDA 和 SCL 空闲时靠上拉保持高电平，主机掌控起止，发送与接收身份则随数据流向切换。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "SDA 传数据、SCL 同步时钟，两线均为双向，空闲及 Stop 后靠外部上拉维持高电平",
+        "成测时测试机是主机、被测芯片是从机（板上有 MCU 时 MCU 作主机），只有主机有权发起和结束",
+        "而“发送器/接收器”按当下谁在发数据划分，读数据阶段从机变成发送器、主机变成接收器"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "引脚",
+          "value": "SDA",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "SCL",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "时钟低电平改数据、高电平稳住采样，每传 8 位后在第 9 个时钟核对 ACK 或 NACK。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "SCL 高电平期间主机让 SDA 由高变低即为起始信号 Start（起止信号不占数据的 9 个时钟）",
+        "SCL 占空比 50%，高电平时数据有效必须稳定供采样，低电平时才允许 SDA 跳变",
+        "首字节为“7位从机地址 + 1位读写位（写 0、读 1）”，后续寄存器地址和数据各 8 位（不足前补零）",
+        "第 9 个时钟发送器释放 SDA，接收器拉低为 ACK（应答），保持高为 NACK（非应答）"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "引脚",
+          "value": "SCL",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "SDA",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "写操作时钟连续一气呵成，读操作必须先写目标寄存器地址、再换向读取数据。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "写流程为 Start → 地址+W(0) → ACK → 寄存器地址 → ACK → 数据 → ACK（多字节可续发）→ Stop，波形上 SCL 连续",
+        "读流程前半段先写寄存器地址，再用 Stop+Start 或 Restart（不先发 Stop 直接重发起始）换向，接着发地址+R(1) → ACK → 读回从机 8 位数据",
+        "主机想续读多字节就回 ACK，读完末字节回 NACK 再发 Stop，波形换向处 SCL 会有中断"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "引脚",
+          "value": "SCL",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "STS8200 通过 DIO 数字板卡收发 I²C，测试前需设好电平阈值、通道绑定、时钟周期与边沿延时。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "在初始化函数 I2C_SET 中，将通道 0（sda0）和通道 1（clk0）驱动电平设为 VIH = vcc、VIL = 0.0，比较阈值设为 VOH = vcc - 0.5、VOL = 0.3",
+        "调用 dio.I2CSet(0, 1, -1, -1, -1, -1, -1, -1) 绑定通道 0/1（后 6 参 -1 为缺省），用 dio.I2CSetClockPeriod(period) 设时钟，延时配为通道 0 取 period/6、period/2、period*2/3，通道 1 取 0、period/2，最后执行 dio.Connect() 闭合连接"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "速率与特点",
+        "标准 100k、快速 400k、高速 3.4M、超高速 5M；超高速只单向，只支持它时不兼容其他模式；其余一般向下兼容，通信不通可降速试。",
+        "串行、半双工、短距离低速；100k 下一个时钟 10µs 传 1 bit，单总线写 1 bit 要 60µs。",
+        "位序：I²C 固定 MSB 高位先发；单总线是 LSB 低位先发。",
+        "两根线与角色",
+        "SDA 传数据、SCL 同步时钟，两根都是双向线；空闲时靠外部上拉两线都为高，Stop 后回到高。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "主机有权发起和结束，从机只能被动应答；测试时测试机是主机、被测芯片是从机（板上有 MCU 时 MCU 是主机）。",
+        "发送器/接收器按“谁在发数据”分，不等于主/从：读数据段从机是发送器、主机是接收器。",
+        "帧格式与数据有效性",
+        "Start：SCL 高期间 SDA 由高变低，只有主机能发；起止信号不占数据的 9 个时钟。",
+        "SCL 高＝数据有效、双方采样，SDA 必须稳定；SCL 低＝允许 SDA 跳变；SCL 占空比 50%。",
+        "首字节 ＝ 7 位从机地址 + 1 位 R/W，写 0、读 1；寄存器地址和数据各自 8 位，不够 8 位前面补零。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "第 9 个时钟：发送器释放 SDA，接收器回应；ACK＝SDA 拉低，NACK＝SDA 高。",
+        "读写时序",
+        "写：Start → 地址+W → ACK → 寄存器地址 → ACK → 数据 → ACK →（多字节继续）→ Stop。",
+        "读：前半段先写寄存器地址；换向用 Stop+Start 或 Restart（不先 Stop 直接再发起始）；再发地址+R → ACK → 从机返回 8 位。",
+        "主机想续读就回 ACK，最后一字节回 NACK 再 Stop；单字节与多字节读的区别就在 ACK。",
+        "波形：写操作 SCL 连续；读操作分两段，中间换向处 SCL 有一段中断。"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "10µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "60µs",
+          "kind": "val"
+        },
+        {
+          "label": "引脚",
+          "value": "SDA",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "SCL",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "单总线空闲保持高电平，数据按最低位（LSB）先发，用来测环温校准待测片。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "和常见的 I²C（最高位 MSB 先发，100k 速率下 1 bit 占 10μs）不同，单总线没有独立时钟线，写 1 bit 一个时隙约 60~70μs，全靠主机拉低与释放的时长区分复位、写位和读位",
+        "产线用它读 GX1831 拿到环境基准温度 Ta，对比待测 GX100 的温度 T，超出 ±1.5℃ 即淘汰"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "10μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "70μs",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "写 0 要长拉低，写 1 要快松手，读数据也得由主机先拉低触发。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "规格要求写 0 拉低 60~120μs，写 1 拉低 1~15μs 后迅速回高，因为从机在拉低后 15~60μs 窗口内采样",
+        "读时隙由主机先拉低 ≥1μs 再释放，主机在约 15μs 处采样（低为 0、高为 1），单隙总长 ≥60μs",
+        "每个时隙结束后都要留 t_REC ≥1μs 的恢复间隔"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "120μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "15μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "60μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1μs",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "先复位握手，再发指令启动测温并等待转换，最后读回 16 位原始值换算摄氏度。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "GX1831 实测复位拉低 490μs、释放 300μs 等存在脉冲",
+        "接着发 0xCC（跳过 ROM 地址匹配）→ 发 0x44（启动温度转换）→ 等待 10ms（实测 ≥5ms 即可）→ 发 0xBE 读 16 位数据",
+        "位 15 是正负符号位，每格分辨率 0.0625℃，正温用 raw/16（如 0x0010 为 +1.0℃），负温按补码用 (~raw+1)/16（如 0xFFF0 为 −1.0℃）"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "490μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "300μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5ms",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "STS8200 用 DIO 板卡跑单总线波形，固定绑定通道 2，代码采用实测稳妥的 70μs 时隙。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "初始化函数 GX1831_DIO_SET 将 DIO 时钟设为 1μs、NRZ（不归零）波形，驱动高/低电平 5.0V/0.0V、比较高/低电平 4.0V/1.0V，并配 SetDelay(2, 0, 1µs, 50ns)",
+        "通道 2 是单总线专用脚，严禁与 I²C 的通道 0/1 混用",
+        "代码里把写 1 定为拉低 5μs+释放 65μs、写 0 定为拉低 60μs+释放 10μs，统一成每隙 70μs 的实测可靠值"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "70μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5.0V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.0V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "4.0V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.0V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "65μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "60μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10μs",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "发完测温命令不能立马读数，看代码时也要分清规格书范围和工程实测值。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "芯片把模拟温度转成数字量需要时间，0x44 之后省掉 10ms 等待直接发 0xBE 只会读出旧值或全 0",
+        "同时要注意课件给的 1~15μs、60~120μs 是芯片允许的合格边界，而代码里的 5μs/65μs、60μs/10μs 是落在该范围内的工程调优值，两者并不矛盾"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "10ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "15μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "120μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "65μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "60μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10μs",
+          "kind": "val"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "特点与业务",
+        "一根线完成通信，时序以 μs 计，读写都按“时隙”组织；空闲为高，主机靠拉低/释放产生复位、写位、读位。",
+        "与 I²C 对比：单总线 LSB 低位先发、写 1 bit 一隙约 60~70μs；I²C 是 MSB 先发、100k 下 1 bit 10μs。",
+        "本课业务：参考温度芯片 GX1831 走单总线读 Ta，待测 GX100 走 I²C 读 T，\\|T−Ta\\| > 1.5℃ 判废片。",
+        "读时隙（课件）",
+        "主机必须先主动拉低 ≥1μs 再释放，从机才输出数据位。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "主机在拉低后约 15μs 采样：总线低=0，高=1。",
+        "单个读时隙总长 ≥60μs，结束后等 t_REC ≥1μs 才能开下一隙。",
+        "写时隙（课件规格表）",
+        "写 0：低电平 60~120μs；写 1：低电平 1~15μs，随即回高。",
+        "从机在主机拉低后 15~60μs 窗口内采样，所以写 1 必须在 15μs 前回高、写 0 必须撑过 60μs。",
+        "t_REC ≥1μs；工程上常把每隙统一成约 60~70μs 简化时序。"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "GX1831 代码实现（代码拆解文）",
+        "DIO 时钟 1μs、通道 2；复位拉低 490μs、释放 300μs 等存在脉冲。",
+        "写 1 = 拉低 5μs + 释放 65μs，写 0 = 拉低 60μs + 释放 10μs，每隙 70μs；与课件规格并列看，是“实测可靠值”不是课件原表。",
+        "指令：0xCC 跳过 ROM，0x44 启动转换，0xBE 读温度；流程 Convert → 等 10ms（文称实测 ≥5ms 即可）→ 读 16 位。",
+        "机台初始化函数 GX1831_DIO_SET（BGS 代码参考，20261029）：通道 2 固定为单总线专用引脚（图面红圈强调，不可与 I2C 的通道 0/1 混淆）；波形 NRZ；SetDelay(2, 0, 1µs, 50ns)；时钟与电平见上（1µs、5.0/0.0V、4.0/1.0V 不重复）；SetDelay 后 3 参物理含义待手册核对。",
+        "温度：位 15 为符号，正温 raw/16，负温 (~raw+1)/16，分辨率 0.0625℃；示例 0x0010=+1.0℃、0xFFF0=−1.0℃。"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "数值",
+          "value": "70μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "15μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "60μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "120μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "490μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "300μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "65μs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "10ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "5ms",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1µs",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "0.0V",
+          "kind": "val"
+        },
+        {
+          "label": "数值",
+          "value": "1.0V",
+          "kind": "val"
+        }
+      ]
+    }
+  ],
+  "testRefs": [],
+  "codeRefs": [],
+  "sourceRefs": [
+    {
+      "path": "src/data/stations.json",
+      "locator": "S20"
+    },
+    {
+      "path": "src/data/stations.json",
+      "locator": "S21"
+    }
+  ]
+}

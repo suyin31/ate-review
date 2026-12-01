@@ -1,0 +1,1577 @@
+[
+  {
+    "term": "128",
+    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块可配乒乓测试",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "100 mA",
+    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块可配乒乓测试",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "5~12 V",
+    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块可配乒乓测试",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "16",
+    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块可配乒乓测试",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "+5 V",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `±15 V`（`500 mA`） · 建议在继电器电源与控制位之间并联反向续流二极管保护触点驱动",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "2 A",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `±15 V`（`500 mA`） · 建议在继电器电源与控制位之间并联反向续流二极管保护触点驱动",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "+12 V",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `±15 V`（`500 mA`） · 建议在继电器电源与控制位之间并联反向续流二极管保护触点驱动",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "500 mA",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `±15 V`（`500 mA`） · 建议在继电器电源与控制位之间并联反向续流二极管保护触点驱动",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "±15 V",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `±15 V`（`500 mA`） · 建议在继电器电源与控制位之间并联反向续流二极管保护触点驱动",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "Init()",
+    "context": "驱动极性 · 控制位输出低电平吸合继电器，输出高电平断开继电器 · `Init()` 后 `128` 位全为 `OFF`（高电平），`+5 V`、`+12 V`、`±15 V` 上电",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "OFF",
+    "context": "驱动极性 · 控制位输出低电平吸合继电器，输出高电平断开继电器 · `Init()` 后 `128` 位全为 `OFF`（高电平），`+5 V`、`+12 V`、`±15 V` 上电",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "10 us",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "100 ns",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "<1.5 V",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "L",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": ">3.5 V",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "H",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "GetBYTEStatus",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "BYTE_1",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "BYTE_32",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "8",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "1",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "0",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetOn",
+    "context": "`SetOn` 与 `SetCBITOn` 的区别",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetCBITOn",
+    "context": "`SetOn` 与 `SetCBITOn` 的区别",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetOn(k1, ..., -1)",
+    "context": "对比维度 · `SetOn(k1, ..., -1)` · `SetCBITOn(nIndex)` / `SetCBITOff(nIndex)`",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetCBITOn(nIndex)",
+    "context": "对比维度 · `SetOn(k1, ..., -1)` · `SetCBITOn(nIndex)` / `SetCBITOff(nIndex)`",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetCBITOff(nIndex)",
+    "context": "对比维度 · `SetOn(k1, ..., -1)` · `SetCBITOn(nIndex)` / `SetCBITOff(nIndex)`",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "-1",
+    "context": "操控粒度 · 变参一次指定任意多位，末尾必须以 `-1` 结束 · 每次调用仅能设置 `1` 个控制位 `nIndex`",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "nIndex",
+    "context": "操控粒度 · 变参一次指定任意多位，末尾必须以 `-1` 结束 · 每次调用仅能设置 `1` 个控制位 `nIndex`",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "NO_SITE",
+    "context": "工位绑定行为 · 有效工位或 `NO_SITE` 吸合，无效工位断开，未绑定位保持原状 · 有效工位或 `NO_SITE` 动作，无效工位或未绑定位保持上一状态",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "3 ms",
+    "context": "切换后等 `3 ms` 与通路互斥",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "StsSetModuleToSite",
+    "context": "工位绑定专用接口：CBIT128 不使用 `StsSetModuleToSite` 或 `STSSetMultiSite`，绑工位须用 `STSCBIT128MultiSiteBind`。",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "STSSetMultiSite",
+    "context": "工位绑定专用接口：CBIT128 不使用 `StsSetModuleToSite` 或 `STSSetMultiSite`，绑工位须用 `STSCBIT128MultiSiteBind`。",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "STSCBIT128MultiSiteBind",
+    "context": "工位绑定专用接口：CBIT128 不使用 `StsSetModuleToSite` 或 `STSSetMultiSite`，绑工位须用 `STSCBIT128MultiSiteBind`。",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "20",
+    "context": "切换等待节拍：控制位电信号虽在 `10 us` / `100 ns` 翻转，机械触点吸合弹跳与板载电容建立更慢，工程节拍统一在切继电器、加激励后延时 `3 ms` 再做 `20` 次平均取样。",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetOn(..., -1)",
+    "context": "通路互斥防冲突：利用 `SetOn(..., -1)` 自动断开未点名控制位的特性，可保证同一时刻仅目标支路闭合，避免多档负载或不同测试通路同时并入短路。",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetOn(K1, K2, -1)",
+    "context": "电容分段切换：LDO 测试板上调 `SetOn(K1, K2, -1)` 为移除电容（用于 `noload` 空载与 `shdn` 关断段防充放电与漏电污染），调 `SetOn(-1)` 为全放开高电平接入电容（用于 `load` 带载段稳环路）。",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "noload",
+    "context": "电容分段切换：LDO 测试板上调 `SetOn(K1, K2, -1)` 为移除电容（用于 `noload` 空载与 `shdn` 关断段防充放电与漏电污染），调 `SetOn(-1)` 为全放开高电平接入电容（用于 `load` 带载段稳环路）。",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "shdn",
+    "context": "电容分段切换：LDO 测试板上调 `SetOn(K1, K2, -1)` 为移除电容（用于 `noload` 空载与 `shdn` 关断段防充放电与漏电污染），调 `SetOn(-1)` 为全放开高电平接入电容（用于 `load` 带载段稳环路）。",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetOn(-1)",
+    "context": "电容分段切换：LDO 测试板上调 `SetOn(K1, K2, -1)` 为移除电容（用于 `noload` 空载与 `shdn` 关断段防充放电与漏电污染），调 `SetOn(-1)` 为全放开高电平接入电容（用于 `load` 带载段稳环路）。",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "load",
+    "context": "电容分段切换：LDO 测试板上调 `SetOn(K1, K2, -1)` 为移除电容（用于 `noload` 空载与 `shdn` 关断段防充放电与漏电污染），调 `SetOn(-1)` 为全放开高电平接入电容（用于 `load` 带载段稳环路）。",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "VIN_H",
+    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "EN",
+    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "2 V",
+    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "VOUT",
+    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "FI 0",
+    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "VIN",
+    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "0.4 V",
+    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "4.0 V",
+    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "1.938 V",
+    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "1.0 V",
+    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "VIN_L",
+    "context": "`VIN_L` · `EN` 固定 `2 V`，`VIN` 从 `4.0 V` 扫回 `0.4 V`，`VOUT` 挂 `FI -1 mA` 放电 · `1.684 V` · 输入回落使 `VOUT` 跌破 `1.0 V` 的关断点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "FI -1 mA",
+    "context": "`VIN_L` · `EN` 固定 `2 V`，`VIN` 从 `4.0 V` 扫回 `0.4 V`，`VOUT` 挂 `FI -1 mA` 放电 · `1.684 V` · 输入回落使 `VOUT` 跌破 `1.0 V` 的关断点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "1.684 V",
+    "context": "`VIN_L` · `EN` 固定 `2 V`，`VIN` 从 `4.0 V` 扫回 `0.4 V`，`VOUT` 挂 `FI -1 mA` 放电 · `1.684 V` · 输入回落使 `VOUT` 跌破 `1.0 V` 的关断点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "VEN_H",
+    "context": "`VEN_H` · `VIN` 固定 `4 V`，`EN` 从 `0 V` 扫到 `2.5 V` · `0.704 V` · 使能上升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "4 V",
+    "context": "`VEN_H` · `VIN` 固定 `4 V`，`EN` 从 `0 V` 扫到 `2.5 V` · `0.704 V` · 使能上升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "0 V",
+    "context": "`VEN_H` · `VIN` 固定 `4 V`，`EN` 从 `0 V` 扫到 `2.5 V` · `0.704 V` · 使能上升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "2.5 V",
+    "context": "`VEN_H` · `VIN` 固定 `4 V`，`EN` 从 `0 V` 扫到 `2.5 V` · `0.704 V` · 使能上升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "0.704 V",
+    "context": "`VEN_H` · `VIN` 固定 `4 V`，`EN` 从 `0 V` 扫到 `2.5 V` · `0.704 V` · 使能上升使 `VOUT` 跨过 `1.0 V` 的开启点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "VEN_L",
+    "context": "`VEN_L` · `VIN` 固定 `4 V`，`EN` 从 `2.0 V` 扫回 `0 V`，`VOUT` 挂 `FI -1 mA` 放电 · `0.583 V` · 使能下降使 `VOUT` 跌破 `1.0 V` 的关断点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "2.0 V",
+    "context": "`VEN_L` · `VIN` 固定 `4 V`，`EN` 从 `2.0 V` 扫回 `0 V`，`VOUT` 挂 `FI -1 mA` 放电 · `0.583 V` · 使能下降使 `VOUT` 跌破 `1.0 V` 的关断点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "0.583 V",
+    "context": "`VEN_L` · `VIN` 固定 `4 V`，`EN` 从 `2.0 V` 扫回 `0 V`，`VOUT` 挂 `FI -1 mA` 放电 · `0.583 V` · 使能下降使 `VOUT` 跌破 `1.0 V` 的关断点",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "TRIG_RESULT",
+    "context": "`TRIG_RESULT` 怎么反查电压",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "200",
+    "context": "触发判据：AWG 扫 `200` 个斜坡点，在 `VOUT` 跨过 `1.0 V` 时锁存硬件触发位置。",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "(int)",
+    "context": "序号查表：`TRIG_RESULT` 返回触发点序号（第几个采样点）而非电压，须用 `(int)` 强转后回 `awg` 数组反查对应电压。",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "awg",
+    "context": "序号查表：`TRIG_RESULT` 返回触发点序号（第几个采样点）而非电压，须用 `(int)` 强转后回 `awg` 数组反查对应电压。",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "Set",
+    "context": "量程同步：每次 `Set` 必须同时给齐电压与电流量程，`AwgLoader` 的量程也须与 `Set` 保持一致。",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "AwgLoader",
+    "context": "量程同步：每次 `Set` 必须同时给齐电压与电流量程，`AwgLoader` 的量程也须与 `Set` 保持一致。",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "FI",
+    "context": "放电符号：STS8200 上 `FI` 为负表示吸收电流，回扫挂 `FI -1e-3`（`-1 mA`）为输出端提供放电通路。",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "FI -1e-3",
+    "context": "放电符号：STS8200 上 `FI` 为负表示吸收电流，回扫挂 `FI -1e-3`（`-1 mA`）为输出端提供放电通路。",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "-1 mA",
+    "context": "放电符号：STS8200 上 `FI` 为负表示吸收电流，回扫挂 `FI -1e-3`（`-1 mA`）为输出端提供放电通路。",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "TRIG_FALLING",
+    "context": "下降回扫使用 `TRIG_FALLING` 属项目扩展写法，原参考文档仅给出上升扫，`TRIG_FALLING` 口径【待确认】。",
+    "moduleId": "b2-8200-uvlo"
+  },
+  {
+    "term": "IN",
+    "context": "`IN` · `1` · `1` · 给调整管和控制电路供电",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "OUT",
+    "context": "`OUT` · `5` · `3` · 向负载提供固定的 `3.3 V` 输出",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "5",
+    "context": "`OUT` · `5` · `3` · 向负载提供固定的 `3.3 V` 输出",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "3",
+    "context": "`OUT` · `5` · `3` · 向负载提供固定的 `3.3 V` 输出",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "3.3 V",
+    "context": "`OUT` · `5` · `3` · 向负载提供固定的 `3.3 V` 输出",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "6",
+    "context": "`EN` · `3` · `6` · 高电平使能，低电平关断",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "GND",
+    "context": "`GND` · `2` · `2` · 电压测量的参考点，也是电流回路的地端",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "2",
+    "context": "`GND` · `2` · `2` · 电压测量的参考点，也是电流回路的地端",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "1 µF",
+    "context": "`IN` 对 `GND` · 就近提供瞬态电流，减小输入端电压波动 · 典型用 `1 µF` 陶瓷电容，靠近输入脚",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "≥0.1 µF",
+    "context": "`OUT` 对 `GND` · 负载突变时缓冲输出电压，并维持反馈环稳定 · 典型用 `1 µF`；工作偏压下有效电容须 `≥0.1 µF`，等效串联电阻须 `<200 mΩ`",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "<200 mΩ",
+    "context": "`OUT` 对 `GND` · 负载突变时缓冲输出电压，并维持反馈环稳定 · 典型用 `1 µF`；工作偏压下有效电容须 `≥0.1 µF`，等效串联电阻须 `<200 mΩ`",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "VIN−VOUT",
+    "context": "输入仍高于欠压门限，但稳压余量不足 · `OUT` 随 `IN` 下降 · PMOS 已充分导通；此时实测 `VIN−VOUT` 约为负载电流乘以导通电阻",
+    "moduleId": "b2-principle"
+  },
+  {
+    "term": "−200 µA",
+    "context": "切离输入、输出电容，从 `IN`、`OUT`、`EN` 逐脚抽取 `−200 µA`，电压钳位设为 `−2 V` · 各脚对地电压，保护通路导通时约 `−0.5 V` · 工程窗口为 `−0.9～−0.2 V`；接近 `0 V` 提示短路，撞钳位提示开路或接触异常",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "−2 V",
+    "context": "切离输入、输出电容，从 `IN`、`OUT`、`EN` 逐脚抽取 `−200 µA`，电压钳位设为 `−2 V` · 各脚对地电压，保护通路导通时约 `−0.5 V` · 工程窗口为 `−0.9～−0.2 V`；接近 `0 V` 提示短路，撞钳位提示开路或接触异常",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "−0.5 V",
+    "context": "切离输入、输出电容，从 `IN`、`OUT`、`EN` 逐脚抽取 `−200 µA`，电压钳位设为 `−2 V` · 各脚对地电压，保护通路导通时约 `−0.5 V` · 工程窗口为 `−0.9～−0.2 V`；接近 `0 V` 提示短路，撞钳位提示开路或接触异常",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "−0.9～−0.2 V",
+    "context": "切离输入、输出电容，从 `IN`、`OUT`、`EN` 逐脚抽取 `−200 µA`，电压钳位设为 `−2 V` · 各脚对地电压，保护通路导通时约 `−0.5 V` · 工程窗口为 `−0.9～−0.2 V`；接近 `0 V` 提示短路，撞钳位提示开路或接触异常",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "VIN=5 V",
+    "context": "空载 · `VIN=5 V`、`EN=2 V`，输出空载 · 上电稳定后切小电流档读输入电流 · 芯片维持稳压所耗电流，上限 `55 µA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "EN=2 V",
+    "context": "空载 · `VIN=5 V`、`EN=2 V`，输出空载 · 上电稳定后切小电流档读输入电流 · 芯片维持稳压所耗电流，上限 `55 µA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "55 µA",
+    "context": "空载 · `VIN=5 V`、`EN=2 V`，输出空载 · 上电稳定后切小电流档读输入电流 · 芯片维持稳压所耗电流，上限 `55 µA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "VIN=3.8 V",
+    "context": "带载 · `VIN=3.8 V`、`EN=2 V`，输出吸收 `300 mA` · 输入电流加上带负号的输出通道电流 · 两者相加扣除了负载耗电；手册仅给典型值 `370 µA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "300 mA",
+    "context": "带载 · `VIN=3.8 V`、`EN=2 V`，输出吸收 `300 mA` · 输入电流加上带负号的输出通道电流 · 两者相加扣除了负载耗电；手册仅给典型值 `370 µA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "370 µA",
+    "context": "带载 · `VIN=3.8 V`、`EN=2 V`，输出吸收 `300 mA` · 输入电流加上带负号的输出通道电流 · 两者相加扣除了负载耗电；手册仅给典型值 `370 µA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "VIN=4 V",
+    "context": "关断 · 切离电容，输出浮空，`EN` 拉低，方案取 `VIN=4 V` · 输入端关断电流 · 在 `−40～85 °C` 下限值为 `≤2 µA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "−40～85 °C",
+    "context": "关断 · 切离电容，输出浮空，`EN` 拉低，方案取 `VIN=4 V` · 输入端关断电流 · 在 `−40～85 °C` 下限值为 `≤2 µA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "≤2 µA",
+    "context": "关断 · 切离电容，输出浮空，`EN` 拉低，方案取 `VIN=4 V` · 输入端关断电流 · 在 `−40～85 °C` 下限值为 `≤2 µA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "10 mA",
+    "context": "输出电压 · 使能，`VIN=3.8 V`，负载 `10 mA` · 稳定后的 `VOUT` · 输出精度范围 `3.234～3.366 V`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "3.234～3.366 V",
+    "context": "输出电压 · 使能，`VIN=3.8 V`，负载 `10 mA` · 稳定后的 `VOUT` · 输出精度范围 `3.234～3.366 V`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "VIN=3.234 V",
+    "context": "压差 · `VIN=3.234 V`，负载 `300 mA` · 用实测 `VIN` 减实测 `VOUT` · 调整管导通压降，上限 `375 mV`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "375 mV",
+    "context": "压差 · `VIN=3.234 V`，负载 `300 mA` · 用实测 `VIN` 减实测 `VOUT` · 调整管导通压降，上限 `375 mV`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "3.8 V",
+    "context": "线性调整率 · T861 流程空载，将 `VIN` 从 `3.8 V` 升至 `5.5 V` · 前一次 `VOUT` 减后一次，保留符号 · 看输入变化引起的输出偏移；手册的 `5 mV` 上限适用于 `10 mA` 负载",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "5.5 V",
+    "context": "线性调整率 · T861 流程空载，将 `VIN` 从 `3.8 V` 升至 `5.5 V` · 前一次 `VOUT` 减后一次，保留符号 · 看输入变化引起的输出偏移；手册的 `5 mV` 上限适用于 `10 mA` 负载",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "5 mV",
+    "context": "线性调整率 · T861 流程空载，将 `VIN` 从 `3.8 V` 升至 `5.5 V` · 前一次 `VOUT` 减后一次，保留符号 · 看输入变化引起的输出偏移；手册的 `5 mV` 上限适用于 `10 mA` 负载",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "15 mV",
+    "context": "负载调整率 · 固定 `VIN=3.8 V`，从空载加到 `300 mA` · 空载 `VOUT` 减带载 `VOUT` · 看加载引起的输出偏移，上限 `15 mV`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "1 mA",
+    "context": "`EN=2 V`，将 `VIN` 从 `0.4 V` 扫到 `4 V` 再回扫，下降时带载 `1 mA` 放电 · `VOUT` 向上、向下跨过 `1 V` 时各自对应的 `VIN` · 两点分别为 UVLO 开启和关断阈值，差值为迟滞；手册上升点仅给典型值 `1.9 V`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "1 V",
+    "context": "`EN=2 V`，将 `VIN` 从 `0.4 V` 扫到 `4 V` 再回扫，下降时带载 `1 mA` 放电 · `VOUT` 向上、向下跨过 `1 V` 时各自对应的 `VIN` · 两点分别为 UVLO 开启和关断阈值，差值为迟滞；手册上升点仅给典型值 `1.9 V`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "1.9 V",
+    "context": "`EN=2 V`，将 `VIN` 从 `0.4 V` 扫到 `4 V` 再回扫，下降时带载 `1 mA` 放电 · `VOUT` 向上、向下跨过 `1 V` 时各自对应的 `VIN` · 两点分别为 UVLO 开启和关断阈值，差值为迟滞；手册上升点仅给典型值 `1.9 V`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "≤0.9 V",
+    "context": "`VIN=4 V`，将 `EN` 从 `0 V` 扫至 `2.5 V`，另从 `2 V` 扫回 `0 V`，下降时带载 `1 mA` · `VOUT` 向上、向下跨过 `1 V` 时各自对应的 `EN` 电压 · 实测开启阈值应 `≤0.9 V`，关断阈值应 `≥0.4 V`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "≥0.4 V",
+    "context": "`VIN=4 V`，将 `EN` 从 `0 V` 扫至 `2.5 V`，另从 `2 V` 扫回 `0 V`，下降时带载 `1 mA` · `VOUT` 向上、向下跨过 `1 V` 时各自对应的 `EN` 电压 · 实测开启阈值应 `≤0.9 V`，关断阈值应 `≥0.4 V`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "0.1 A",
+    "context": "T861 负载扫描 · `VIN=5 V`、`EN=2 V`，从 `0.1 A` 起每步增加 `0.01 A` 吸收电流 · 逐步读输入电流，记录首次满足 `Iin + 0.01 A < 负载设定电流幅值` 的负载设定值 · 此点表明输入电流已跟不上负载设定，用于定位限流拐点",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "0.01 A",
+    "context": "T861 负载扫描 · `VIN=5 V`、`EN=2 V`，从 `0.1 A` 起每步增加 `0.01 A` 吸收电流 · 逐步读输入电流，记录首次满足 `Iin + 0.01 A < 负载设定电流幅值` 的负载设定值 · 此点表明输入电流已跟不上负载设定，用于定位限流拐点",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "Iin + 0.01 A < 负载设定电流幅值",
+    "context": "T861 负载扫描 · `VIN=5 V`、`EN=2 V`，从 `0.1 A` 起每步增加 `0.01 A` 吸收电流 · 逐步读输入电流，记录首次满足 `Iin + 0.01 A < 负载设定电流幅值` 的负载设定值 · 此点表明输入电流已跟不上负载设定，用于定位限流拐点",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "90%",
+    "context": "手册限流规格 · 使输出电压达到额定值的 `90%`，即 `2.97 V` · 该输出电压下的实际输出电流 · 此条件下的限流范围为 `320～860 mA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "2.97 V",
+    "context": "手册限流规格 · 使输出电压达到额定值的 `90%`，即 `2.97 V` · 该输出电压下的实际输出电流 · 此条件下的限流范围为 `320～860 mA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "320～860 mA",
+    "context": "手册限流规格 · 使输出电压达到额定值的 `90%`，即 `2.97 V` · 该输出电压下的实际输出电流 · 此条件下的限流范围为 `320～860 mA`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "5 V",
+    "context": "T861 接入电容，先使时间测量单元就绪，给 `VIN` 加 `5 V`，再将 `EN` 从 `0 V` 拉到 `2 V` · 从 `EN` 上升跨过 `1.0 V` 到 `VOUT` 上升跨过 `1.6 V` 的时间差 · 判断使能后输出建立的快慢，对照历史工程窗口 `70～130 µs`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "1.6 V",
+    "context": "T861 接入电容，先使时间测量单元就绪，给 `VIN` 加 `5 V`，再将 `EN` 从 `0 V` 拉到 `2 V` · 从 `EN` 上升跨过 `1.0 V` 到 `VOUT` 上升跨过 `1.6 V` 的时间差 · 判断使能后输出建立的快慢，对照历史工程窗口 `70～130 µs`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "70～130 µs",
+    "context": "T861 接入电容，先使时间测量单元就绪，给 `VIN` 加 `5 V`，再将 `EN` 从 `0 V` 拉到 `2 V` · 从 `EN` 上升跨过 `1.0 V` 到 `VOUT` 上升跨过 `1.6 V` 的时间差 · 判断使能后输出建立的快慢，对照历史工程窗口 `70～130 µs`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "COUT=1 µF",
+    "context": "手册条件为 `COUT=1 µF`、负载 `300 mA`，使能芯片 · 从使能有效到 `VOUT` 达到 `3.234 V` 的时间 · 此终点对应额定输出的 `98%`，手册仅给典型值 `100 µs`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "3.234 V",
+    "context": "手册条件为 `COUT=1 µF`、负载 `300 mA`，使能芯片 · 从使能有效到 `VOUT` 达到 `3.234 V` 的时间 · 此终点对应额定输出的 `98%`，手册仅给典型值 `100 µs`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "98%",
+    "context": "手册条件为 `COUT=1 µF`、负载 `300 mA`，使能芯片 · 从使能有效到 `VOUT` 达到 `3.234 V` 的时间 · 此终点对应额定输出的 `98%`，手册仅给典型值 `100 µs`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "100 µs",
+    "context": "手册条件为 `COUT=1 µF`、负载 `300 mA`，使能芯片 · 从使能有效到 `VOUT` 达到 `3.234 V` 的时间 · 此终点对应额定输出的 `98%`，手册仅给典型值 `100 µs`",
+    "moduleId": "b2-tests"
+  },
+  {
+    "term": "1 µs",
+    "context": "阶段 · 主机动作（课件/规格） · 采样窗口与响应 · 代码实测值（`1 µs` 时钟）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "≥480 µs",
+    "context": "复位与存在脉冲 · 拉低 `≥480 µs`（交流表 `≥1 ms`）后释放 · 从机拉低 `≤240 µs` 回存在脉冲 · 拉低 `490 µs` + 释放 `300 µs`【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "≥1 ms",
+    "context": "复位与存在脉冲 · 拉低 `≥480 µs`（交流表 `≥1 ms`）后释放 · 从机拉低 `≤240 µs` 回存在脉冲 · 拉低 `490 µs` + 释放 `300 µs`【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "≤240 µs",
+    "context": "复位与存在脉冲 · 拉低 `≥480 µs`（交流表 `≥1 ms`）后释放 · 从机拉低 `≤240 µs` 回存在脉冲 · 拉低 `490 µs` + 释放 `300 µs`【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "490 µs",
+    "context": "复位与存在脉冲 · 拉低 `≥480 µs`（交流表 `≥1 ms`）后释放 · 从机拉低 `≤240 µs` 回存在脉冲 · 拉低 `490 µs` + 释放 `300 µs`【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "300 µs",
+    "context": "复位与存在脉冲 · 拉低 `≥480 µs`（交流表 `≥1 ms`）后释放 · 从机拉低 `≤240 µs` 回存在脉冲 · 拉低 `490 µs` + 释放 `300 µs`【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "60~120 µs",
+    "context": "写 `0` 时隙 · 拉低 `60~120 µs` 后释放回 `Vcc` · 从机在拉低后 `15~60 µs` 采到 `0` · 拉低 `60 µs` + 释放 `10 µs`（共 `70 µs`）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "Vcc",
+    "context": "写 `0` 时隙 · 拉低 `60~120 µs` 后释放回 `Vcc` · 从机在拉低后 `15~60 µs` 采到 `0` · 拉低 `60 µs` + 释放 `10 µs`（共 `70 µs`）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "15~60 µs",
+    "context": "写 `0` 时隙 · 拉低 `60~120 µs` 后释放回 `Vcc` · 从机在拉低后 `15~60 µs` 采到 `0` · 拉低 `60 µs` + 释放 `10 µs`（共 `70 µs`）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "60 µs",
+    "context": "写 `0` 时隙 · 拉低 `60~120 µs` 后释放回 `Vcc` · 从机在拉低后 `15~60 µs` 采到 `0` · 拉低 `60 µs` + 释放 `10 µs`（共 `70 µs`）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "10 µs",
+    "context": "写 `0` 时隙 · 拉低 `60~120 µs` 后释放回 `Vcc` · 从机在拉低后 `15~60 µs` 采到 `0` · 拉低 `60 µs` + 释放 `10 µs`（共 `70 µs`）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "70 µs",
+    "context": "写 `0` 时隙 · 拉低 `60~120 µs` 后释放回 `Vcc` · 从机在拉低后 `15~60 µs` 采到 `0` · 拉低 `60 µs` + 释放 `10 µs`（共 `70 µs`）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "1~15 µs",
+    "context": "写 `1` 时隙 · 拉低 `1~15 µs` 后迅速释放回 `Vcc` · 从机在拉低后 `15~60 µs` 采到 `1` · 拉低 `5 µs` + 释放 `65 µs`（共 `70 µs`）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "5 µs",
+    "context": "写 `1` 时隙 · 拉低 `1~15 µs` 后迅速释放回 `Vcc` · 从机在拉低后 `15~60 µs` 采到 `1` · 拉低 `5 µs` + 释放 `65 µs`（共 `70 µs`）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "65 µs",
+    "context": "写 `1` 时隙 · 拉低 `1~15 µs` 后迅速释放回 `Vcc` · 从机在拉低后 `15~60 µs` 采到 `1` · 拉低 `5 µs` + 释放 `65 µs`（共 `70 µs`）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "≥1 µs",
+    "context": "读 `0` / 读 `1` · 先主动拉低 `≥1 µs` 再释放，总长 `≥60 µs` · 主机自下降沿约 `15 µs` 采样（低 `0` 高 `1`） · 拉低 `1 µs` + 约 `4 µs` 窗 + `delay_us(60)`【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "≥60 µs",
+    "context": "读 `0` / 读 `1` · 先主动拉低 `≥1 µs` 再释放，总长 `≥60 µs` · 主机自下降沿约 `15 µs` 采样（低 `0` 高 `1`） · 拉低 `1 µs` + 约 `4 µs` 窗 + `delay_us(60)`【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "15 µs",
+    "context": "读 `0` / 读 `1` · 先主动拉低 `≥1 µs` 再释放，总长 `≥60 µs` · 主机自下降沿约 `15 µs` 采样（低 `0` 高 `1`） · 拉低 `1 µs` + 约 `4 µs` 窗 + `delay_us(60)`【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "4 µs",
+    "context": "读 `0` / 读 `1` · 先主动拉低 `≥1 µs` 再释放，总长 `≥60 µs` · 主机自下降沿约 `15 µs` 采样（低 `0` 高 `1`） · 拉低 `1 µs` + 约 `4 µs` 窗 + `delay_us(60)`【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "delay_us(60)",
+    "context": "读 `0` / 读 `1` · 先主动拉低 `≥1 µs` 再释放，总长 `≥60 µs` · 主机自下降沿约 `15 µs` 采样（低 `0` 高 `1`） · 拉低 `1 µs` + 约 `4 µs` 窗 + `delay_us(60)`【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "t_REC",
+    "context": "隙间恢复 `t_REC` · 每时隙结束后释放总线保持高电平 · 两次操作间隔 `≥1 µs` 防波形粘连 · 含于每隙释放段（`10 µs` / `65 µs`）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "DQ",
+    "context": "单总线空闲与释放期靠上拉维持高电平 `Vcc`，主机拉低发波形；`DQ` 引脚名与上拉阻值资料未载【待确认】",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "LSB",
+    "context": "收发位序固定 `LSB`（最低位）先发，每写 `1 bit` 占 `60~70 µs`，与 `I2C` 的 `MSB` 先发相反",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "1 bit",
+    "context": "收发位序固定 `LSB`（最低位）先发，每写 `1 bit` 占 `60~70 µs`，与 `I2C` 的 `MSB` 先发相反",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "60~70 µs",
+    "context": "收发位序固定 `LSB`（最低位）先发，每写 `1 bit` 占 `60~70 µs`，与 `I2C` 的 `MSB` 先发相反",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "I2C",
+    "context": "收发位序固定 `LSB`（最低位）先发，每写 `1 bit` 占 `60~70 µs`，与 `I2C` 的 `MSB` 先发相反",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "MSB",
+    "context": "收发位序固定 `LSB`（最低位）先发，每写 `1 bit` 占 `60~70 µs`，与 `I2C` 的 `MSB` 先发相反",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "GX1831_DIO_SET()",
+    "context": "`GX1831_DIO_SET()` 固定绑定 `DIO` 通道 `2`（严禁与 `I2C` 通道 `0`/`1` 混用），采用 `NRZ` 波形",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "DIO",
+    "context": "`GX1831_DIO_SET()` 固定绑定 `DIO` 通道 `2`（严禁与 `I2C` 通道 `0`/`1` 混用），采用 `NRZ` 波形",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "NRZ",
+    "context": "`GX1831_DIO_SET()` 固定绑定 `DIO` 通道 `2`（严禁与 `I2C` 通道 `0`/`1` 混用），采用 `NRZ` 波形",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "SetClockPeriod(1.0e-6f)",
+    "context": "时钟周期设为 `1 µs`（`SetClockPeriod(1.0e-6f)`），驱动电平设 `VIH ≥ 5.0 V`、`VIL ≤ 0.0 V`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "VIH ≥ 5.0 V",
+    "context": "时钟周期设为 `1 µs`（`SetClockPeriod(1.0e-6f)`），驱动电平设 `VIH ≥ 5.0 V`、`VIL ≤ 0.0 V`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "VIL ≤ 0.0 V",
+    "context": "时钟周期设为 `1 µs`（`SetClockPeriod(1.0e-6f)`），驱动电平设 `VIH ≥ 5.0 V`、`VIL ≤ 0.0 V`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "VOH ≥ 4.0 V",
+    "context": "比较阈值设 `VOH ≥ 4.0 V`、`VOL ≤ 1.0 V`，边沿配 `SetDelay(2, 0, 1µs, 50ns)`（后三参含义【待确认】）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "VOL ≤ 1.0 V",
+    "context": "比较阈值设 `VOH ≥ 4.0 V`、`VOL ≤ 1.0 V`，边沿配 `SetDelay(2, 0, 1µs, 50ns)`（后三参含义【待确认】）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "SetDelay(2, 0, 1µs, 50ns)",
+    "context": "比较阈值设 `VOH ≥ 4.0 V`、`VOL ≤ 1.0 V`，边沿配 `SetDelay(2, 0, 1µs, 50ns)`（后三参含义【待确认】）",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "0xCC",
+    "context": "启动温度转换 · `0xCC` → `0x44` · 复位后跳过 `ROM` 并启动转换，接 `delay_ms(10)` · 手册最长 `1.5 ms`，实测 `≥5 ms` 即可",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "0x44",
+    "context": "启动温度转换 · `0xCC` → `0x44` · 复位后跳过 `ROM` 并启动转换，接 `delay_ms(10)` · 手册最长 `1.5 ms`，实测 `≥5 ms` 即可",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "ROM",
+    "context": "启动温度转换 · `0xCC` → `0x44` · 复位后跳过 `ROM` 并启动转换，接 `delay_ms(10)` · 手册最长 `1.5 ms`，实测 `≥5 ms` 即可",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "delay_ms(10)",
+    "context": "启动温度转换 · `0xCC` → `0x44` · 复位后跳过 `ROM` 并启动转换，接 `delay_ms(10)` · 手册最长 `1.5 ms`，实测 `≥5 ms` 即可",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "1.5 ms",
+    "context": "启动温度转换 · `0xCC` → `0x44` · 复位后跳过 `ROM` 并启动转换，接 `delay_ms(10)` · 手册最长 `1.5 ms`，实测 `≥5 ms` 即可",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "≥5 ms",
+    "context": "启动温度转换 · `0xCC` → `0x44` · 复位后跳过 `ROM` 并启动转换，接 `delay_ms(10)` · 手册最长 `1.5 ms`，实测 `≥5 ms` 即可",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "0xBE",
+    "context": "读温度两字节 · `0xCC` → `0xBE` · 复位后连读 `16 bit`，按 `LSB` 左移拼成 `raw` · 未等转换完直读会拿到旧值或 `0x0000`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "16 bit",
+    "context": "读温度两字节 · `0xCC` → `0xBE` · 复位后连读 `16 bit`，按 `LSB` 左移拼成 `raw` · 未等转换完直读会拿到旧值或 `0x0000`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "raw",
+    "context": "读温度两字节 · `0xCC` → `0xBE` · 复位后连读 `16 bit`，按 `LSB` 左移拼成 `raw` · 未等转换完直读会拿到旧值或 `0x0000`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "0x0000",
+    "context": "读温度两字节 · `0xCC` → `0xBE` · 复位后连读 `16 bit`，按 `LSB` 左移拼成 `raw` · 未等转换完直读会拿到旧值或 `0x0000`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "Bit15=0",
+    "context": "正温（`Bit15=0`） · 例 `0x0010` · `raw * 1.0 / 16`（每格分辨率 `0.0625 ℃`） · 换算得 `+1.0 ℃`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "0x0010",
+    "context": "正温（`Bit15=0`） · 例 `0x0010` · `raw * 1.0 / 16`（每格分辨率 `0.0625 ℃`） · 换算得 `+1.0 ℃`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "raw * 1.0 / 16",
+    "context": "正温（`Bit15=0`） · 例 `0x0010` · `raw * 1.0 / 16`（每格分辨率 `0.0625 ℃`） · 换算得 `+1.0 ℃`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "0.0625 ℃",
+    "context": "正温（`Bit15=0`） · 例 `0x0010` · `raw * 1.0 / 16`（每格分辨率 `0.0625 ℃`） · 换算得 `+1.0 ℃`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "+1.0 ℃",
+    "context": "正温（`Bit15=0`） · 例 `0x0010` · `raw * 1.0 / 16`（每格分辨率 `0.0625 ℃`） · 换算得 `+1.0 ℃`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "Bit15=1",
+    "context": "负温（`Bit15=1`） · 例 `0xFFF0` · 补码还原 `-((~raw + 1) * 1.0 / 16)` · 换算得 `-1.0 ℃`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "0xFFF0",
+    "context": "负温（`Bit15=1`） · 例 `0xFFF0` · 补码还原 `-((~raw + 1) * 1.0 / 16)` · 换算得 `-1.0 ℃`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "-((~raw + 1) * 1.0 / 16)",
+    "context": "负温（`Bit15=1`） · 例 `0xFFF0` · 补码还原 `-((~raw + 1) * 1.0 / 16)` · 换算得 `-1.0 ℃`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "-1.0 ℃",
+    "context": "负温（`Bit15=1`） · 例 `0xFFF0` · 补码还原 `-((~raw + 1) * 1.0 / 16)` · 换算得 `-1.0 ℃`",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "I2CReadData(0x91, 0x00, 2)",
+    "context": "成测温差判废 · `I2CReadData(0x91, 0x00, 2)` · 对比 `GX100` 待测温度 `T` 与 `GX1831` 基准 `Ta` · `fabs(T - Ta) > 1.5`（超 `±1.5 ℃`）判废",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "GX100",
+    "context": "成测温差判废 · `I2CReadData(0x91, 0x00, 2)` · 对比 `GX100` 待测温度 `T` 与 `GX1831` 基准 `Ta` · `fabs(T - Ta) > 1.5`（超 `±1.5 ℃`）判废",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "T",
+    "context": "成测温差判废 · `I2CReadData(0x91, 0x00, 2)` · 对比 `GX100` 待测温度 `T` 与 `GX1831` 基准 `Ta` · `fabs(T - Ta) > 1.5`（超 `±1.5 ℃`）判废",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "GX1831",
+    "context": "成测温差判废 · `I2CReadData(0x91, 0x00, 2)` · 对比 `GX100` 待测温度 `T` 与 `GX1831` 基准 `Ta` · `fabs(T - Ta) > 1.5`（超 `±1.5 ℃`）判废",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "Ta",
+    "context": "成测温差判废 · `I2CReadData(0x91, 0x00, 2)` · 对比 `GX100` 待测温度 `T` 与 `GX1831` 基准 `Ta` · `fabs(T - Ta) > 1.5`（超 `±1.5 ℃`）判废",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "fabs(T - Ta) > 1.5",
+    "context": "成测温差判废 · `I2CReadData(0x91, 0x00, 2)` · 对比 `GX100` 待测温度 `T` 与 `GX1831` 基准 `Ta` · `fabs(T - Ta) > 1.5`（超 `±1.5 ℃`）判废",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "±1.5 ℃",
+    "context": "成测温差判废 · `I2CReadData(0x91, 0x00, 2)` · 对比 `GX100` 待测温度 `T` 与 `GX1831` 基准 `Ta` · `fabs(T - Ta) > 1.5`（超 `±1.5 ℃`）判废",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "Bit 15",
+    "context": "拆解原代码缺失 `Bit 15` 符号位分支，测零下温度时必须补上按位取反加 `1` 的补码换算",
+    "moduleId": "b3-chip-1wire"
+  },
+  {
+    "term": "P-MOS",
+    "context": "内部管结构 · 上管 `P-MOS` 接 `VCC`、下管 `N-MOS` 接 `GND`，互补导通 · 无 `P-MOS` 上管，仅保留下管 `N-MOS` 接 `GND`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "VCC",
+    "context": "内部管结构 · 上管 `P-MOS` 接 `VCC`、下管 `N-MOS` 接 `GND`，互补导通 · 无 `P-MOS` 上管，仅保留下管 `N-MOS` 接 `GND`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "N-MOS",
+    "context": "内部管结构 · 上管 `P-MOS` 接 `VCC`、下管 `N-MOS` 接 `GND`，互补导通 · 无 `P-MOS` 上管，仅保留下管 `N-MOS` 接 `GND`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "20 mA",
+    "context": "高低电平机制 · 上管推高、下管挽低，驱动约 `20 mA`【待确认】，边沿 `ns` 级 · 下管导通强拉低；下管关断呈高阻 `Hi-Z`，高电平全靠外接 `Rp` 上拉",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "ns",
+    "context": "高低电平机制 · 上管推高、下管挽低，驱动约 `20 mA`【待确认】，边沿 `ns` 级 · 下管导通强拉低；下管关断呈高阻 `Hi-Z`，高电平全靠外接 `Rp` 上拉",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "Hi-Z",
+    "context": "高低电平机制 · 上管推高、下管挽低，驱动约 `20 mA`【待确认】，边沿 `ns` 级 · 下管导通强拉低；下管关断呈高阻 `Hi-Z`，高电平全靠外接 `Rp` 上拉",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "Rp",
+    "context": "高低电平机制 · 上管推高、下管挽低，驱动约 `20 mA`【待确认】，边沿 `ns` 级 · 下管导通强拉低；下管关断呈高阻 `Hi-Z`，高电平全靠外接 `Rp` 上拉",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "SPI",
+    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "UART TX",
+    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "LED",
+    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "I²C",
+    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "SDA",
+    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "SCL",
+    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "ALERT",
+    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "SMBus",
+    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "1-Wire",
+    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "9",
+    "context": "双向半双工换向：`I²C` 读数据换向、第 `9` 个时钟回 `ACK`（释放 `SDA` 让对方拉低），以及 `1-Wire` 主机拉低 `≥1 µs` 释放后由从机驱动，都靠开漏无冲突交接总线。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "ACK",
+    "context": "双向半双工换向：`I²C` 读数据换向、第 `9` 个时钟回 `ACK`（释放 `SDA` 让对方拉低），以及 `1-Wire` 主机拉低 `≥1 µs` 释放后由从机驱动，都靠开漏无冲突交接总线。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "FT",
+    "context": "跨电源域电平匹配：如 `3.3 V` 控制器引脚兼容 `5 V`（`FT`）时，配开漏并将 `Rp` 接到 `5 V`，释放时即可输出 `5 V` 高电平。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "4.7 kΩ",
+    "context": "成测板卡接线：`GX100` 的 `SCL`、`SDA`、`ALERT` 与 `GX1831` 的 `DQ` 均为开漏脚，方案与手册典型采用 `4.7 kΩ`（成测板 `4.7 kΩ ±1%`）外部上拉；片内 `30~50 kΩ`【待确认】弱上拉抗干扰不足。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "4.7 kΩ ±1%",
+    "context": "成测板卡接线：`GX100` 的 `SCL`、`SDA`、`ALERT` 与 `GX1831` 的 `DQ` 均为开漏脚，方案与手册典型采用 `4.7 kΩ`（成测板 `4.7 kΩ ±1%`）外部上拉；片内 `30~50 kΩ`【待确认】弱上拉抗干扰不足。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "30~50 kΩ",
+    "context": "成测板卡接线：`GX100` 的 `SCL`、`SDA`、`ALERT` 与 `GX1831` 的 `DQ` 均为开漏脚，方案与手册典型采用 `4.7 kΩ`（成测板 `4.7 kΩ ±1%`）外部上拉；片内 `30~50 kΩ`【待确认】弱上拉抗干扰不足。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "Rp × C",
+    "context": "`Rp × C` 决定边沿：上拉太小与太大的代价",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "1 kΩ",
+    "context": "`Rp` 太小（强上拉，如 `1 kΩ`） · 低电平灌电流 `I = VCC / Rp` 大，静态与翻转功耗高 · 下管导通电阻 `R_DS(on)` 分压增大，把 `V_OL` 抬高（如 `0 V` 升至 `0.4 V`） · `V_OL` 逼近或越过 `V_IL` 门限引发低电平误判；`400 kHz` 快速模式常取 `2.2 kΩ`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "I = VCC / Rp",
+    "context": "`Rp` 太小（强上拉，如 `1 kΩ`） · 低电平灌电流 `I = VCC / Rp` 大，静态与翻转功耗高 · 下管导通电阻 `R_DS(on)` 分压增大，把 `V_OL` 抬高（如 `0 V` 升至 `0.4 V`） · `V_OL` 逼近或越过 `V_IL` 门限引发低电平误判；`400 kHz` 快速模式常取 `2.2 kΩ`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "R_DS(on)",
+    "context": "`Rp` 太小（强上拉，如 `1 kΩ`） · 低电平灌电流 `I = VCC / Rp` 大，静态与翻转功耗高 · 下管导通电阻 `R_DS(on)` 分压增大，把 `V_OL` 抬高（如 `0 V` 升至 `0.4 V`） · `V_OL` 逼近或越过 `V_IL` 门限引发低电平误判；`400 kHz` 快速模式常取 `2.2 kΩ`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "V_OL",
+    "context": "`Rp` 太小（强上拉，如 `1 kΩ`） · 低电平灌电流 `I = VCC / Rp` 大，静态与翻转功耗高 · 下管导通电阻 `R_DS(on)` 分压增大，把 `V_OL` 抬高（如 `0 V` 升至 `0.4 V`） · `V_OL` 逼近或越过 `V_IL` 门限引发低电平误判；`400 kHz` 快速模式常取 `2.2 kΩ`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "V_IL",
+    "context": "`Rp` 太小（强上拉，如 `1 kΩ`） · 低电平灌电流 `I = VCC / Rp` 大，静态与翻转功耗高 · 下管导通电阻 `R_DS(on)` 分压增大，把 `V_OL` 抬高（如 `0 V` 升至 `0.4 V`） · `V_OL` 逼近或越过 `V_IL` 门限引发低电平误判；`400 kHz` 快速模式常取 `2.2 kΩ`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "400 kHz",
+    "context": "`Rp` 太小（强上拉，如 `1 kΩ`） · 低电平灌电流 `I = VCC / Rp` 大，静态与翻转功耗高 · 下管导通电阻 `R_DS(on)` 分压增大，把 `V_OL` 抬高（如 `0 V` 升至 `0.4 V`） · `V_OL` 逼近或越过 `V_IL` 门限引发低电平误判；`400 kHz` 快速模式常取 `2.2 kΩ`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "2.2 kΩ",
+    "context": "`Rp` 太小（强上拉，如 `1 kΩ`） · 低电平灌电流 `I = VCC / Rp` 大，静态与翻转功耗高 · 下管导通电阻 `R_DS(on)` 分压增大，把 `V_OL` 抬高（如 `0 V` 升至 `0.4 V`） · `V_OL` 逼近或越过 `V_IL` 门限引发低电平误判；`400 kHz` 快速模式常取 `2.2 kΩ`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "10 kΩ",
+    "context": "`Rp` 适中（如 `4.7 kΩ` / `10 kΩ`） · 灌电流与静态功耗处于芯片承受范围内 · `τ = Rp × C` 满足建立时间，高低电平干净利落 · `I²C` 标准 `100 kHz` 常用 `4.7 kΩ` 或 `10 kΩ`；`GX1831` 单总线外接约 `4.7 kΩ`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "τ = Rp × C",
+    "context": "`Rp` 适中（如 `4.7 kΩ` / `10 kΩ`） · 灌电流与静态功耗处于芯片承受范围内 · `τ = Rp × C` 满足建立时间，高低电平干净利落 · `I²C` 标准 `100 kHz` 常用 `4.7 kΩ` 或 `10 kΩ`；`GX1831` 单总线外接约 `4.7 kΩ`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "100 kHz",
+    "context": "`Rp` 适中（如 `4.7 kΩ` / `10 kΩ`） · 灌电流与静态功耗处于芯片承受范围内 · `τ = Rp × C` 满足建立时间，高低电平干净利落 · `I²C` 标准 `100 kHz` 常用 `4.7 kΩ` 或 `10 kΩ`；`GX1831` 单总线外接约 `4.7 kΩ`",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "100 kΩ",
+    "context": "`Rp` 太大（弱上拉，如 `100 kΩ`） · 拉低期间电流极小、省电 · 释放后靠 `Rp` 给总线寄生电容 `C` 充电慢（`τ = Rp × C` 大），上升沿变圆呈“鲨鱼鳍” · 未升过 `V_IH` 时钟或 `15 µs` 采样窗已到，高电平误读为 `0`；`3.4 MHz` 须换恒流源上拉【待确认】",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "C",
+    "context": "`Rp` 太大（弱上拉，如 `100 kΩ`） · 拉低期间电流极小、省电 · 释放后靠 `Rp` 给总线寄生电容 `C` 充电慢（`τ = Rp × C` 大），上升沿变圆呈“鲨鱼鳍” · 未升过 `V_IH` 时钟或 `15 µs` 采样窗已到，高电平误读为 `0`；`3.4 MHz` 须换恒流源上拉【待确认】",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "V_IH",
+    "context": "`Rp` 太大（弱上拉，如 `100 kΩ`） · 拉低期间电流极小、省电 · 释放后靠 `Rp` 给总线寄生电容 `C` 充电慢（`τ = Rp × C` 大），上升沿变圆呈“鲨鱼鳍” · 未升过 `V_IH` 时钟或 `15 µs` 采样窗已到，高电平误读为 `0`；`3.4 MHz` 须换恒流源上拉【待确认】",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "3.4 MHz",
+    "context": "`Rp` 太大（弱上拉，如 `100 kΩ`） · 拉低期间电流极小、省电 · 释放后靠 `Rp` 给总线寄生电容 `C` 充电慢（`τ = Rp × C` 大），上升沿变圆呈“鲨鱼鳍” · 未升过 `V_IH` 时钟或 `15 µs` 采样窗已到，高电平误读为 `0`；`3.4 MHz` 须换恒流源上拉【待确认】",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "CMOS",
+    "context": "数字输入不识高阻：施密特输入级只把引脚电压与门限比较（`3.3 V` `CMOS` 约 `V_IL ≤ 0.8 V`、`V_IH ≥ 2.0 V`【待确认】），高阻上拉与推挽输出 `1` 均读作 `1`。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "V_IL ≤ 0.8 V",
+    "context": "数字输入不识高阻：施密特输入级只把引脚电压与门限比较（`3.3 V` `CMOS` 约 `V_IL ≤ 0.8 V`、`V_IH ≥ 2.0 V`【待确认】），高阻上拉与推挽输出 `1` 均读作 `1`。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "V_IH ≥ 2.0 V",
+    "context": "数字输入不识高阻：施密特输入级只把引脚电压与门限比较（`3.3 V` `CMOS` 约 `V_IL ≤ 0.8 V`、`V_IH ≥ 2.0 V`【待确认】），高阻上拉与推挽输出 `1` 均读作 `1`。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "ADC",
+    "context": "三态判别靠 `ADC`：纯数字协议靠“空闲上拉为高、只有拉低算主动动作”推定释放；真要物理区分强 `0`、强 `1` 与高阻，需内接 `10~100 kΩ` 上下拉分压并用 `ADC` 读 `1/3~2/3 VCC` 窗口。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "10~100 kΩ",
+    "context": "三态判别靠 `ADC`：纯数字协议靠“空闲上拉为高、只有拉低算主动动作”推定释放；真要物理区分强 `0`、强 `1` 与高阻，需内接 `10~100 kΩ` 上下拉分压并用 `ADC` 读 `1/3~2/3 VCC` 窗口。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "1/3~2/3 VCC",
+    "context": "三态判别靠 `ADC`：纯数字协议靠“空闲上拉为高、只有拉低算主动动作”推定释放；真要物理区分强 `0`、强 `1` 与高阻，需内接 `10~100 kΩ` 上下拉分压并用 `ADC` 读 `1/3~2/3 VCC` 窗口。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "8 bit",
+    "context": "`I²C` 第 `8 bit` 后 `ACK` 尖峰：主机发完第 `8` 位释放 `SDA` 到从机拉低 `ACK` 的短暂间隙里，`Rp` 会把总线拉起一小段回弹尖峰，属正常交接；`Rp` 与 `C` 越小尖峰越窄，测量幅宽【待确认】。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "CC44",
+    "context": "单总线 `CC44` 转换台阶：`GX1831` 收到 `0xCC` + `0x44` 启动转换后短时电流升至 `1.5 mA`，弱上拉压降增大使总线出现被拉低的台阶（复现测试条件【待确认】），厂家要求转换期保持强上拉且禁做其他操作。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "1.5 mA",
+    "context": "单总线 `CC44` 转换台阶：`GX1831` 收到 `0xCC` + `0x44` 启动转换后短时电流升至 `1.5 mA`，弱上拉压降增大使总线出现被拉低的台阶（复现测试条件【待确认】），厂家要求转换期保持强上拉且禁做其他操作。",
+    "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "1~30",
+    "context": "`1~30` · `OS_*` · `-0.9~-0.3 V` 或 `-0.2 V` · 30 根引脚开短路二极管压降（非漏电流）",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "OS_*",
+    "context": "`1~30` · `OS_*` · `-0.9~-0.3 V` 或 `-0.2 V` · 30 根引脚开短路二极管压降（非漏电流）",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "-0.9~-0.3 V",
+    "context": "`1~30` · `OS_*` · `-0.9~-0.3 V` 或 `-0.2 V` · 30 根引脚开短路二极管压降（非漏电流）",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "-0.2 V",
+    "context": "`1~30` · `OS_*` · `-0.9~-0.3 V` 或 `-0.2 V` · 30 根引脚开短路二极管压降（非漏电流）",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "31~35",
+    "context": "`31~35` · `POWER_SHORT_*` · `-100~100 UA` · 5 路电源引脚短路电流筛查",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "POWER_SHORT_*",
+    "context": "`31~35` · `POWER_SHORT_*` · `-100~100 UA` · 5 路电源引脚短路电流筛查",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "-100~100 UA",
+    "context": "`31~35` · `POWER_SHORT_*` · `-100~100 UA` · 5 路电源引脚短路电流筛查",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "36~42",
+    "context": "`36~42` · `VDD_DIG/RF/REG`、`GPIO*` · 电压 `V`、频率 `KHz/MHz` · 核心电源稳压与时钟频率输出校验",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "VDD_DIG/RF/REG",
+    "context": "`36~42` · `VDD_DIG/RF/REG`、`GPIO*` · 电压 `V`、频率 `KHz/MHz` · 核心电源稳压与时钟频率输出校验",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "GPIO*",
+    "context": "`36~42` · `VDD_DIG/RF/REG`、`GPIO*` · 电压 `V`、频率 `KHz/MHz` · 核心电源稳压与时钟频率输出校验",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "V",
+    "context": "`36~42` · `VDD_DIG/RF/REG`、`GPIO*` · 电压 `V`、频率 `KHz/MHz` · 核心电源稳压与时钟频率输出校验",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "KHz/MHz",
+    "context": "`36~42` · `VDD_DIG/RF/REG`、`GPIO*` · 电压 `V`、频率 `KHz/MHz` · 核心电源稳压与时钟频率输出校验",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "43~46",
+    "context": "`43~46` · `VDD_REG`、`DCDC_read_group()`、`PMU_TEST_PAD` · `1.58~1.82 V`、`0/0`、`0.63~1.32 V` · 低压稳压、寄存器回读与 PMU 基准监测",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "VDD_REG",
+    "context": "`43~46` · `VDD_REG`、`DCDC_read_group()`、`PMU_TEST_PAD` · `1.58~1.82 V`、`0/0`、`0.63~1.32 V` · 低压稳压、寄存器回读与 PMU 基准监测",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "DCDC_read_group()",
+    "context": "`43~46` · `VDD_REG`、`DCDC_read_group()`、`PMU_TEST_PAD` · `1.58~1.82 V`、`0/0`、`0.63~1.32 V` · 低压稳压、寄存器回读与 PMU 基准监测",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "PMU_TEST_PAD",
+    "context": "`43~46` · `VDD_REG`、`DCDC_read_group()`、`PMU_TEST_PAD` · `1.58~1.82 V`、`0/0`、`0.63~1.32 V` · 低压稳压、寄存器回读与 PMU 基准监测",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "1.58~1.82 V",
+    "context": "`43~46` · `VDD_REG`、`DCDC_read_group()`、`PMU_TEST_PAD` · `1.58~1.82 V`、`0/0`、`0.63~1.32 V` · 低压稳压、寄存器回读与 PMU 基准监测",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "0/0",
+    "context": "`43~46` · `VDD_REG`、`DCDC_read_group()`、`PMU_TEST_PAD` · `1.58~1.82 V`、`0/0`、`0.63~1.32 V` · 低压稳压、寄存器回读与 PMU 基准监测",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "0.63~1.32 V",
+    "context": "`43~46` · `VDD_REG`、`DCDC_read_group()`、`PMU_TEST_PAD` · `1.58~1.82 V`、`0/0`、`0.63~1.32 V` · 低压稳压、寄存器回读与 PMU 基准监测",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "全批合计",
+    "context": "`全批合计` · `18,141` · `16,375` · `90.27%` · 实测共 `Bin 5~10` 六类不良，讲义 `Bin 4` 系笔误",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "18,141",
+    "context": "`全批合计` · `18,141` · `16,375` · `90.27%` · 实测共 `Bin 5~10` 六类不良，讲义 `Bin 4` 系笔误",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "16,375",
+    "context": "`全批合计` · `18,141` · `16,375` · `90.27%` · 实测共 `Bin 5~10` 六类不良，讲义 `Bin 4` 系笔误",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "90.27%",
+    "context": "`全批合计` · `18,141` · `16,375` · `90.27%` · 实测共 `Bin 5~10` 六类不良，讲义 `Bin 4` 系笔误",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "Bin 5~10",
+    "context": "`全批合计` · `18,141` · `16,375` · `90.27%` · 实测共 `Bin 5~10` 六类不良，讲义 `Bin 4` 系笔误",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "Bin 4",
+    "context": "`全批合计` · `18,141` · `16,375` · `90.27%` · 实测共 `Bin 5~10` 六类不良，讲义 `Bin 4` 系笔误",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "Site 1",
+    "context": "`Site 1` · `2,364` · `1,940` · `82.06%` · 集中 `199/273` 颗 `BIN 10`（占 `72.9%`），优先查探针接触",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "2,364",
+    "context": "`Site 1` · `2,364` · `1,940` · `82.06%` · 集中 `199/273` 颗 `BIN 10`（占 `72.9%`），优先查探针接触",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "1,940",
+    "context": "`Site 1` · `2,364` · `1,940` · `82.06%` · 集中 `199/273` 颗 `BIN 10`（占 `72.9%`），优先查探针接触",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "82.06%",
+    "context": "`Site 1` · `2,364` · `1,940` · `82.06%` · 集中 `199/273` 颗 `BIN 10`（占 `72.9%`），优先查探针接触",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "199/273",
+    "context": "`Site 1` · `2,364` · `1,940` · `82.06%` · 集中 `199/273` 颗 `BIN 10`（占 `72.9%`），优先查探针接触",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "BIN 10",
+    "context": "`Site 1` · `2,364` · `1,940` · `82.06%` · 集中 `199/273` 颗 `BIN 10`（占 `72.9%`），优先查探针接触",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "72.9%",
+    "context": "`Site 1` · `2,364` · `1,940` · `82.06%` · 集中 `199/273` 颗 `BIN 10`（占 `72.9%`），优先查探针接触",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "Site 5",
+    "context": "`Site 5` · `2,333` · `2,019` · `86.54%` · 集中 `141/219` 颗 `BIN 8` 与 `82/283` 颗 `BIN 5`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "2,333",
+    "context": "`Site 5` · `2,333` · `2,019` · `86.54%` · 集中 `141/219` 颗 `BIN 8` 与 `82/283` 颗 `BIN 5`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "2,019",
+    "context": "`Site 5` · `2,333` · `2,019` · `86.54%` · 集中 `141/219` 颗 `BIN 8` 与 `82/283` 颗 `BIN 5`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "86.54%",
+    "context": "`Site 5` · `2,333` · `2,019` · `86.54%` · 集中 `141/219` 颗 `BIN 8` 与 `82/283` 颗 `BIN 5`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "141/219",
+    "context": "`Site 5` · `2,333` · `2,019` · `86.54%` · 集中 `141/219` 颗 `BIN 8` 与 `82/283` 颗 `BIN 5`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "BIN 8",
+    "context": "`Site 5` · `2,333` · `2,019` · `86.54%` · 集中 `141/219` 颗 `BIN 8` 与 `82/283` 颗 `BIN 5`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "82/283",
+    "context": "`Site 5` · `2,333` · `2,019` · `86.54%` · 集中 `141/219` 颗 `BIN 8` 与 `82/283` 颗 `BIN 5`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "BIN 5",
+    "context": "`Site 5` · `2,333` · `2,019` · `86.54%` · 集中 `141/219` 颗 `BIN 8` 与 `82/283` 颗 `BIN 5`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "Site 8",
+    "context": "`Site 8` · `2,354` · `2,080` · `88.36%` · 集中 `161/203` 颗 `BIN 6`，主要死于 `VDD_RF(V)`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "2,354",
+    "context": "`Site 8` · `2,354` · `2,080` · `88.36%` · 集中 `161/203` 颗 `BIN 6`，主要死于 `VDD_RF(V)`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "2,080",
+    "context": "`Site 8` · `2,354` · `2,080` · `88.36%` · 集中 `161/203` 颗 `BIN 6`，主要死于 `VDD_RF(V)`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "88.36%",
+    "context": "`Site 8` · `2,354` · `2,080` · `88.36%` · 集中 `161/203` 颗 `BIN 6`，主要死于 `VDD_RF(V)`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "161/203",
+    "context": "`Site 8` · `2,354` · `2,080` · `88.36%` · 集中 `161/203` 颗 `BIN 6`，主要死于 `VDD_RF(V)`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "BIN 6",
+    "context": "`Site 8` · `2,354` · `2,080` · `88.36%` · 集中 `161/203` 颗 `BIN 6`，主要死于 `VDD_RF(V)`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "VDD_RF(V)",
+    "context": "`Site 8` · `2,354` · `2,080` · `88.36%` · 集中 `161/203` 颗 `BIN 6`，主要死于 `VDD_RF(V)`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "Site 2,3,4,6,7",
+    "context": "`Site 2,3,4,6,7` · `2,212~2,234` · `2,061~2,075` · `92.88%~93.59%` · 5 个正常基线工位，印证异常高度集中于特定 Site",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "2,212~2,234",
+    "context": "`Site 2,3,4,6,7` · `2,212~2,234` · `2,061~2,075` · `92.88%~93.59%` · 5 个正常基线工位，印证异常高度集中于特定 Site",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "2,061~2,075",
+    "context": "`Site 2,3,4,6,7` · `2,212~2,234` · `2,061~2,075` · `92.88%~93.59%` · 5 个正常基线工位，印证异常高度集中于特定 Site",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "92.88%~93.59%",
+    "context": "`Site 2,3,4,6,7` · `2,212~2,234` · `2,061~2,075` · `92.88%~93.59%` · 5 个正常基线工位，印证异常高度集中于特定 Site",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "283",
+    "context": "`BIN 5` · `283`（`SWBin 5`） · `OS_XI_32K_PAD(V)` 低至 `-2.0 V`；含 `50` 颗电源短路 · 引脚接触开路钳位与 `POWER_SHORT_VDD_BAT(UA)` 混装",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "SWBin 5",
+    "context": "`BIN 5` · `283`（`SWBin 5`） · `OS_XI_32K_PAD(V)` 低至 `-2.0 V`；含 `50` 颗电源短路 · 引脚接触开路钳位与 `POWER_SHORT_VDD_BAT(UA)` 混装",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "OS_XI_32K_PAD(V)",
+    "context": "`BIN 5` · `283`（`SWBin 5`） · `OS_XI_32K_PAD(V)` 低至 `-2.0 V`；含 `50` 颗电源短路 · 引脚接触开路钳位与 `POWER_SHORT_VDD_BAT(UA)` 混装",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "-2.0 V",
+    "context": "`BIN 5` · `283`（`SWBin 5`） · `OS_XI_32K_PAD(V)` 低至 `-2.0 V`；含 `50` 颗电源短路 · 引脚接触开路钳位与 `POWER_SHORT_VDD_BAT(UA)` 混装",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "50",
+    "context": "`BIN 5` · `283`（`SWBin 5`） · `OS_XI_32K_PAD(V)` 低至 `-2.0 V`；含 `50` 颗电源短路 · 引脚接触开路钳位与 `POWER_SHORT_VDD_BAT(UA)` 混装",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "POWER_SHORT_VDD_BAT(UA)",
+    "context": "`BIN 5` · `283`（`SWBin 5`） · `OS_XI_32K_PAD(V)` 低至 `-2.0 V`；含 `50` 颗电源短路 · 引脚接触开路钳位与 `POWER_SHORT_VDD_BAT(UA)` 混装",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "BIN 6~8",
+    "context": "`BIN 6~8` · `203` / `153` / `219` · 表内对应直流或频率参数直接超限 · 常规表内实测项硬失效（如 `Site 8` 集中报 `VDD_RF`）",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "203",
+    "context": "`BIN 6~8` · `203` / `153` / `219` · 表内对应直流或频率参数直接超限 · 常规表内实测项硬失效（如 `Site 8` 集中报 `VDD_RF`）",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "153",
+    "context": "`BIN 6~8` · `203` / `153` / `219` · 表内对应直流或频率参数直接超限 · 常规表内实测项硬失效（如 `Site 8` 集中报 `VDD_RF`）",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "219",
+    "context": "`BIN 6~8` · `203` / `153` / `219` · 表内对应直流或频率参数直接超限 · 常规表内实测项硬失效（如 `Site 8` 集中报 `VDD_RF`）",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "VDD_RF",
+    "context": "`BIN 6~8` · `203` / `153` / `219` · 表内对应直流或频率参数直接超限 · 常规表内实测项硬失效（如 `Site 8` 集中报 `VDD_RF`）",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "BIN 9",
+    "context": "`BIN 9` · `635`（`SWBin 10=169, 11=466`） · 第 `1~42` 项全在限内，第 `43~46` 项全部空白缺失 · 第 `42` 与 `43` 项之间未导出测项 Fail 触发停测【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "635",
+    "context": "`BIN 9` · `635`（`SWBin 10=169, 11=466`） · 第 `1~42` 项全在限内，第 `43~46` 项全部空白缺失 · 第 `42` 与 `43` 项之间未导出测项 Fail 触发停测【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "SWBin 10=169, 11=466",
+    "context": "`BIN 9` · `635`（`SWBin 10=169, 11=466`） · 第 `1~42` 项全在限内，第 `43~46` 项全部空白缺失 · 第 `42` 与 `43` 项之间未导出测项 Fail 触发停测【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "1~42",
+    "context": "`BIN 9` · `635`（`SWBin 10=169, 11=466`） · 第 `1~42` 项全在限内，第 `43~46` 项全部空白缺失 · 第 `42` 与 `43` 项之间未导出测项 Fail 触发停测【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "42",
+    "context": "`BIN 9` · `635`（`SWBin 10=169, 11=466`） · 第 `1~42` 项全在限内，第 `43~46` 项全部空白缺失 · 第 `42` 与 `43` 项之间未导出测项 Fail 触发停测【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "43",
+    "context": "`BIN 9` · `635`（`SWBin 10=169, 11=466`） · 第 `1~42` 项全在限内，第 `43~46` 项全部空白缺失 · 第 `42` 与 `43` 项之间未导出测项 Fail 触发停测【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "273",
+    "context": "`BIN 10` · `273`（`SWBin 12=273`） · 全部 `46` 项完整有值且无一超限，`199` 颗聚在 `Site 1` · 第 `46` 项之后未导出测项失效，待查 `BR8052A01` 程序【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "SWBin 12=273",
+    "context": "`BIN 10` · `273`（`SWBin 12=273`） · 全部 `46` 项完整有值且无一超限，`199` 颗聚在 `Site 1` · 第 `46` 项之后未导出测项失效，待查 `BR8052A01` 程序【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "46",
+    "context": "`BIN 10` · `273`（`SWBin 12=273`） · 全部 `46` 项完整有值且无一超限，`199` 颗聚在 `Site 1` · 第 `46` 项之后未导出测项失效，待查 `BR8052A01` 程序【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "199",
+    "context": "`BIN 10` · `273`（`SWBin 12=273`） · 全部 `46` 项完整有值且无一超限，`199` 颗聚在 `Site 1` · 第 `46` 项之后未导出测项失效，待查 `BR8052A01` 程序【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "BR8052A01",
+    "context": "`BIN 10` · `273`（`SWBin 12=273`） · 全部 `46` 项完整有值且无一超限，`199` 颗聚在 `Site 1` · 第 `46` 项之后未导出测项失效，待查 `BR8052A01` 程序【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "BR8052A01.dll.ver",
+    "context": "`BIN 9` 缺后 4 列、`BIN 10` 全列合格却判 Fail，证明 Datalog 未全量导出，须回核 `BR8052A01.dll.ver` 测试流【待确认】",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "Cpk",
+    "context": "算 `Cpk` 与 `3σ` 只能用 `16,375` 颗 PASS 样本；全表普查可见第 `43` 项 `Cpk=1.005`、第 `46` 项 `Cpk=1.054` 均低于 `1.33`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "3σ",
+    "context": "算 `Cpk` 与 `3σ` 只能用 `16,375` 颗 PASS 样本；全表普查可见第 `43` 项 `Cpk=1.005`、第 `46` 项 `Cpk=1.054` 均低于 `1.33`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "Cpk=1.005",
+    "context": "算 `Cpk` 与 `3σ` 只能用 `16,375` 颗 PASS 样本；全表普查可见第 `43` 项 `Cpk=1.005`、第 `46` 项 `Cpk=1.054` 均低于 `1.33`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "Cpk=1.054",
+    "context": "算 `Cpk` 与 `3σ` 只能用 `16,375` 颗 PASS 样本；全表普查可见第 `43` 项 `Cpk=1.005`、第 `46` 项 `Cpk=1.054` 均低于 `1.33`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "1.33",
+    "context": "算 `Cpk` 与 `3σ` 只能用 `16,375` 颗 PASS 样本；全表普查可见第 `43` 项 `Cpk=1.005`、第 `46` 项 `Cpk=1.054` 均低于 `1.33`",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "9,119",
+    "context": "`DCDC_read_group()` 有 `9,119` 颗（`55.69%`）卡在 `2047` 满刻度右截尾，非正态分布不可机械套用 `3σ` 直接删点",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "55.69%",
+    "context": "`DCDC_read_group()` 有 `9,119` 颗（`55.69%`）卡在 `2047` 满刻度右截尾，非正态分布不可机械套用 `3σ` 直接删点",
+    "moduleId": "b5-yield"
+  },
+  {
+    "term": "2047",
+    "context": "`DCDC_read_group()` 有 `9,119` 颗（`55.69%`）卡在 `2047` 满刻度右截尾，非正态分布不可机械套用 `3σ` 直接删点",
+    "moduleId": "b5-yield"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "id": "a-terms",
+  "blockId": "b1",
+  "layer": "chip",
+  "platform": null,
+  "title": "ATE 名词速查",
+  "question": "DUT / SITE / OS / PGS / Bin / Yield 各指什么？",
+  "minutes": 1,
+  "status": "pending",
+  "blocks": [
+    {
+      "type": "takeaway",
+      "tone": "pending",
+      "text": "待从本机知识库补写"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "待从本机知识库补写"
+      ]
+    }
+  ],
+  "testRefs": [],
+  "codeRefs": [],
+  "sourceRefs": []
+}

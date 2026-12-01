@@ -1,0 +1,139 @@
+{
+  "id": "b2-t861-entry",
+  "blockId": "b2",
+  "layer": "platform",
+  "platform": "T861",
+  "title": "从工程入口追到工位结果",
+  "question": "",
+  "minutes": 3,
+  "status": "pending",
+  "blocks": [
+    {
+      "type": "takeaway",
+      "tone": "core",
+      "text": "读测试源码先圈出采样语句，再往回找前面的电路设置。"
+    },
+    {
+      "type": "text",
+      "text": "供电激励走F线，芯片端电压检测走S线，两条线成对配合。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "在TLV70233_T861_1SITE_FT_V1原理图里，输入引脚VIN连接了DVI11_0F和DVI11_0S两条线：后缀F代表Force（施加电压或电流激励的供电线），后缀S代表Sense（专门贴近DUT即被测芯片引脚检测实际电压的反馈线），两者配合才能让芯片端得到准确电压"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "引脚",
+          "value": "VIN",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "不同测试工位对应的板卡资源编号不同，不能直接照抄。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "当前工程里SITE1（1号测试工位）的VIN走的是DVI11板卡资源，但如果切换到另一个SITE（测试工位）或者更换测试板，使用的板卡编号就会变，必须回到LoadBoard V1.3接口表逐一核对通道映射"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "引脚",
+          "value": "VIN",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "T02一次测出空载、带载、关断三种状态下的芯片电流。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "T02电流测试里包含三个关键指标：iq_noload测输出不接负载时的空载静态电流，iq_load测接上负载后的工作电流，ishdn测芯片关闭后的关断电流",
+        "看结果前要先记清EN（使能引脚，控制芯片开启或关断）、输出负载以及输入输出电容各自是怎么接的"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "引脚",
+          "value": "EN",
+          "kind": "pin"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "读测试源码先圈出采样语句，再往回找前面的电路设置。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "阅读T02_CURRENT.CPP时，高效的方法是先把空载、带载、关断三个读数位置圈出来，然后顺着每个读数点往前倒推，看清这一步之前程序给了什么供电、闭合了哪些继电器、挂了什么负载"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "先大量程稳住供电再切小量程测微安级小电流，盯紧采样时机。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "标准测试流程为了平稳上电，会先用较大量程给芯片上电，等电路稳定后再切到适合测小电流的精细档位",
+        "无论切换量程还是切换继电器，都要在代码里看清程序究竟从哪一步开始正式采样读数"
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "怎么读线名",
+        "DVI11_0F 的 F 是 Force，负责施加激励。DVI11_0S 的 S 是 Sense，负责检测 DUT 端的电压。两条线配合使用。",
+        "本项目 SITE1 的 VIN 走 DVI11，另一个 SITE 使用的板卡编号要回到 LoadBoard V1.3 接口表查。",
+        "怎么读 T02",
+        "iq_noload 看空载静态电流，iq_load 看带载条件，ishdn 看关断电流。看读数前记下 EN、输出负载、输入和输出电容的接法。",
+        "这份老师流程先用较大量程上电，稳定后再切到适合小电流的量程。切档和切继电器之后都要留意程序从哪一步开始采样。"
+      ]
+    },
+    {
+      "type": "badges",
+      "items": [
+        {
+          "label": "引脚",
+          "value": "VIN",
+          "kind": "pin"
+        },
+        {
+          "label": "引脚",
+          "value": "EN",
+          "kind": "pin"
+        }
+      ]
+    }
+  ],
+  "testRefs": [],
+  "codeRefs": [],
+  "sourceRefs": [
+    {
+      "path": "src/data/stations.json",
+      "locator": "S23"
+    }
+  ]
+}
