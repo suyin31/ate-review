@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {Bubble,Choices,Circuit,Flow,Scope,Slider,Wire,blue,clay,gray,volts} from './LabKit'
+import {Bubble,Choices,Circuit,Flow,Scope,Slider,Symbol as Sym,Wire,blue,clay,gray,volts} from './LabKit'
 
 function point(vin:number,en:number,load:number,awake:boolean){
   const on=Boolean(en)&&(vin>=1.94||(awake&&vin>=1.78))
@@ -9,6 +9,12 @@ function point(vin:number,en:number,load:number,awake:boolean){
   const iq=on?0.05+0.18*Math.exp(-((vin-3.3-drop)**2)/.12):0
   return {vin,out,on,iq,delivered:on?delivered:0,region:!on?'关断':limit?'限流折返':out<3.3?'压差区':'稳压 CV'}
 }
+
+/* 电路坐标（viewBox 300×180）：主轨 y=50；PMOS 横置于 x=102–138；COUT x=200；ILOAD x=255 */
+const RAIL='M28 84V50H102M138 50H255V77M200 50V81'
+const FLOW='M28 84V50H255V113'
+const Dot=({x,y}:{x:number;y:number})=><circle cx={x} cy={y} r="2.4" fill={blue}/>
+
 export default function LdoDropoutLab(){
   const [en,setEn]=useState(1),[load,setLoad]=useState(100),[auto,setAuto]=useState(0)
   const [vin,setVin]=useState(3.8),[history,setHistory]=useState(()=>[point(3.8,1,100,false)])
@@ -20,15 +26,47 @@ export default function LdoDropoutLab(){
   },[auto])
   useEffect(()=>{setHistory(h=>[...h.slice(-139),point(vin,en,load,h[h.length-1].on)])},[vin,en,load])
   const p=history[history.length-1],color=p.region==='稳压 CV'?blue:p.on?clay:gray
+  const uvlo=Boolean(en)&&!p.on
   const sample=(x:number)=>history[Math.round(x*(history.length-1))]
   const manual=(v:number)=>{setAuto(0);setVin(Math.min(5.5,Math.max(0,Math.round(v*100)/100)))}
-  const path='M24 66H100v-5h48v5h109v28l-5 4 10 6 -10 6 10 6 -5 4v27'
-  return <div className="v-lab"><Circuit title="LDO 调整管、UVLO、输出电容与负载"><Wire d={path} color={color}/><Wire d="M100 74h48m-24 0v26 M202 66v35m-10 0h20m-20 6h20m-10 0v40m-12 0h24 M245 147h24"/>
-    <Flow d={path} current={p.delivered/100}/><text x="12" y="86">VIN</text><text x="98" y="46">PMOS</text><text x="216" y="91">ILOAD</text><text x="42" y="116">EN → UVLO / 基准</text><text x="77" y="139">{p.region}</text>
-    <Bubble x={45} y={35} text={volts(p.vin)}/><Bubble x={223} y={35} text={volts(p.out)} color={color}/></Circuit>
-    <Scope label="参数轨迹 · 上轨 VIN（暖灰）/ VOUT（钢蓝） 0–5.5 V · 下轨 IQ（橙） 0–0.25 mA · 虚线为 UVLO 翻转" levels={[.3]} marks={history.flatMap((v,i)=>i&&v.on!==history[i-1].on?[i/(history.length-1)]:[])} traces={[{token:'--ink-2',at:x=>.35+.65*sample(x).vin/5.5},{token:'--primary',at:x=>.35+.65*sample(x).out/5.5},{token:'--accent',at:x=>sample(x).iq}]}/>
+  return <div className="v-lab">
+    <Circuit title="LDO 调整管、UVLO、输出电容与负载">
+      {/* 主通路：VIN → PMOS → VOUT → COUT / ILOAD，常亮 */}
+      <Wire d={RAIL} active/>
+      <Flow d={FLOW} current={p.delivered/100}/>
+      <Dot x={200} y={50}/><Dot x={170} y={50}/>
+      {/* 栅极驱动与反馈 */}
+      <Wire d="M120 124V72" active={p.on}/>
+      <Wire d="M170 50V160H76V132h12" active={p.on}/>
+      <Wire d="M64 116h24"/>
+      <Wire d="M97 134v10" active={Boolean(en)}/>
+      {/* 元件 */}
+      <path d="M17 95a11 11 0 1 0 22 0a11 11 0 1 0 -22 0M28 88v6M25 91h6M25 100h6" fill="none" stroke={gray} strokeWidth="1.5" strokeLinecap="round"/>
+      <Sym type="gnd" x={28} y={112}/>
+      <g transform="translate(120 58) rotate(-90)"><Sym type="pmos" x={0} y={0}/></g>
+      <Sym type="opamp" x={102} y={124}/>
+      <Sym type="cap" x={200} y={95}/><Sym type="gnd" x={200} y={115}/>
+      <Sym type="resistor" x={255} y={95}/><Sym type="gnd" x={255} y={119}/>
+      {/* 标注 */}
+      <text x="44" y="99" fontSize="11" fill={gray}>VIN</text>
+      <text x="132" y="86" fontSize="11" fill={gray}>PMOS</text>
+      <text x="40" y="120" fontSize="11" fill={gray}>REF</text>
+      <text x="104" y="152" fontSize="11" fill={en?blue:gray}>EN</text>
+      <text x="200" y="140" fontSize="11" textAnchor="middle" fill={gray}>COUT</text>
+      <text x="255" y="140" fontSize="11" textAnchor="middle" fill={gray}>ILOAD</text>
+      <text x="255" y="153" fontSize="10" textAnchor="middle" fill={gray}>{load} mA</text>
+      <text x="222" y="174" fontSize="11" textAnchor="middle" fill={color}>{p.region}</text>
+      {uvlo&&<text x="132" y="112" fontSize="10" fontWeight="600" fill={clay}>UVLO</text>}
+      <Bubble x={56} y={26} text={volts(p.vin)}/>
+      <Bubble x={228} y={26} text={volts(p.out)} color={color}/>
+    </Circuit>
+    <div style={{marginTop:12}}>
+      <Scope label="VIN / VOUT / IQ" levels={[.3]} marks={history.flatMap((v,i)=>i&&v.on!==history[i-1].on?[i/(history.length-1)]:[])} traces={[{token:'--ink-2',at:x=>.35+.65*sample(x).vin/5.5},{token:'--primary',at:x=>.35+.65*sample(x).out/5.5},{token:'--accent',at:x=>sample(x).iq}]}/>
+    </div>
     <span style={{color}}>压差 {volts(vin-p.out)} · 耗散 {((vin-p.out)*p.delivered).toFixed(0)} mW · IQ {p.iq.toFixed(3)} mA</span>
     <Choices label="输入扫描" items={['手动','自动三角波硬扫']} value={auto} change={setAuto}/><Slider label="输入 VIN" min={0} max={5.5} step={.05} value={vin} change={manual} unit="V"/>
     <div className="lab-options">{[-.05,.05].map(d=><button type="button" key={d} onClick={()=>manual(vin+d)}>{d<0?'−':'+'}0.05 V</button>)}</div>
-    <Choices label="使能 EN" items={['0 V','3.8 V']} value={en} change={setEn}/><Slider label="负载 ILOAD" min={0} max={350} step={5} value={load} change={setLoad} unit="mA"/></div>
+    <Choices label="使能 EN" items={['0 V','3.8 V']} value={en} change={setEn}/><Slider label="负载 ILOAD" min={0} max={350} step={5} value={load} change={setLoad} unit="mA"/>
+    <p style={{margin:0,fontSize:12,color:gray}}>上轨 VIN（暖灰）/ VOUT（钢蓝）0–5.5 V · 下轨 IQ（橙）0–0.25 mA · 虚线为 UVLO 翻转</p>
+  </div>
 }
