@@ -1,498 +1,196 @@
 {
   "id": "b2-8200-bringup",
-  "blockId": "b2",
-  "layer": "platform",
-  "platform": "STS8200",
   "title": "首轮实机排障（触发兜底、PGS 空值、工位）",
-  "question": "",
-  "minutes": 14,
+  "question": "首轮上机跑出的空值、假 PASS 和 0.400 各从哪来，怎么改？",
+  "minutes": 6,
   "status": "pending",
   "blocks": [
     {
       "type": "takeaway",
       "tone": "core",
-      "text": "硬件触发抓对了位置，反查数组写串或未触发走容错同样会报出逼真的假数。"
+      "text": "空值、假 PASS、0.400 都出在程序与 PGS 配置，逐项对回代码再判芯片。"
     },
     {
-      "type": "text",
-      "text": "STSAWGRun 的括号参数代表「启动后等几毫秒就放行后续代码」，不是延迟启动时间。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "写 STSAWGRun(1) 时，AWG 波形刚跑 1ms（大约只走到第 4 步）就往下执行读数代码",
-        "下降扫描表 awg_vinl 从 4.0 往 0.4 走，第 4 格 awg_vinl[3] 恰好是 3.946，所以不管怎么改触发阈值，VIN_L 都死死报出 3.946",
-        "改成 STSAWGRun(0) 让程序等整段扫完、测量结束后再读数，VIN_L 就能测出正常的 1.684"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "19 个参数里 6 个无值",
+      "columns": [
         {
-          "label": "数值",
-          "value": "1ms",
-          "kind": "val"
+          "key": "c1",
+          "label": "现象"
         },
         {
-          "label": "标志",
-          "value": "VIN_L",
-          "kind": "flag"
+          "key": "c2",
+          "label": "根因"
+        },
+        {
+          "key": "c3",
+          "label": "怎么改"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`19` 个参数里 `6` 个无值",
+            "c2": "PGS 参数名重复【待确认：重名的是哪几项】",
+            "c3": "PGS 参数名逐个唯一，并与代码 `SetTestResult` 上报的项一一对应【待确认】"
+          }
         }
       ]
     },
     {
       "type": "text",
-      "text": "测使能阈值 VEN_H 和 VEN_L 时，波形加载、通道选择、使能与量程必须处处指向同一个对象。"
+      "caption": "为什么会空",
+      "text": "参数名重复时，结果落不到唯一的参数行上，表里只剩空格【待确认】。"
     },
     {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "VEN 两段长期测不出结果，常见原因是复制 VIN 代码后在 AwgLoader、AwgSelect、STSEnableAWG、STSEnableMeas 和量程五处仍留着 VIN",
-        "把五处全改为 VEN，让 AwgLoader 与 Set 的量程对齐为 FOVI_100MA，反查表换用 awg_venh 与 awg_venl，并在下降段给 VOUT 挂 -1e-3 放电后，VEN_H（0.704）与 VEN_L（0.583）即可一次通过"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "`os_ven` 永远 PASS",
+      "columns": [
         {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
+          "key": "c1",
+          "label": "现象"
         },
         {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
+          "key": "c2",
+          "label": "根因"
         },
         {
-          "label": "标志",
-          "value": "VEN_H",
-          "kind": "flag"
-        },
+          "key": "c3",
+          "label": "怎么改"
+        }
+      ],
+      "rows": [
         {
-          "label": "标志",
-          "value": "VEN_L",
-          "kind": "flag"
+          "cells": {
+            "c1": "`os_ven` 每次都 PASS",
+            "c2": "上限录成了 `+0.2`【待确认】",
+            "c3": "按规格书改回正确上限【待确认：正确值】"
+          }
         }
       ]
     },
     {
       "type": "text",
-      "text": "硬件触发抓对了位置，反查数组写串或未触发走容错同样会报出逼真的假数。"
+      "caption": "为什么永远 PASS",
+      "text": "上限放宽到 `+0.2` 后，短路这类接近 `0 V` 的读数也落进合格窗口，OS 失去判别作用【待确认】。"
     },
     {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "若未触发走到容错分支 Trig_Point=1，会读出 awg_vinh[0] 的首格值 0.400",
-        "若测 VIN_L 时误去上升表 awg_vinh 反查，会报出 2.734——反推对应第 130 步（Trig_Point=130），该步在下降表 vinl 里的真值约 1.666，且 2.734+1.666=4.400 与两张正反表的镜像之和完全吻合，证明硬件触发没问题，把反查数组改回 vinl 后即得实测值 1.684（与 1.666 仅差一格步进），至此四项阈值（含 VIN_H 1.938）全过"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "T04 三处缺陷",
+      "columns": [
         {
-          "label": "标志",
-          "value": "VIN_L",
-          "kind": "flag"
+          "key": "c1",
+          "label": "现象"
         },
         {
-          "label": "标志",
-          "value": "VIN_H",
-          "kind": "flag"
+          "key": "c2",
+          "label": "根因"
+        },
+        {
+          "key": "c3",
+          "label": "怎么改"
+        }
+      ],
+      "rows": [
+        {
+          "cells": {
+            "c1": "`VIN_L` 报假数（同类错读曾报 `2.734`）",
+            "c2": "下降表 `awg_vinl` 没用上，反查走了上升表 `awg_vinh`",
+            "c3": "反查改回 `awg_vinl`，`VIN_L` 实测 `1.684`"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`VEN_H`、`VEN_L` 测不出结果",
+            "c2": "VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN`",
+            "c3": "五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`"
+          }
+        },
+        {
+          "cells": {
+            "c1": "`VIN_H` 读数不对【待确认：具体表现】",
+            "c2": "`VIN_L` 的结果写进了 `VIN_H` 项【待确认】",
+            "c3": "上报项改回 `VIN_L`；终值 `VIN_H` `1.938`、`VIN_L` `1.684`"
+          }
         }
       ]
     },
     {
       "type": "text",
-      "text": "0.000、53.030、1.000e+15 和 450 四种异常各有明确物理含义，关键是钉死输出端初始状态。"
+      "caption": "为什么三处要一起查",
+      "text": "AWG 的数组名、通道对象、方向、量程和上报项必须处处指向同一个对象，错一处就报假数或空值。"
     },
     {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "报 0.000 是因为在 TIME_US 模式下结果本身就是 µs，乘 1e-6 缩没了（应乘 1）",
-        "报 53.030 是空载测量偏小，低于下限 70",
-        "报 1.000e+15 是 QTMU 超时哨兵值，因 VOUT 被 FV 0（强制 0 V 电压）钳死导致停止信号永不触发",
-        "报 450 是 VOUT 悬空受历史残压漂移干扰",
-        "对齐触发电平、事件时序、Connect 位置、SetTimeOut 位置与系数 ×1 五处修复，并在测前给 VOUT 挂 FI 1e-3 小电流负载钉死起跑线，读数便稳定落入 70~130µs 合格窗口"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "四个 `0.400`",
+      "columns": [
         {
-          "label": "数值",
-          "value": "0 V",
-          "kind": "val"
+          "key": "c1",
+          "label": "现象"
         },
         {
-          "label": "数值",
-          "value": "130µs",
-          "kind": "val"
+          "key": "c2",
+          "label": "根因"
         },
         {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
+          "key": "c3",
+          "label": "怎么改"
+        }
+      ],
+      "rows": [
         {
-          "label": "标志",
-          "value": "TIME_US",
-          "kind": "flag"
+          "cells": {
+            "c1": "四项读数都是 `0.400`【待确认：是哪四项】",
+            "c2": "未触发走容错分支，`Trig_Point=1` 读出 `awg_vinh[0]` 首格 `0.400`",
+            "c3": "先查读数时机（`STSAWGRun(0)`）、通道对象和反查数组，触发成功后再看读数"
+          }
         }
       ]
     },
     {
       "type": "text",
-      "text": "一个多余的逗号就能引发「编译失败删旧库 → 界面加载失败」的连环停摆。"
+      "caption": "为什么 `0.400` 不是测量值",
+      "text": "`0.400` 是扫描表起点，读数等于首格就说明触发没中，这是兜底值，不是芯片的阈值。"
     },
     {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "代码里多写尾随逗号会触发编译错误 C2059，而点 Rebuild（重新生成）会先删掉旧 DLL（动态链接库，测试软件调用的程序文件），编译失败后目录里空无一物",
-        "此时运行 Testui（机台测试界面）就会报 Load dll fail[7e]，对应 Win32 错误 126（找不到指定模块），并非机台或芯片故障"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "T04：STSAWGRun 的参数是“多久放行”，不是“延迟多久开始”",
-        "STSAWGRun(1) 表示启动后只等 1ms 就放行后续代码，此时波形才走到第 4 步左右，读到的永远是第 4 步。",
-        "下降表 awg_vinl 从 4.0 往 0.4 走，第 4 格 awg_vinl\\[3\\] 正好是 3.946，所以 VIN_L 每次都报 3.946，怎么改阈值都不动。",
-        "改成 STSAWGRun(0)，等整段扫完、测量完成再读数，VIN_L 读到 1.684，正常。调试时填 0 最稳。",
-        "T04：VEN 两段的对象错位，错一处就全灭",
-        "VEN_H、VEN_L 长期无结果，根因是五处地方还写着 VIN：AwgLoader、AwgSelect、STSEnableAWG、STSEnableMeas、量程。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "修复是五处全换成 VEN，量程与 Set 对齐（FOVI_100MA），反查表换成 awg_venh、awg_venl，下降段 VOUT 给 -1e-3 放电。",
-        "改完 VEN_H 0.704、VEN_L 0.583，全过。AWG 的数组名、通道对象、方向、量程必须处处同一个。",
-        "T04：反查数组错读，触发点对了也会报假数",
-        "触发未中走容错时报 0.400，那是 Trig_Point=1 读到的 awg_vinh\\[0\\]，不是真测量。",
-        "一度报 2.734 时，由 awg_vinh 索引反推 Trig_Point=130，该步 vinl 真值约 1.666，且 2.734+1.666=4.400 与两表镜像和分毫不差，证明触发点与 Trig 电平都没问题，只剩反查一行。",
-        "把反查改成 vinl 后，VIN_L 实测 1.684，与反推的 1.666 仅差一格步进。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "T06：四种结果轮着来，根因是起跑线没钉死",
-        "0.000：结果系数写成 ×1e-6 是错的，TIME_US 配置下 GetMeasureResult 返回即 µs，应 ×1。",
-        "53.030：不带负载读数偏小，低于限值下限 70，老师注释也写明不带负载数据偏小、逼近下限。",
-        "1.000e+15：QTMU 超时哨兵值，意思是 stop 信号一直没来；当时 VOUT 被 FV 0 钳住，stop 永不触发。",
-        "450：VOUT 悬空，残压随历史漂移，捕获到了但口径不对。结案是测前给 VOUT 挂 FI 1e-3 小负载，把起跑线钉死，读数稳定落入 70~130µs 窗口。",
-        "DLL 事故链：一个逗号能让整个程序跑不起来"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "代码尾随逗号导致编译错误 C2059，Rebuild 会先删旧 DLL，生成失败后文件夹里就没有 DLL。",
-        "接着 Testui 报 Load dll fail\\[7e\\]，即 Win32 错误 126，意思是加载 DLL 失败，不是测试项本身的问题。",
-        "习惯是先关 Testui 再改码、再生成，能跑通的版本先留底，不要在唯一副本上连环改。"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
+      "type": "table",
+      "caption": "单工位与双工位不一致",
+      "columns": [
         {
-          "label": "数值",
-          "value": "1ms",
-          "kind": "val"
+          "key": "c1",
+          "label": "现象"
         },
         {
-          "label": "数值",
-          "value": "130µs",
-          "kind": "val"
+          "key": "c2",
+          "label": "根因"
         },
         {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
+          "key": "c3",
+          "label": "怎么改"
+        }
+      ],
+      "rows": [
         {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_L",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_L",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "TIME_US",
-          "kind": "flag"
+          "cells": {
+            "c1": "PGS `SiteCnt: 1`，代码 `SITENUM 2`",
+            "c2": "PGS 按单工位，代码与 `HardwareCfg`（配 `SITE_1`/`SITE_2`）按双工位",
+            "c3": "两边对齐；全通版用 `SITENUM = 2`，PGS 相应改为 `2`【待确认】"
+          }
         }
       ]
     },
     {
       "type": "text",
-      "text": "全通版代码采用双工位并行（SITENUM = 2），从 T01 到 T07 覆盖开短路、直交流参数与动态测试，每项都有实测核准的典型值。"
+      "caption": "为什么工位数要对齐",
+      "text": "代码按两个工位出结果，PGS 只开一个工位时，第二工位的结果没有落脚处【待确认】。"
     },
     {
       "type": "list",
+      "caption": "证据边界",
       "ordered": false,
       "items": [
-        "硬件配置（HardWareCfg）中，FPVI10 的 SITE_1 绑通道 0、1，SITE_2 绑通道 2、3",
-        "FOVI 的 SITE_1 绑通道 0，SITE_2 绑通道 8",
-        "七项全通分布为：T01 与 T07 测 OS（开短路）",
-        "T02 测静态电流（实测 iq_noload 约 35 µA、iq_load 324~345 µA、iq_shdn 0.9 µA）",
-        "T03 测稳压与调整率（VOUT1 3.300、压差 VDROPOUT 204.318 mV、线性调整率 LNR 0.019~0.057 mV、负载调整率 LDR 13.4~13.9）",
-        "T04 测 UVLO 欠压锁定阈值（VIN_H 1.938、VIN_L 1.684、VEN_H 0.704、VEN_L 0.583）"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "T05 测限流（LIMIT 为 510 / 590，PASS）",
-        "T06 测启动时间（TSTARTUP 落入 70~130 µs 窗口）"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "35 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "345 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.9 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "130 µs",
-          "kind": "val"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_L",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_L",
-          "kind": "flag"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "每次设条件都要同时给齐电压与电流量程，抽流负载统一用负号，且每次切换加压或加流模式后必须重设钳位。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "调 Set 时电压量程和电流量程缺一不可，AwgLoader 的量程也要和 Set 保持一致",
-        "8200 上 FI 为负表示吸收电流当负载（不可照搬 T861 约定），如 T03、T05 抽流写 -300e-3，T04 上升扫 VOUT 用 FI 0、下降扫用 FI -1e-3 提供放电通路，T02 的 iq_load 把 VIN 与 VOUT 读数直接相加也是靠 VOUT 读数为负",
-        "另外，钳位（保护芯片的限幅值）按满量程百分比设定，一旦切换 FV（加电压）/ FI（加电流）模式就会清空原设定并自动还原为 100%，换模式后务必重设"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "多工位触发测量要放在循环外统一执行，QTMU 要先完成连线和超时武装再拉使能，外围电容则按空载和带载分段切继电器。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "双工位并行时，MeasureVI 必须放在工位循环之外触发一次，循环内只做 GetMeasResult 读数与 SetTestResult 上报",
-        "QTMU 严格遵守“配置 → Connect → SetSinglePulseMeas → SetTimeOut → 拉 EN → SinglePlsMeas”，确保 Connect 在配置之后、SetTimeOut 在 SetSinglePulseMeas 之后，全部武装好再拉高 EN",
-        "板载电容按测试段切换：在这块测试板上，调 SetOn(K1, K2, -1) 为移除电容，调 SetOn(-1) 为接入电容",
-        "noload（空载）与 shdn（关断）段不带电容，load（带载）段接入电容"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "原始读数默认是伏特和安培，上报前要按分项要求乘上 1e3 或 1e6 换算单位，每段测完还要归零、断继电器并按规程改码。"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "上报系数规则：os 乘 1 直接报电压",
-        "iq 乘 1e6 把安培（A）换成微安（µA）",
-        "VDROPOUT、LNR、LDR 乘 1e3 把伏特（V）换成毫伏（mV）",
-        "LIMIT 乘 1e3 把安培换成毫安（mA）",
-        "其余如 VOUT1、T04 四个阈值、单位已是 µs 的 T06 启动时间均乘 1",
-        "收尾习惯上，每段结束先归零、继电器关断（OFF），QTMU 用完调 Disconnect 免得通道互扰"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "改代码前先关 TestUI，改完再开起来跑，防止跑旧程序（注：终版 T03 的 LDR 有一处 risingTime 误写为 0.2e3，应为 0.2e-3，虽不影响通过但可顺手修正）"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "全通样貌",
-        "SITENUM = 2，双工位并行；HardWareCfg 里 FPVI10 的 SITE_1 绑 0、1，SITE_2 绑 2、3，FOVI 的 SITE_1 绑 0，SITE_2 绑 8。",
-        "T01–T07 全部通过：T01 / T07 为 OS，T02 为电流，T03 为电压，T04 为 UVLO 阈值，T05 为限流，T06 为启动时间。",
-        "实测终值：T02 的 iq_noload 约 35 µA、iq_load 324~345 µA、iq_shdn 0.9 µA；T03 的 VOUT1 3.300、VDROPOUT 204.318 mV、LNR 0.019~0.057 mV、LDR 13.4~13.9；T04 的 VIN_H 1.938、VIN_L 1.684、VEN_H 0.704、VEN_L 0.583；T05 的 LIMIT 为 510 / 590，PASS；T06 的 TSTARTUP 落入 70~130 µs 窗口。",
-        "量程跟随 Set 与符号",
-        "每次 Set 都要同时给电压量程和电流量程，AwgLoader 的量程也要与 Set 一致，不能只给一个。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "FI 为负表示吸收 / 负载：VOUT 抽流写负值，如 T03、T05 里的 -300e-3；T861 的符号约定不可照搬。",
-        "T04 UVLO 用同一套符号：上升扫 VOUT 用 FI 0，下降扫用 FI -1e-3 给放电通路；T02 的 iq_load 把 VIN 与 VOUT 读数相加，也靠 VOUT 读数为负。",
-        "钳位是满量程百分比，且切 FV / FI 模式会清掉钳位设定，自动还原 100%，换模式后要重设。",
-        "时序与电容切换",
-        "QTMU 顺序：配置 → Connect → SetSinglePulseMeas → SetTimeOut → 拉 EN → SinglePlsMeas；Connect 在配置之后，SetTimeOut 在 SetSinglePulseMeas 之后，武装完成后再拉 EN。",
-        "MeasureVI 放在工位循环之外，循环内只做 GetMeasResult 读数与 SetTestResult 上报。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "电容按段切换：本板 SetOn(K1, K2, -1) 为移除、SetOn(-1) 为接入；noload 与 shdn 段不带电容，load 段带电容。",
-        "系数换算",
-        "os × 1，直接报电压；iq × 1e6，把安培换成微安；VDROPOUT、LNR、LDR × 1e3，把伏特换成毫伏。",
-        "LIMIT × 1e3，把安培换成毫安；其余 × 1，如 VOUT1、T04 的四个阈值、T06 的启动时间（单位已为 µs）。",
-        "收尾习惯与小瑕疵",
-        "每段结束先归零、继电器 OFF，QTMU 用完要 Disconnect，避免通道互相干扰。"
-      ]
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "先关 TestUI 再改码，改完再跑，否则可能跑的还是旧程序。",
-        "小瑕疵：T03 的 LDR 一行 risingTime 误写为 0.2e3，应为 0.2e-3，不影响通过，改时顺手修正即可。"
-      ]
-    },
-    {
-      "type": "badges",
-      "items": [
-        {
-          "label": "数值",
-          "value": "35 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "345 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "0.9 µA",
-          "kind": "val"
-        },
-        {
-          "label": "数值",
-          "value": "130 µs",
-          "kind": "val"
-        },
-        {
-          "label": "引脚",
-          "value": "VOUT",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "VIN",
-          "kind": "pin"
-        },
-        {
-          "label": "引脚",
-          "value": "EN",
-          "kind": "pin"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VIN_L",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_H",
-          "kind": "flag"
-        },
-        {
-          "label": "标志",
-          "value": "VEN_L",
-          "kind": "flag"
-        }
+        "以上是首轮实机观测，上机不等于七项验证通过",
+        "机台工程的板卡对象名、通道号、SDK 版本仍缺，相关写法只算历史推导"
       ]
     }
   ],
@@ -500,12 +198,13 @@
   "codeRefs": [],
   "sourceRefs": [
     {
-      "path": "src/data/stations.json",
-      "locator": "S10"
+      "path": "src/data/stations.json"
     },
     {
-      "path": "src/data/stations.json",
-      "locator": "S16"
+      "path": "30_学习与记忆/11_进度与掌握度.md"
     }
-  ]
+  ],
+  "blockId": "b2",
+  "layer": "platform",
+  "platform": "STS8200"
 }

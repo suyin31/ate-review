@@ -1,5 +1,190 @@
 [
   {
+    "term": "19",
+    "context": "`19` 个参数里 `6` 个无值 · PGS 参数名重复【待确认：重名的是哪几项】 · PGS 参数名逐个唯一，并与代码 `SetTestResult` 上报的项一一对应【待确认】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "6",
+    "context": "`19` 个参数里 `6` 个无值 · PGS 参数名重复【待确认：重名的是哪几项】 · PGS 参数名逐个唯一，并与代码 `SetTestResult` 上报的项一一对应【待确认】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "SetTestResult",
+    "context": "`19` 个参数里 `6` 个无值 · PGS 参数名重复【待确认：重名的是哪几项】 · PGS 参数名逐个唯一，并与代码 `SetTestResult` 上报的项一一对应【待确认】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "os_ven",
+    "context": "`os_ven` 永远 PASS",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "+0.2",
+    "context": "`os_ven` 每次都 PASS · 上限录成了 `+0.2`【待确认】 · 按规格书改回正确上限【待确认：正确值】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "0 V",
+    "context": "上限放宽到 `+0.2` 后，短路这类接近 `0 V` 的读数也落进合格窗口，OS 失去判别作用【待确认】。",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "VIN_L",
+    "context": "`VIN_L` 报假数（同类错读曾报 `2.734`） · 下降表 `awg_vinl` 没用上，反查走了上升表 `awg_vinh` · 反查改回 `awg_vinl`，`VIN_L` 实测 `1.684`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "2.734",
+    "context": "`VIN_L` 报假数（同类错读曾报 `2.734`） · 下降表 `awg_vinl` 没用上，反查走了上升表 `awg_vinh` · 反查改回 `awg_vinl`，`VIN_L` 实测 `1.684`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "awg_vinl",
+    "context": "`VIN_L` 报假数（同类错读曾报 `2.734`） · 下降表 `awg_vinl` 没用上，反查走了上升表 `awg_vinh` · 反查改回 `awg_vinl`，`VIN_L` 实测 `1.684`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "awg_vinh",
+    "context": "`VIN_L` 报假数（同类错读曾报 `2.734`） · 下降表 `awg_vinl` 没用上，反查走了上升表 `awg_vinh` · 反查改回 `awg_vinl`，`VIN_L` 实测 `1.684`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "1.684",
+    "context": "`VIN_L` 报假数（同类错读曾报 `2.734`） · 下降表 `awg_vinl` 没用上，反查走了上升表 `awg_vinh` · 反查改回 `awg_vinl`，`VIN_L` 实测 `1.684`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "VEN_H",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "VEN_L",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "VIN",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "AwgLoader",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "AwgSelect",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "STSEnableAWG",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "STSEnableMeas",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "VEN",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "FOVI_100MA",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "awg_venh",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "awg_venl",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "0.704",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "0.583",
+    "context": "`VEN_H`、`VEN_L` 测不出结果 · VEN 斜坡装到了 `VIN` 上：`AwgLoader`、`AwgSelect`、`STSEnableAWG`、`STSEnableMeas`、量程五处仍写 `VIN` · 五处改 `VEN`，量程对齐 `FOVI_100MA`，反查用 `awg_venh`、`awg_venl`；实测 `0.704`、`0.583`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "VIN_H",
+    "context": "`VIN_H` 读数不对【待确认：具体表现】 · `VIN_L` 的结果写进了 `VIN_H` 项【待确认】 · 上报项改回 `VIN_L`；终值 `VIN_H` `1.938`、`VIN_L` `1.684`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "1.938",
+    "context": "`VIN_H` 读数不对【待确认：具体表现】 · `VIN_L` 的结果写进了 `VIN_H` 项【待确认】 · 上报项改回 `VIN_L`；终值 `VIN_H` `1.938`、`VIN_L` `1.684`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "0.400",
+    "context": "四个 `0.400`",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "Trig_Point=1",
+    "context": "四项读数都是 `0.400`【待确认：是哪四项】 · 未触发走容错分支，`Trig_Point=1` 读出 `awg_vinh[0]` 首格 `0.400` · 先查读数时机（`STSAWGRun(0)`）、通道对象和反查数组，触发成功后再看读数",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "awg_vinh[0]",
+    "context": "四项读数都是 `0.400`【待确认：是哪四项】 · 未触发走容错分支，`Trig_Point=1` 读出 `awg_vinh[0]` 首格 `0.400` · 先查读数时机（`STSAWGRun(0)`）、通道对象和反查数组，触发成功后再看读数",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "STSAWGRun(0)",
+    "context": "四项读数都是 `0.400`【待确认：是哪四项】 · 未触发走容错分支，`Trig_Point=1` 读出 `awg_vinh[0]` 首格 `0.400` · 先查读数时机（`STSAWGRun(0)`）、通道对象和反查数组，触发成功后再看读数",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "SiteCnt: 1",
+    "context": "PGS `SiteCnt: 1`，代码 `SITENUM 2` · PGS 按单工位，代码与 `HardwareCfg`（配 `SITE_1`/`SITE_2`）按双工位 · 两边对齐；全通版用 `SITENUM = 2`，PGS 相应改为 `2`【待确认】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "SITENUM 2",
+    "context": "PGS `SiteCnt: 1`，代码 `SITENUM 2` · PGS 按单工位，代码与 `HardwareCfg`（配 `SITE_1`/`SITE_2`）按双工位 · 两边对齐；全通版用 `SITENUM = 2`，PGS 相应改为 `2`【待确认】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "HardwareCfg",
+    "context": "PGS `SiteCnt: 1`，代码 `SITENUM 2` · PGS 按单工位，代码与 `HardwareCfg`（配 `SITE_1`/`SITE_2`）按双工位 · 两边对齐；全通版用 `SITENUM = 2`，PGS 相应改为 `2`【待确认】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "SITE_1",
+    "context": "PGS `SiteCnt: 1`，代码 `SITENUM 2` · PGS 按单工位，代码与 `HardwareCfg`（配 `SITE_1`/`SITE_2`）按双工位 · 两边对齐；全通版用 `SITENUM = 2`，PGS 相应改为 `2`【待确认】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "SITE_2",
+    "context": "PGS `SiteCnt: 1`，代码 `SITENUM 2` · PGS 按单工位，代码与 `HardwareCfg`（配 `SITE_1`/`SITE_2`）按双工位 · 两边对齐；全通版用 `SITENUM = 2`，PGS 相应改为 `2`【待确认】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "SITENUM = 2",
+    "context": "PGS `SiteCnt: 1`，代码 `SITENUM 2` · PGS 按单工位，代码与 `HardwareCfg`（配 `SITE_1`/`SITE_2`）按双工位 · 两边对齐；全通版用 `SITENUM = 2`，PGS 相应改为 `2`【待确认】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
+    "term": "2",
+    "context": "PGS `SiteCnt: 1`，代码 `SITENUM 2` · PGS 按单工位，代码与 `HardwareCfg`（配 `SITE_1`/`SITE_2`）按双工位 · 两边对齐；全通版用 `SITENUM = 2`，PGS 相应改为 `2`【待确认】",
+    "moduleId": "b2-8200-bringup"
+  },
+  {
     "term": "128",
     "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块支持 `StationA`/`StationB` 乒乓测试",
     "moduleId": "b2-8200-cbit"
@@ -225,11 +410,6 @@
     "moduleId": "b2-8200-cbit"
   },
   {
-    "term": "VIN_H",
-    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
     "term": "EN",
     "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
     "moduleId": "b2-8200-uvlo"
@@ -246,11 +426,6 @@
   },
   {
     "term": "FI 0",
-    "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
-    "term": "VIN",
     "context": "`VIN_H` · `EN` 固定 `2 V`，`VOUT` 挂 `FI 0`，`VIN` 从 `0.4 V` 扫到 `4.0 V` · `1.938 V` · 输入爬升使 `VOUT` 跨过 `1.0 V` 的开启点",
     "moduleId": "b2-8200-uvlo"
   },
@@ -275,11 +450,6 @@
     "moduleId": "b2-8200-uvlo"
   },
   {
-    "term": "VIN_L",
-    "context": "`VIN_L` · `EN` 固定 `2 V`，`VIN` 从 `4.0 V` 扫回 `0.4 V`，`VOUT` 挂 `FI -1 mA` 放电 · `1.684 V` · 输入回落使 `VOUT` 跌破 `1.0 V` 的关断点",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
     "term": "FI -1 mA",
     "context": "`VIN_L` · `EN` 固定 `2 V`，`VIN` 从 `4.0 V` 扫回 `0.4 V`，`VOUT` 挂 `FI -1 mA` 放电 · `1.684 V` · 输入回落使 `VOUT` 跌破 `1.0 V` 的关断点",
     "moduleId": "b2-8200-uvlo"
@@ -290,17 +460,7 @@
     "moduleId": "b2-8200-uvlo"
   },
   {
-    "term": "VEN_H",
-    "context": "`VEN_H` · `VIN` 固定 `4 V`，`EN` 从 `0 V` 扫到 `2.5 V` · `0.704 V` · 使能上升使 `VOUT` 跨过 `1.0 V` 的开启点",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
     "term": "4 V",
-    "context": "`VEN_H` · `VIN` 固定 `4 V`，`EN` 从 `0 V` 扫到 `2.5 V` · `0.704 V` · 使能上升使 `VOUT` 跨过 `1.0 V` 的开启点",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
-    "term": "0 V",
     "context": "`VEN_H` · `VIN` 固定 `4 V`，`EN` 从 `0 V` 扫到 `2.5 V` · `0.704 V` · 使能上升使 `VOUT` 跨过 `1.0 V` 的开启点",
     "moduleId": "b2-8200-uvlo"
   },
@@ -312,11 +472,6 @@
   {
     "term": "0.704 V",
     "context": "`VEN_H` · `VIN` 固定 `4 V`，`EN` 从 `0 V` 扫到 `2.5 V` · `0.704 V` · 使能上升使 `VOUT` 跨过 `1.0 V` 的开启点",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
-    "term": "VEN_L",
-    "context": "`VEN_L` · `VIN` 固定 `4 V`，`EN` 从 `2.0 V` 扫回 `0 V`，`VOUT` 挂 `FI -1 mA` 放电 · `0.583 V` · 使能下降使 `VOUT` 跌破 `1.0 V` 的关断点",
     "moduleId": "b2-8200-uvlo"
   },
   {
@@ -351,11 +506,6 @@
   },
   {
     "term": "Set",
-    "context": "量程同步：每次 `Set` 必须同时给齐电压与电流量程，`AwgLoader` 的量程也须与 `Set` 保持一致。",
-    "moduleId": "b2-8200-uvlo"
-  },
-  {
-    "term": "AwgLoader",
     "context": "量程同步：每次 `Set` 必须同时给齐电压与电流量程，`AwgLoader` 的量程也须与 `Set` 保持一致。",
     "moduleId": "b2-8200-uvlo"
   },
@@ -405,17 +555,7 @@
     "moduleId": "b2-principle"
   },
   {
-    "term": "6",
-    "context": "`EN` · `3` · `6` · 高电平使能，低电平关断",
-    "moduleId": "b2-principle"
-  },
-  {
     "term": "GND",
-    "context": "`GND` · `2` · `2` · 电压测量的参考点，也是电流回路的地端",
-    "moduleId": "b2-principle"
-  },
-  {
-    "term": "2",
     "context": "`GND` · `2` · `2` · 电压测量的参考点，也是电流回路的地端",
     "moduleId": "b2-principle"
   },
@@ -442,11 +582,6 @@
   {
     "term": "−0.5 V",
     "context": "灌入电流走引脚对地的保护二极管，正常压降约 `−0.5 V`",
-    "moduleId": "b2-tests"
-  },
-  {
-    "term": "VEN",
-    "context": "`VIN`、`VEN`、`VOUT` 三脚各灌 `−200 µA` · 各脚对地电压 · 工程窗口 `−0.9～−0.2 V`；datasheet 无此项限值 · 开路或短路没拦住，T02～T06 读数全是假数据",
     "moduleId": "b2-tests"
   },
   {

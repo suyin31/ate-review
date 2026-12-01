@@ -325,14 +325,14 @@
     "layer": "platform",
     "platform": "STS8200",
     "title": "首轮实机排障（触发兜底、PGS 空值、工位）",
-    "question": "",
-    "minutes": 14,
+    "question": "首轮上机跑出的空值、假 PASS 和 0.400 各从哪来，怎么改？",
+    "minutes": 6,
     "status": "pending",
     "blockTypes": [
       "takeaway",
+      "table",
       "text",
-      "list",
-      "badges"
+      "list"
     ]
   },
   {
