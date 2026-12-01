@@ -1,127 +1,152 @@
 [
   {
     "term": "128",
-    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块可配乒乓测试",
+    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块支持 `StationA`/`StationB` 乒乓测试",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "100 mA",
-    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块可配乒乓测试",
+    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块支持 `StationA`/`StationB` 乒乓测试",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "5~12 V",
-    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块可配乒乓测试",
+    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块支持 `StationA`/`StationB` 乒乓测试",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "16",
-    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块可配乒乓测试",
+    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块支持 `StationA`/`StationB` 乒乓测试",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "StationA",
+    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块支持 `StationA`/`StationB` 乒乓测试",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "StationB",
+    "context": "控制位规模 · 每块 SM8107 提供 `128` 位，单路最大驱动 `100 mA` · 可控 `5~12 V` 继电器；支持 `16` 工位并行，两块支持 `StationA`/`StationB` 乒乓测试",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "+5 V",
-    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `±15 V`（`500 mA`） · 建议在继电器电源与控制位之间并联反向续流二极管保护触点驱动",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `+15 V`/`-15 V`（各 `500 mA`） · 建议在继电器电源与控制位间加反向二极管保护；`SetDutPower` 可控单/双板上掉电",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "2 A",
-    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `±15 V`（`500 mA`） · 建议在继电器电源与控制位之间并联反向续流二极管保护触点驱动",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `+15 V`/`-15 V`（各 `500 mA`） · 建议在继电器电源与控制位间加反向二极管保护；`SetDutPower` 可控单/双板上掉电",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "+12 V",
-    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `±15 V`（`500 mA`） · 建议在继电器电源与控制位之间并联反向续流二极管保护触点驱动",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `+15 V`/`-15 V`（各 `500 mA`） · 建议在继电器电源与控制位间加反向二极管保护；`SetDutPower` 可控单/双板上掉电",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "500 mA",
-    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `±15 V`（`500 mA`） · 建议在继电器电源与控制位之间并联反向续流二极管保护触点驱动",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `+15 V`/`-15 V`（各 `500 mA`） · 建议在继电器电源与控制位间加反向二极管保护；`SetDutPower` 可控单/双板上掉电",
     "moduleId": "b2-8200-cbit"
   },
   {
-    "term": "±15 V",
-    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `±15 V`（`500 mA`） · 建议在继电器电源与控制位之间并联反向续流二极管保护触点驱动",
+    "term": "+15 V",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `+15 V`/`-15 V`（各 `500 mA`） · 建议在继电器电源与控制位间加反向二极管保护；`SetDutPower` 可控单/双板上掉电",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "-15 V",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `+15 V`/`-15 V`（各 `500 mA`） · 建议在继电器电源与控制位间加反向二极管保护；`SetDutPower` 可控单/双板上掉电",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetDutPower",
+    "context": "板载电源 · 继电器电源 `+5 V`（`2 A`）、`+12 V`（`500 mA`）；模拟电源 `+15 V`/`-15 V`（各 `500 mA`） · 建议在继电器电源与控制位间加反向二极管保护；`SetDutPower` 可控单/双板上掉电",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "Init()",
-    "context": "驱动极性 · 控制位输出低电平吸合继电器，输出高电平断开继电器 · `Init()` 后 `128` 位全为 `OFF`（高电平），`+5 V`、`+12 V`、`±15 V` 上电",
+    "context": "触点驱动极性 · 控制位输出低电平继电器吸合，输出高电平继电器断开 · `Init()` 或 `SetOn(-1)` 后 `128` 位全为高电平 `OFF`，`+5 V`、`+12 V`、`±15 V` 上电",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetOn(-1)",
+    "context": "触点驱动极性 · 控制位输出低电平继电器吸合，输出高电平继电器断开 · `Init()` 或 `SetOn(-1)` 后 `128` 位全为高电平 `OFF`，`+5 V`、`+12 V`、`±15 V` 上电",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "OFF",
-    "context": "驱动极性 · 控制位输出低电平吸合继电器，输出高电平断开继电器 · `Init()` 后 `128` 位全为 `OFF`（高电平），`+5 V`、`+12 V`、`±15 V` 上电",
+    "context": "触点驱动极性 · 控制位输出低电平继电器吸合，输出高电平继电器断开 · `Init()` 或 `SetOn(-1)` 后 `128` 位全为高电平 `OFF`，`+5 V`、`+12 V`、`±15 V` 上电",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "±15 V",
+    "context": "触点驱动极性 · 控制位输出低电平继电器吸合，输出高电平继电器断开 · `Init()` 或 `SetOn(-1)` 后 `128` 位全为高电平 `OFF`，`+5 V`、`+12 V`、`±15 V` 上电",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "10 us",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "100 ns",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "<1.5 V",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "L",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": ">3.5 V",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "H",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "GetBYTEStatus",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "BYTE_1",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "BYTE_32",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "8",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "delay_ms(1)",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "1",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "0",
-    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 判 `L`、`>3.5 V` 判 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读，二进制 `1` 为吸合、`0` 为断开",
-    "moduleId": "b2-8200-cbit"
-  },
-  {
-    "term": "SetOn",
-    "context": "`SetOn` 与 `SetCBITOn` 的区别",
-    "moduleId": "b2-8200-cbit"
-  },
-  {
-    "term": "SetCBITOn",
-    "context": "`SetOn` 与 `SetCBITOn` 的区别",
+    "context": "速度与回读 · 控制位上升约 `10 us`、下降约 `100 ns`；`<1.5 V` 为 `L`、`>3.5 V` 为 `H` · `GetBYTEStatus` 按 `BYTE_1`~`BYTE_32` 每组 `8` 位回读（例程 `delay_ms(1)`），二进制 `1` 吸合、`0` 断开",
     "moduleId": "b2-8200-cbit"
   },
   {
@@ -141,72 +166,62 @@
   },
   {
     "term": "-1",
-    "context": "操控粒度 · 变参一次指定任意多位，末尾必须以 `-1` 结束 · 每次调用仅能设置 `1` 个控制位 `nIndex`",
+    "context": "操控位数 · 一次可传任意多个控制位，末参必须为 `-1` 结束标志 · 每次调用仅能操作 `1` 个控制位 `nIndex`",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "nIndex",
-    "context": "操控粒度 · 变参一次指定任意多位，末尾必须以 `-1` 结束 · 每次调用仅能设置 `1` 个控制位 `nIndex`",
+    "context": "操控位数 · 一次可传任意多个控制位，末参必须为 `-1` 结束标志 · 每次调用仅能操作 `1` 个控制位 `nIndex`",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "NO_SITE",
-    "context": "工位绑定行为 · 有效工位或 `NO_SITE` 吸合，无效工位断开，未绑定位保持原状 · 有效工位或 `NO_SITE` 动作，无效工位或未绑定位保持上一状态",
+    "context": "工位绑定下行为 · 有效工位或 `NO_SITE` 吸合，无效工位断开，未绑定位保持，其余未指定位全断 · 有效工位或 `NO_SITE` 执行闭合/断开，无效工位或未绑定位保持上一状态",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "K1",
+    "context": "控制位电信号边沿仅 `10 us` / `100 ns`，但机械继电器线圈吸合、触点弹跳及 LDO 工程中 `K1`、`K2` 切电容后的回路建立远慢于电信号",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "K2",
+    "context": "控制位电信号边沿仅 `10 us` / `100 ns`，但机械继电器线圈吸合、触点弹跳及 LDO 工程中 `K1`、`K2` 切电容后的回路建立远慢于电信号",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "3 ms",
-    "context": "切换后等 `3 ms` 与通路互斥",
+    "context": "API 手册仅展示回读控制位电平前 `delay_ms(1)`，切继电器后等 `3 ms` 再取样的工程延时数值在所列三份素材中未载明【待确认】",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetCBITOn",
+    "context": "整板天然互斥：`SetOn(k1, ..., -1)` 执行时自动断开所有未点名控制位，避免多条冲突支路同时闭合；单改某路才用 `SetCBITOn` / `SetCBITOff`",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "SetCBITOff",
+    "context": "整板天然互斥：`SetOn(k1, ..., -1)` 执行时自动断开所有未点名控制位，避免多条冲突支路同时闭合；单改某路才用 `SetCBITOn` / `SetCBITOff`",
+    "moduleId": "b2-8200-cbit"
+  },
+  {
+    "term": "CBIT128",
+    "context": "LDO 工程实例：测试盒汇聚 `CBIT128` 信号至负载板控 `K1`、`K2` 切换电容，多支路切换须防同时误通或带电切换【待确认】",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "StsSetModuleToSite",
-    "context": "工位绑定专用接口：CBIT128 不使用 `StsSetModuleToSite` 或 `STSSetMultiSite`，绑工位须用 `STSCBIT128MultiSiteBind`。",
+    "context": "绑定函数专用：CBIT128 不使用 `StsSetModuleToSite` 或 `STSSetMultiSite`（硬件篇称不做工位绑定），API 需绑工位时专用 `STSCBIT128MultiSiteBind`",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "STSSetMultiSite",
-    "context": "工位绑定专用接口：CBIT128 不使用 `StsSetModuleToSite` 或 `STSSetMultiSite`，绑工位须用 `STSCBIT128MultiSiteBind`。",
+    "context": "绑定函数专用：CBIT128 不使用 `StsSetModuleToSite` 或 `STSSetMultiSite`（硬件篇称不做工位绑定），API 需绑工位时专用 `STSCBIT128MultiSiteBind`",
     "moduleId": "b2-8200-cbit"
   },
   {
     "term": "STSCBIT128MultiSiteBind",
-    "context": "工位绑定专用接口：CBIT128 不使用 `StsSetModuleToSite` 或 `STSSetMultiSite`，绑工位须用 `STSCBIT128MultiSiteBind`。",
-    "moduleId": "b2-8200-cbit"
-  },
-  {
-    "term": "20",
-    "context": "切换等待节拍：控制位电信号虽在 `10 us` / `100 ns` 翻转，机械触点吸合弹跳与板载电容建立更慢，工程节拍统一在切继电器、加激励后延时 `3 ms` 再做 `20` 次平均取样。",
-    "moduleId": "b2-8200-cbit"
-  },
-  {
-    "term": "SetOn(..., -1)",
-    "context": "通路互斥防冲突：利用 `SetOn(..., -1)` 自动断开未点名控制位的特性，可保证同一时刻仅目标支路闭合，避免多档负载或不同测试通路同时并入短路。",
-    "moduleId": "b2-8200-cbit"
-  },
-  {
-    "term": "SetOn(K1, K2, -1)",
-    "context": "电容分段切换：LDO 测试板上调 `SetOn(K1, K2, -1)` 为移除电容（用于 `noload` 空载与 `shdn` 关断段防充放电与漏电污染），调 `SetOn(-1)` 为全放开高电平接入电容（用于 `load` 带载段稳环路）。",
-    "moduleId": "b2-8200-cbit"
-  },
-  {
-    "term": "noload",
-    "context": "电容分段切换：LDO 测试板上调 `SetOn(K1, K2, -1)` 为移除电容（用于 `noload` 空载与 `shdn` 关断段防充放电与漏电污染），调 `SetOn(-1)` 为全放开高电平接入电容（用于 `load` 带载段稳环路）。",
-    "moduleId": "b2-8200-cbit"
-  },
-  {
-    "term": "shdn",
-    "context": "电容分段切换：LDO 测试板上调 `SetOn(K1, K2, -1)` 为移除电容（用于 `noload` 空载与 `shdn` 关断段防充放电与漏电污染），调 `SetOn(-1)` 为全放开高电平接入电容（用于 `load` 带载段稳环路）。",
-    "moduleId": "b2-8200-cbit"
-  },
-  {
-    "term": "SetOn(-1)",
-    "context": "电容分段切换：LDO 测试板上调 `SetOn(K1, K2, -1)` 为移除电容（用于 `noload` 空载与 `shdn` 关断段防充放电与漏电污染），调 `SetOn(-1)` 为全放开高电平接入电容（用于 `load` 带载段稳环路）。",
-    "moduleId": "b2-8200-cbit"
-  },
-  {
-    "term": "load",
-    "context": "电容分段切换：LDO 测试板上调 `SetOn(K1, K2, -1)` 为移除电容（用于 `noload` 空载与 `shdn` 关断段防充放电与漏电污染），调 `SetOn(-1)` 为全放开高电平接入电容（用于 `load` 带载段稳环路）。",
+    "context": "绑定函数专用：CBIT128 不使用 `StsSetModuleToSite` 或 `STSSetMultiSite`（硬件篇称不做工位绑定），API 需绑工位时专用 `STSCBIT128MultiSiteBind`",
     "moduleId": "b2-8200-cbit"
   },
   {
@@ -935,6 +950,281 @@
     "moduleId": "b3-chip-1wire"
   },
   {
+    "term": "SCL",
+    "context": "`1` · `SCL` · 开漏输出，`-0.5~6 V` · 串行时钟线，外部需接上拉电阻",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "-0.5~6 V",
+    "context": "`1` · `SCL` · 开漏输出，`-0.5~6 V` · 串行时钟线，外部需接上拉电阻",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "ADD1",
+    "context": "`3` · `ADD1` · 地址输入【待确认】 · 接 `V+`、`GND` 或 `Float`（无 `ALERT` 脚）",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "V+",
+    "context": "`3` · `ADD1` · 地址输入【待确认】 · 接 `V+`、`GND` 或 `Float`（无 `ALERT` 脚）",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "Float",
+    "context": "`3` · `ADD1` · 地址输入【待确认】 · 接 `V+`、`GND` 或 `Float`（无 `ALERT` 脚）",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "ALERT",
+    "context": "`3` · `ADD1` · 地址输入【待确认】 · 接 `V+`、`GND` 或 `Float`（无 `ALERT` 脚）",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "4",
+    "context": "`4` · `V+` · 电源，`2.7~5.5 V` · 标称 `3.3 V`，旁路电容标 `0.01 μF`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "2.7~5.5 V",
+    "context": "`4` · `V+` · 电源，`2.7~5.5 V` · 标称 `3.3 V`，旁路电容标 `0.01 μF`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0.01 μF",
+    "context": "`4` · `V+` · 电源，`2.7~5.5 V` · 标称 `3.3 V`，旁路电容标 `0.01 μF`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "ADD0",
+    "context": "`5` · `ADD0` · 地址输入，`-0.5~6 V` · 接 `V+`、`GND` 或 `Float`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "SDA",
+    "context": "`6` · `SDA` · 开漏输出，`-0.5~6 V` · 串行数据线，外部需接上拉电阻",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "1001000",
+    "context": "`0` · `0` · `1001000` · `0x48` · 双接地默认地址",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0x48",
+    "context": "`0` · `0` · `1001000` · `0x48` · 双接地默认地址",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "1001001",
+    "context": "`0` · `Float` · `1001001` · `0x49` · `ADD0` 悬空",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0x49",
+    "context": "`0` · `Float` · `1001001` · `0x49` · `ADD0` 悬空",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "1001010",
+    "context": "`0` · `1` · `1001010` · `0x4A` · `ADD0` 接 `V+`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0x4A",
+    "context": "`0` · `1` · `1001010` · `0x4A` · `ADD0` 接 `V+`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "1001100",
+    "context": "`1` · `0` · `1001100` · `0x4C` · `ADD1` 接 `V+`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0x4C",
+    "context": "`1` · `0` · `1001100` · `0x4C` · `ADD1` 接 `V+`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "1001101",
+    "context": "`1` · `Float` · `1001101` · `0x4D` · `ADD1` 接 `V+`、`ADD0` 悬空",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0x4D",
+    "context": "`1` · `Float` · `1001101` · `0x4D` · `ADD1` 接 `V+`、`ADD0` 悬空",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "1001110",
+    "context": "`1` · `1` · `1001110` · `0x4E` · 双接 `V+`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0x4E",
+    "context": "`1` · `1` · `1001110` · `0x4E` · 双接 `V+`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "1001011",
+    "context": "`Float` · `0` · `1001011` · `0x4B` · `ADD1` 悬空、`ADD0` 接地",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0x4B",
+    "context": "`Float` · `0` · `1001011` · `0x4B` · `ADD1` 悬空、`ADD0` 接地",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "1001111",
+    "context": "`Float` · `1` · `1001111` · `0x4F` · 双 `Float` 组合原文未列【待确认】",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0x4F",
+    "context": "`Float` · `1` · `1001111` · `0x4F` · 双 `Float` 组合原文未列【待确认】",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "START",
+    "context": "`START`/`STOP`：`SCL` 高时 `SDA` 高变低为 `START`，低变高为 `STOP`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "STOP",
+    "context": "`START`/`STOP`：`SCL` 高时 `SDA` 高变低为 `START`，低变高为 `STOP`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "7 bit",
+    "context": "首字节与应答：`7 bit` 从机地址拼 `R/W`（写 `0` 读 `1`），第 `9` 时钟拉低 `SDA` 为 `ACK`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "R/W",
+    "context": "首字节与应答：`7 bit` 从机地址拼 `R/W`（写 `0` 读 `1`），第 `9` 时钟拉低 `SDA` 为 `ACK`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "9",
+    "context": "首字节与应答：`7 bit` 从机地址拼 `R/W`（写 `0` 读 `1`），第 `9` 时钟拉低 `SDA` 为 `ACK`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "ACK",
+    "context": "首字节与应答：`7 bit` 从机地址拼 `R/W`（写 `0` 读 `1`），第 `9` 时钟拉低 `SDA` 为 `ACK`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "00",
+    "context": "写帧：`START` → 地址+`0` → 指针字节（`00` 温度/`01` 配置/`10` `TLOW`/`11` `THIGH`）→ 数据 → `STOP`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "01",
+    "context": "写帧：`START` → 地址+`0` → 指针字节（`00` 温度/`01` 配置/`10` `TLOW`/`11` `THIGH`）→ 数据 → `STOP`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "10",
+    "context": "写帧：`START` → 地址+`0` → 指针字节（`00` 温度/`01` 配置/`10` `TLOW`/`11` `THIGH`）→ 数据 → `STOP`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "TLOW",
+    "context": "写帧：`START` → 地址+`0` → 指针字节（`00` 温度/`01` 配置/`10` `TLOW`/`11` `THIGH`）→ 数据 → `STOP`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "11",
+    "context": "写帧：`START` → 地址+`0` → 指针字节（`00` 温度/`01` 配置/`10` `TLOW`/`11` `THIGH`）→ 数据 → `STOP`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "THIGH",
+    "context": "写帧：`START` → 地址+`0` → 指针字节（`00` 温度/`01` 配置/`10` `TLOW`/`11` `THIGH`）→ 数据 → `STOP`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "Restart",
+    "context": "读帧：先写指针字节再 `STOP`+`START` 或 `Restart` 发地址+`1`，末字节主机回高电平 `NACK` 后 `STOP`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "NACK",
+    "context": "读帧：先写指针字节再 `STOP`+`START` 或 `Restart` 发地址+`1`，末字节主机回高电平 `NACK` 后 `STOP`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "100 kHz",
+    "context": "标准模式 · `100 kHz` · `10 μs/bit` · 课堂最常见档，`SCL` 标称 `50%` 占空比",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "10 μs/bit",
+    "context": "标准模式 · `100 kHz` · `10 μs/bit` · 课堂最常见档，`SCL` 标称 `50%` 占空比",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "50%",
+    "context": "标准模式 · `100 kHz` · `10 μs/bit` · 课堂最常见档，`SCL` 标称 `50%` 占空比",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "400 kHz",
+    "context": "快速模式 · `400 kHz` · `0.001~0.4 MHz` · GX100 快速模式范围；总线占用转换电流典型 `70 μA`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0.001~0.4 MHz",
+    "context": "快速模式 · `400 kHz` · `0.001~0.4 MHz` · GX100 快速模式范围；总线占用转换电流典型 `70 μA`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "70 μA",
+    "context": "快速模式 · `400 kHz` · `0.001~0.4 MHz` · GX100 快速模式范围；总线占用转换电流典型 `70 μA`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "2.5 MHz",
+    "context": "高速模式 · `2.5 MHz` / `3.4 MHz` · 发 `0000 1xxxb` 不应答 · GX100 最高 `2.5 MHz`，课堂通用口径 `3.4 MHz`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "3.4 MHz",
+    "context": "高速模式 · `2.5 MHz` / `3.4 MHz` · 发 `0000 1xxxb` 不应答 · GX100 最高 `2.5 MHz`，课堂通用口径 `3.4 MHz`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "0000 1xxxb",
+    "context": "高速模式 · `2.5 MHz` / `3.4 MHz` · 发 `0000 1xxxb` 不应答 · GX100 最高 `2.5 MHz`，课堂通用口径 `3.4 MHz`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "30 ms",
+    "context": "总线超时 · `30 ms`（表列 `30/40 ms`【待确认】） · `SCL` 频率 `> 1 kHz` · `SCL` 低维持超时会复位接口并释放 `SDA`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "30/40 ms",
+    "context": "总线超时 · `30 ms`（表列 `30/40 ms`【待确认】） · `SCL` 频率 `> 1 kHz` · `SCL` 低维持超时会复位接口并释放 `SDA`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "> 1 kHz",
+    "context": "总线超时 · `30 ms`（表列 `30/40 ms`【待确认】） · `SCL` 频率 `> 1 kHz` · `SCL` 低维持超时会复位接口并释放 `SDA`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "5 kΩ",
+    "context": "`SCL`/`SDA` 为开漏输出，空闲与释放后靠外部上拉拉高；GX100 推荐上拉 `5 kΩ`，单脚电流 `≤ 3 mA`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
+    "term": "≤ 3 mA",
+    "context": "`SCL`/`SDA` 为开漏输出，空闲与释放后靠外部上拉拉高；GX100 推荐上拉 `5 kΩ`，单脚电流 `≤ 3 mA`",
+    "moduleId": "b3-chip-i2c"
+  },
+  {
     "term": "P-MOS",
     "context": "内部管结构 · 上管 `P-MOS` 接 `VCC`、下管 `N-MOS` 接 `GND`，互补导通 · 无 `P-MOS` 上管，仅保留下管 `N-MOS` 接 `GND`",
     "moduleId": "b3-chip-open-drain"
@@ -990,21 +1280,6 @@
     "moduleId": "b3-chip-open-drain"
   },
   {
-    "term": "SDA",
-    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
-    "moduleId": "b3-chip-open-drain"
-  },
-  {
-    "term": "SCL",
-    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
-    "moduleId": "b3-chip-open-drain"
-  },
-  {
-    "term": "ALERT",
-    "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
-    "moduleId": "b3-chip-open-drain"
-  },
-  {
     "term": "SMBus",
     "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
     "moduleId": "b3-chip-open-drain"
@@ -1012,16 +1287,6 @@
   {
     "term": "1-Wire",
     "context": "典型场景 · `SPI`、`UART TX`、`LED` 等单向高速驱动 · `I²C`（`SDA` / `SCL` / `ALERT`）、`SMBus`、`1-Wire`（`DQ`）双向共享总线",
-    "moduleId": "b3-chip-open-drain"
-  },
-  {
-    "term": "9",
-    "context": "双向半双工换向：`I²C` 读数据换向、第 `9` 个时钟回 `ACK`（释放 `SDA` 让对方拉低），以及 `1-Wire` 主机拉低 `≥1 µs` 释放后由从机驱动，都靠开漏无冲突交接总线。",
-    "moduleId": "b3-chip-open-drain"
-  },
-  {
-    "term": "ACK",
-    "context": "双向半双工换向：`I²C` 读数据换向、第 `9` 个时钟回 `ACK`（释放 `SDA` 让对方拉低），以及 `1-Wire` 主机拉低 `≥1 µs` 释放后由从机驱动，都靠开漏无冲突交接总线。",
     "moduleId": "b3-chip-open-drain"
   },
   {
@@ -1075,11 +1340,6 @@
     "moduleId": "b3-chip-open-drain"
   },
   {
-    "term": "400 kHz",
-    "context": "`Rp` 太小（强上拉，如 `1 kΩ`） · 低电平灌电流 `I = VCC / Rp` 大，静态与翻转功耗高 · 下管导通电阻 `R_DS(on)` 分压增大，把 `V_OL` 抬高（如 `0 V` 升至 `0.4 V`） · `V_OL` 逼近或越过 `V_IL` 门限引发低电平误判；`400 kHz` 快速模式常取 `2.2 kΩ`",
-    "moduleId": "b3-chip-open-drain"
-  },
-  {
     "term": "2.2 kΩ",
     "context": "`Rp` 太小（强上拉，如 `1 kΩ`） · 低电平灌电流 `I = VCC / Rp` 大，静态与翻转功耗高 · 下管导通电阻 `R_DS(on)` 分压增大，把 `V_OL` 抬高（如 `0 V` 升至 `0.4 V`） · `V_OL` 逼近或越过 `V_IL` 门限引发低电平误判；`400 kHz` 快速模式常取 `2.2 kΩ`",
     "moduleId": "b3-chip-open-drain"
@@ -1095,11 +1355,6 @@
     "moduleId": "b3-chip-open-drain"
   },
   {
-    "term": "100 kHz",
-    "context": "`Rp` 适中（如 `4.7 kΩ` / `10 kΩ`） · 灌电流与静态功耗处于芯片承受范围内 · `τ = Rp × C` 满足建立时间，高低电平干净利落 · `I²C` 标准 `100 kHz` 常用 `4.7 kΩ` 或 `10 kΩ`；`GX1831` 单总线外接约 `4.7 kΩ`",
-    "moduleId": "b3-chip-open-drain"
-  },
-  {
     "term": "100 kΩ",
     "context": "`Rp` 太大（弱上拉，如 `100 kΩ`） · 拉低期间电流极小、省电 · 释放后靠 `Rp` 给总线寄生电容 `C` 充电慢（`τ = Rp × C` 大），上升沿变圆呈“鲨鱼鳍” · 未升过 `V_IH` 时钟或 `15 µs` 采样窗已到，高电平误读为 `0`；`3.4 MHz` 须换恒流源上拉【待确认】",
     "moduleId": "b3-chip-open-drain"
@@ -1111,11 +1366,6 @@
   },
   {
     "term": "V_IH",
-    "context": "`Rp` 太大（弱上拉，如 `100 kΩ`） · 拉低期间电流极小、省电 · 释放后靠 `Rp` 给总线寄生电容 `C` 充电慢（`τ = Rp × C` 大），上升沿变圆呈“鲨鱼鳍” · 未升过 `V_IH` 时钟或 `15 µs` 采样窗已到，高电平误读为 `0`；`3.4 MHz` 须换恒流源上拉【待确认】",
-    "moduleId": "b3-chip-open-drain"
-  },
-  {
-    "term": "3.4 MHz",
     "context": "`Rp` 太大（弱上拉，如 `100 kΩ`） · 拉低期间电流极小、省电 · 释放后靠 `Rp` 给总线寄生电容 `C` 充电慢（`τ = Rp × C` 大），上升沿变圆呈“鲨鱼鳍” · 未升过 `V_IH` 时钟或 `15 µs` 采样窗已到，高电平误读为 `0`；`3.4 MHz` 须换恒流源上拉【待确认】",
     "moduleId": "b3-chip-open-drain"
   },
@@ -1163,6 +1413,436 @@
     "term": "1.5 mA",
     "context": "单总线 `CC44` 转换台阶：`GX1831` 收到 `0xCC` + `0x44` 启动转换后短时电流升至 `1.5 mA`，弱上拉压降增大使总线出现被拉低的台阶（复现测试条件【待确认】），厂家要求转换期保持强上拉且禁做其他操作。",
     "moduleId": "b3-chip-open-drain"
+  },
+  {
+    "term": "G1",
+    "context": "高有效使能 · `G1` · 高电平有效（`H`） · `G1=L` 时器件禁止，`Y0~Y7` 全部强制为 `H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "G1=L",
+    "context": "高有效使能 · `G1` · 高电平有效（`H`） · `G1=L` 时器件禁止，`Y0~Y7` 全部强制为 `H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y0~Y7",
+    "context": "高有效使能 · `G1` · 高电平有效（`H`） · `G1=L` 时器件禁止，`Y0~Y7` 全部强制为 `H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "/G2A",
+    "context": "低有效使能 · `/G2A`、`/G2B` · 低电平有效（`L`） · 记 `/G2* = /G2A + /G2B`；任一为 `H` 则 `Y0~Y7` 全 `H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "/G2B",
+    "context": "低有效使能 · `/G2A`、`/G2B` · 低电平有效（`L`） · 记 `/G2* = /G2A + /G2B`；任一为 `H` 则 `Y0~Y7` 全 `H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "/G2* = /G2A + /G2B",
+    "context": "低有效使能 · `/G2A`、`/G2B` · 低电平有效（`L`） · 记 `/G2* = /G2A + /G2B`；任一为 `H` 则 `Y0~Y7` 全 `H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "G1=H",
+    "context": "译码使能组合 · `G1`、`/G2A`、`/G2B` · `G1=H` 且 `/G2A=L`、`/G2B=L` · 满足 `/G2*=L` 且 `G1=H` 时按地址正常译码",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "/G2A=L",
+    "context": "译码使能组合 · `G1`、`/G2A`、`/G2B` · `G1=H` 且 `/G2A=L`、`/G2B=L` · 满足 `/G2*=L` 且 `G1=H` 时按地址正常译码",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "/G2B=L",
+    "context": "译码使能组合 · `G1`、`/G2A`、`/G2B` · `G1=H` 且 `/G2A=L`、`/G2B=L` · 满足 `/G2*=L` 且 `G1=H` 时按地址正常译码",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "/G2*=L",
+    "context": "译码使能组合 · `G1`、`/G2A`、`/G2B` · `G1=H` 且 `/G2A=L`、`/G2B=L` · 满足 `/G2*=L` 且 `G1=H` 时按地址正常译码",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "B",
+    "context": "三位地址输入 · `C`、`B`、`A` · `C` 高位、`B` 中位、`A` 低位 · 二进制 `CBA`（`000~111`）唯一选中 `Y0~Y7` 中一路为 `L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "A",
+    "context": "三位地址输入 · `C`、`B`、`A` · `C` 高位、`B` 中位、`A` 低位 · 二进制 `CBA`（`000~111`）唯一选中 `Y0~Y7` 中一路为 `L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CBA",
+    "context": "三位地址输入 · `C`、`B`、`A` · `C` 高位、`B` 中位、`A` 低位 · 二进制 `CBA`（`000~111`）唯一选中 `Y0~Y7` 中一路为 `L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "000~111",
+    "context": "三位地址输入 · `C`、`B`、`A` · `C` 高位、`B` 中位、`A` 低位 · 二进制 `CBA`（`000~111`）唯一选中 `Y0~Y7` 中一路为 `L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "7",
+    "context": "译码输出 · `Y0~Y7` · 低电平有效（`L`） · 被选中路输出 `L`，其余 `7` 路保持 `H`（互斥低输出）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "/G2*",
+    "context": "`G1` · `/G2*` · `C B A` · 低电平输出路 · `Y0~Y7` 电平分布（`Y0→Y7`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "C B A",
+    "context": "`G1` · `/G2*` · `C B A` · 低电平输出路 · `Y0~Y7` 电平分布（`Y0→Y7`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y0→Y7",
+    "context": "`G1` · `/G2*` · `C B A` · 低电平输出路 · `Y0~Y7` 电平分布（`Y0→Y7`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "X",
+    "context": "`X` · `H` · `X X X` · 无（全高禁止） · `H H H H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "X X X",
+    "context": "`X` · `H` · `X X X` · 无（全高禁止） · `H H H H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H H H H H H H H",
+    "context": "`X` · `H` · `X X X` · 无（全高禁止） · `H H H H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "L L L",
+    "context": "`H` · `L` · `L L L` · `Y0` · `L H H H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y0",
+    "context": "`H` · `L` · `L L L` · `Y0` · `L H H H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "L H H H H H H H",
+    "context": "`H` · `L` · `L L L` · `Y0` · `L H H H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "L L H",
+    "context": "`H` · `L` · `L L H` · `Y1` · `H L H H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y1",
+    "context": "`H` · `L` · `L L H` · `Y1` · `H L H H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H L H H H H H H",
+    "context": "`H` · `L` · `L L H` · `Y1` · `H L H H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "L H L",
+    "context": "`H` · `L` · `L H L` · `Y2` · `H H L H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y2",
+    "context": "`H` · `L` · `L H L` · `Y2` · `H H L H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H H L H H H H H",
+    "context": "`H` · `L` · `L H L` · `Y2` · `H H L H H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "L H H",
+    "context": "`H` · `L` · `L H H` · `Y3` · `H H H L H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y3",
+    "context": "`H` · `L` · `L H H` · `Y3` · `H H H L H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H H H L H H H H",
+    "context": "`H` · `L` · `L H H` · `Y3` · `H H H L H H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H L L",
+    "context": "`H` · `L` · `H L L` · `Y4` · `H H H H L H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y4",
+    "context": "`H` · `L` · `H L L` · `Y4` · `H H H H L H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H H H H L H H H",
+    "context": "`H` · `L` · `H L L` · `Y4` · `H H H H L H H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H L H",
+    "context": "`H` · `L` · `H L H` · `Y5` · `H H H H H L H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y5",
+    "context": "`H` · `L` · `H L H` · `Y5` · `H H H H H L H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H H H H H L H H",
+    "context": "`H` · `L` · `H L H` · `Y5` · `H H H H H L H H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H H L",
+    "context": "`H` · `L` · `H H L` · `Y6` · `H H H H H H L H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y6",
+    "context": "`H` · `L` · `H H L` · `Y6` · `H H H H H H L H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H H H H H H L H",
+    "context": "`H` · `L` · `H H L` · `Y6` · `H H H H H H L H`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H H H",
+    "context": "`H` · `L` · `H H H` · `Y7` · `H H H H H H H L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y7",
+    "context": "`H` · `L` · `H H H` · `Y7` · `H H H H H H H L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "H H H H H H H L",
+    "context": "`H` · `L` · `H H H` · `Y7` · `H H H H H H H L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "1SITE",
+    "context": "左列脚号与名称 · 左列功能（`1SITE` 通道） · 右列脚号与名称 · 右列功能（`1SITE` 通道）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH14",
+    "context": "`1` `A` · 地址低位输入（`CH14`） · `16` `VCC` · 电源正端（`DPS1_F` / `DPS1_S`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "DPS1_F",
+    "context": "`1` `A` · 地址低位输入（`CH14`） · `16` `VCC` · 电源正端（`DPS1_F` / `DPS1_S`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "DPS1_S",
+    "context": "`1` `A` · 地址低位输入（`CH14`） · `16` `VCC` · 电源正端（`DPS1_F` / `DPS1_S`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH13",
+    "context": "`2` `B` · 地址输入（`CH13`） · `15` `Y0` · 低有效输出 `0`（`CH1`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "15",
+    "context": "`2` `B` · 地址输入（`CH13`） · `15` `Y0` · 低有效输出 `0`（`CH1`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH1",
+    "context": "`2` `B` · 地址输入（`CH13`） · `15` `Y0` · 低有效输出 `0`（`CH1`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH12",
+    "context": "`3` `C` · 地址高位输入（`CH12`） · `14` `Y1` · 低有效输出 `1`（`CH2`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "14",
+    "context": "`3` `C` · 地址高位输入（`CH12`） · `14` `Y1` · 低有效输出 `1`（`CH2`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH2",
+    "context": "`3` `C` · 地址高位输入（`CH12`） · `14` `Y1` · 低有效输出 `1`（`CH2`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH11",
+    "context": "`4` `/G2A` · 低有效使能（`CH11`） · `13` `Y2` · 低有效输出 `2`（`CH3`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "13",
+    "context": "`4` `/G2A` · 低有效使能（`CH11`） · `13` `Y2` · 低有效输出 `2`（`CH3`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH3",
+    "context": "`4` `/G2A` · 低有效使能（`CH11`） · `13` `Y2` · 低有效输出 `2`（`CH3`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH10",
+    "context": "`5` `/G2B` · 低有效使能（`CH10`） · `12` `Y3` · 低有效输出 `3`（`CH4`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "12",
+    "context": "`5` `/G2B` · 低有效使能（`CH10`） · `12` `Y3` · 低有效输出 `3`（`CH4`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH4",
+    "context": "`5` `/G2B` · 低有效使能（`CH10`） · `12` `Y3` · 低有效输出 `3`（`CH4`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH9",
+    "context": "`6` `G1` · 高有效使能（`CH9`） · `11` `Y4` · 低有效输出 `4`（`CH5`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH5",
+    "context": "`6` `G1` · 高有效使能（`CH9`） · `11` `Y4` · 低有效输出 `4`（`CH5`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH8",
+    "context": "`7` `Y7` · 低有效输出 `7`（`CH8`） · `10` `Y5` · 低有效输出 `5`（`CH6`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH6",
+    "context": "`7` `Y7` · 低有效输出 `7`（`CH8`） · `10` `Y5` · 低有效输出 `5`（`CH6`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CH7",
+    "context": "`8` `GND` · 电源地（公共 `GND`） · `9` `Y6` · 低有效输出 `6`（`CH7`）",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "15~9",
+    "context": "引脚排布易错：`Y7` 单独在左列 `7` 脚（紧邻 `8` 脚 `GND`），与右列 `15~9` 脚逆序排布的 `Y0~Y6` 分隔两侧",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y0~Y6",
+    "context": "引脚排布易错：`Y7` 单独在左列 `7` 脚（紧邻 `8` 脚 `GND`），与右列 `15~9` 脚逆序排布的 `Y0~Y6` 分隔两侧",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": ".hed",
+    "context": "功能向量对应：工程 `.hed` 列序常定为 `G1, G2A, G2B, C, B, A, Y0~Y7`；如 `100000LHHHHHHH` 即 `100` 使能、`CBA=000` 选中 `Y0=L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "G1, G2A, G2B, C, B, A, Y0~Y7",
+    "context": "功能向量对应：工程 `.hed` 列序常定为 `G1, G2A, G2B, C, B, A, Y0~Y7`；如 `100000LHHHHHHH` 即 `100` 使能、`CBA=000` 选中 `Y0=L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "100000LHHHHHHH",
+    "context": "功能向量对应：工程 `.hed` 列序常定为 `G1, G2A, G2B, C, B, A, Y0~Y7`；如 `100000LHHHHHHH` 即 `100` 使能、`CBA=000` 选中 `Y0=L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "100",
+    "context": "功能向量对应：工程 `.hed` 列序常定为 `G1, G2A, G2B, C, B, A, Y0~Y7`；如 `100000LHHHHHHH` 即 `100` 使能、`CBA=000` 选中 `Y0=L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "CBA=000",
+    "context": "功能向量对应：工程 `.hed` 列序常定为 `G1, G2A, G2B, C, B, A, Y0~Y7`；如 `100000LHHHHHHH` 即 `100` 使能、`CBA=000` 选中 `Y0=L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "Y0=L",
+    "context": "功能向量对应：工程 `.hed` 列序常定为 `G1, G2A, G2B, C, B, A, Y0~Y7`；如 `100000LHHHHHHH` 即 `100` 使能、`CBA=000` 选中 `Y0=L`",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": ".prj",
+    "context": "引脚表编号差异：S100 `.prj` 的 `PIN_DEFINE_TABLE` 不写 `GND`，其余信号脚按 `1~14` 连续编号（与器件物理脚号不同），电源从 `1001` 起编",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "PIN_DEFINE_TABLE",
+    "context": "引脚表编号差异：S100 `.prj` 的 `PIN_DEFINE_TABLE` 不写 `GND`，其余信号脚按 `1~14` 连续编号（与器件物理脚号不同），电源从 `1001` 起编",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "1~14",
+    "context": "引脚表编号差异：S100 `.prj` 的 `PIN_DEFINE_TABLE` 不写 `GND`，其余信号脚按 `1~14` 连续编号（与器件物理脚号不同），电源从 `1001` 起编",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "1001",
+    "context": "引脚表编号差异：S100 `.prj` 的 `PIN_DEFINE_TABLE` 不写 `GND`，其余信号脚按 `1~14` 连续编号（与器件物理脚号不同），电源从 `1001` 起编",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "A0~A2",
+    "context": "LS 与 HC 勿混：74HC138 管脚记作 `A0~A2`、`E1/E2`（低有效）、`E3`（高有效），译码逻辑对应，但 TTL（`VCC=4.75~5.25 V`）与 CMOS（`2.0~6.0 V`）门限不可混用",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "E1/E2",
+    "context": "LS 与 HC 勿混：74HC138 管脚记作 `A0~A2`、`E1/E2`（低有效）、`E3`（高有效），译码逻辑对应，但 TTL（`VCC=4.75~5.25 V`）与 CMOS（`2.0~6.0 V`）门限不可混用",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "E3",
+    "context": "LS 与 HC 勿混：74HC138 管脚记作 `A0~A2`、`E1/E2`（低有效）、`E3`（高有效），译码逻辑对应，但 TTL（`VCC=4.75~5.25 V`）与 CMOS（`2.0~6.0 V`）门限不可混用",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "VCC=4.75~5.25 V",
+    "context": "LS 与 HC 勿混：74HC138 管脚记作 `A0~A2`、`E1/E2`（低有效）、`E3`（高有效），译码逻辑对应，但 TTL（`VCC=4.75~5.25 V`）与 CMOS（`2.0~6.0 V`）门限不可混用",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "2.0~6.0 V",
+    "context": "LS 与 HC 勿混：74HC138 管脚记作 `A0~A2`、`E1/E2`（低有效）、`E3`（高有效），译码逻辑对应，但 TTL（`VCC=4.75~5.25 V`）与 CMOS（`2.0~6.0 V`）门限不可混用",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "SOT26-6L",
+    "context": "资料待核缺口：制板图丝印标 `SOT26-6L`（`6` 脚）与 `16` 脚 `SN74LS138N` 不对应【待确认】；`SN74LS138.md` 前 `6` 页机械转写为空（参数来自扫描件识读）【待确认】",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "SN74LS138N",
+    "context": "资料待核缺口：制板图丝印标 `SOT26-6L`（`6` 脚）与 `16` 脚 `SN74LS138N` 不对应【待确认】；`SN74LS138.md` 前 `6` 页机械转写为空（参数来自扫描件识读）【待确认】",
+    "moduleId": "b4-chip-truth"
+  },
+  {
+    "term": "SN74LS138.md",
+    "context": "资料待核缺口：制板图丝印标 `SOT26-6L`（`6` 脚）与 `16` 脚 `SN74LS138N` 不对应【待确认】；`SN74LS138.md` 前 `6` 页机械转写为空（参数来自扫描件识读）【待确认】",
+    "moduleId": "b4-chip-truth"
   },
   {
     "term": "1~30",

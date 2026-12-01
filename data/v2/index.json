@@ -276,9 +276,9 @@
     "layer": "platform",
     "platform": "STS8200",
     "title": "CBIT 继电器通路",
-    "question": "CBIT128 怎么驱动继电器触点？SetOn 与 SetCBITOn 差在哪，切换后为何等 3 ms？",
-    "minutes": 5,
-    "status": "verified",
+    "question": "CBIT128 控制位怎么驱动继电器触点？SetOn 与 SetCBITOn/SetCBITOff 差在哪，切换后为何等 3 ms 并做互斥？",
+    "minutes": 4,
+    "status": "pending",
     "blockTypes": [
       "takeaway",
       "table",
@@ -355,15 +355,15 @@
     "blockId": "b3",
     "layer": "chip",
     "platform": null,
-    "title": "GX100 引脚、地址与 I²C 帧",
-    "question": "",
-    "minutes": 16,
+    "title": "GX100 引脚地址与 I²C 帧时序",
+    "question": "GX100 怎么配 7 位地址？I²C 帧与开漏上拉如何决定读写波形？",
+    "minutes": 5,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
+      "table",
       "list",
-      "badges"
+      "lab"
     ]
   },
   {
@@ -499,14 +499,13 @@
     "layer": "chip",
     "platform": null,
     "title": "74LS138 真值表与引脚",
-    "question": "",
-    "minutes": 10,
+    "question": "G1、/G2A、/G2B 怎样组合才使能？C/B/A 选中哪路低有效输出，16 脚怎么排布？",
+    "minutes": 5,
     "status": "pending",
     "blockTypes": [
       "takeaway",
-      "text",
-      "list",
-      "badges"
+      "table",
+      "list"
     ]
   },
   {
