@@ -8,7 +8,13 @@ import '../components/panels.css'
 import type { BookStageState } from '../scene/BookStage.tsx'
 import '../scene/scene.css'
 
-const OPEN_MIN_MS = 1500
+// 3D 翻开时间轴总长（OpenBook：相机 0–800ms、封面 150–850ms、印刷纸 800–1450ms、回弹到 1600ms）
+const OPEN_MIN_MS = 1200
+// 交叉溶解：canvas 380→780ms 淡出，780ms 后才卸载 3D
+const SETTLE_MS = 780
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 const SceneFrame = lazy(() => import('../scene/SceneFrame.tsx'))
 
@@ -98,7 +104,7 @@ export default function DeskPage() {
 
   // 点书的那次点击在手机上可能穿透到刚挂载的目录层：onOpen 后 500ms 内忽略一次 handleClose
   const ignoreCloseUntil = useRef(0)
-  // 点击开书的时刻；翻开动画至少完整播 1.5s 才切到 DOM 目录
+  // 点击开书的时刻；翻开动画完整播完（≥1250ms）才开始交叉溶解
   const openedAtRef = useRef(0)
 
   const handleOpen = useCallback(() => {
@@ -107,12 +113,15 @@ export default function DeskPage() {
     setStage((s) => (s === 'closed' ? 'opening' : s))
   }, [])
 
-  // 3D 翻开完成：距点击不足 1500ms 时补足再切，保证翻开动画完整可见
+  // 3D 落定 → settling（canvas 与 Spread 同时在场交叉溶解）→ 780ms 后 open 卸载 3D
   const handleOpened = useCallback(() => {
-    const toOpen = () => setStage((s) => (s === 'opening' ? 'open' : s))
+    const toSettling = () => {
+      setStage((s) => (s === 'opening' ? 'settling' : s))
+      later(prefersReducedMotion() ? 1 : SETTLE_MS, () => setStage((s) => (s === 'settling' ? 'open' : s)))
+    }
     const elapsed = performance.now() - openedAtRef.current
-    if (elapsed >= OPEN_MIN_MS) toOpen()
-    else later(OPEN_MIN_MS - elapsed, toOpen)
+    if (elapsed >= OPEN_MIN_MS) toSettling()
+    else later(OPEN_MIN_MS - elapsed, toSettling)
   }, [later])
 
   // 合上书本：卸载目录，3D 重新挂载并直接停在合上状态（本轮不播反向动画）
@@ -157,15 +166,20 @@ export default function DeskPage() {
 
   return (
     <>
-      {stage !== 'open' && <SearchPill />}
+      {stage !== 'open' && stage !== 'settling' && <SearchPill />}
       {stage !== 'open' && (
-        <SceneBoundary fallback={<StaticCover />}>
-          <Suspense fallback={<SceneLoading />}>
-            <SceneFrame stage={stage} onOpen={handleOpen} onOpened={handleOpened} onClosed={handleClosed} />
-          </Suspense>
-        </SceneBoundary>
+        <div className={'desk-scene' + (stage === 'settling' ? ' is-settling' : '')}>
+          <SceneBoundary fallback={<StaticCover />}>
+            <Suspense fallback={<SceneLoading />}>
+              <SceneFrame stage={stage} onOpen={handleOpen} onOpened={handleOpened} onClosed={handleClosed} />
+            </Suspense>
+          </SceneBoundary>
+        </div>
       )}
-      {stage === 'open' && <Spread leaving={false} onEnter={handleEnter} onClose={handleClose} onLab={handleLab} />}
+      {/* settling 起挂载，切到 open 时同一位置不重挂载，450ms 防穿透计时不受影响 */}
+      {(stage === 'settling' || stage === 'open') && (
+        <Spread leaving={false} onEnter={handleEnter} onClose={handleClose} onLab={handleLab} />
+      )}
       {entering && <div className="enter-wipe" aria-hidden="true" />}
     </>
   )

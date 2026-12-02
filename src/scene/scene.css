@@ -17,6 +17,14 @@
   opacity: 0;
 }
 
+/* 交叉溶解：3D 落定后 380→780ms 淡出（DeskPage 的 .desk-scene 外壳只负责挂类名） */
+.desk-scene { display: contents; }
+
+.desk-scene.is-settling .desk__canvas {
+  opacity: 0;
+  transition: opacity 400ms cubic-bezier(.4, 0, .2, 1) 380ms;
+}
+
 .desk__vignette,
 .desk__grain {
   position: absolute;
@@ -172,5 +180,11 @@
   .desk__hint,
   .desk-loading__line {
     animation: none;
+  }
+
+  .desk__canvas,
+  .desk-scene.is-settling .desk__canvas {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
   }
 }

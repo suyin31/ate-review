@@ -1,14 +1,16 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import BookModel from './BookModel.tsx'
-import OpenBook, { MOBILE_BREAKPOINT, cameraPoses } from './OpenBook.tsx'
+import OpenBook, { preloadOpenBookTextures, CLOSED_BASE_YAW, CLOSED_OFFSET, MOBILE_BREAKPOINT, cameraPoses, closedPose } from './OpenBook.tsx'
+import { makeCottonPaper, makeGroundAOTexture } from './bookTextures.ts'
 
-const BASE_ROT_Y = -0.06
+const BASE_ROT_Y = CLOSED_BASE_YAW
 const DESK = '#191714'
 
-export type BookStageState = 'closed' | 'opening' | 'open' | 'closing'
+/** settling：3D 已落定、DOM 目录正在交叉溶解进来，canvas 仍在渲染 */
+export type BookStageState = 'closed' | 'opening' | 'settling' | 'open' | 'closing'
 
 export type BookStageProps = {
   stage: BookStageState
@@ -30,20 +32,53 @@ function usePrefersReducedMotion() {
   return reduced
 }
 
-/** 合上状态下按视口宽度摆放相机；翻开过程中由 OpenBook 接管 */
+/** 合上状态下按视口宽高比用 fitDistance 摆放相机；翻开过程中由 OpenBook 接管 */
 function ClosedCamera({ active }: { active: boolean }) {
   const { camera, size } = useThree()
-  const mobile = size.width < MOBILE_BREAKPOINT
+  const aspect = size.height > 0 ? size.width / size.height : 1.6
   useEffect(() => {
     if (!active) return
-    const pose = cameraPoses(mobile).closed
+    const pose = closedPose(aspect)
     const cam = camera as THREE.PerspectiveCamera
     cam.position.set(...pose.pos)
     cam.lookAt(...pose.look)
     cam.fov = pose.fov
     cam.updateProjectionMatrix()
-  }, [active, mobile, camera])
+  }, [active, aspect, camera])
   return null
+}
+
+/** 桌面：#191714，roughness 0.90 / metalness 0.012，极弱棉纸颗粒 bump（repeat 8×8, 0.004） */
+function Desk() {
+  const bump = useMemo(() => {
+    const t = makeCottonPaper(8, 8)
+    t.colorSpace = THREE.NoColorSpace
+    return t
+  }, [])
+  useEffect(() => () => bump.dispose(), [bump])
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]} receiveShadow>
+      <planeGeometry args={[20, 20]} />
+      <meshStandardMaterial color={DESK} roughness={0.9} metalness={0.012} bumpMap={bump} bumpScale={0.004} />
+    </mesh>
+  )
+}
+
+/** 书下环境吸收：0.9×1.1 m 径向渐变，中心 rgba(0,0,0,.28) → 0 */
+function GroundAO({ visible }: { visible: boolean }) {
+  const tex = useMemo(() => makeGroundAOTexture(), [])
+  useEffect(() => () => tex.dispose(), [tex])
+  return (
+    <mesh
+      visible={visible}
+      rotation={[-Math.PI / 2, 0, BASE_ROT_Y]}
+      position={[CLOSED_OFFSET[0] + 0.01, 0.0004, CLOSED_OFFSET[2] + 0.01]}
+      renderOrder={-1}
+    >
+      <planeGeometry args={[0.9, 1.1]} />
+      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
+    </mesh>
+  )
 }
 
 function ParallaxBook({ stage, onOpen, onOpened, onClosed }: BookStageProps) {
@@ -54,15 +89,23 @@ function ParallaxBook({ stage, onOpen, onOpened, onClosed }: BookStageProps) {
   useFrame((state, delta) => {
     const g = group.current
     if (!g) return
+    // 摊开后 yaw / 偏移全部交给 OpenBook，外层归零，避免两层叠加
+    if (!closed) {
+      g.rotation.set(0, 0, 0)
+      g.position.set(0, 0, 0)
+      return
+    }
+    g.position.set(...CLOSED_OFFSET)
     const still = reduced || !closed
     const targetY = closed ? (still ? BASE_ROT_Y : BASE_ROT_Y + state.pointer.x * 0.03) : 0
     const targetX = still ? 0 : state.pointer.y * 0.012
+    // 视差（±0.03 rad 以内）
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, targetY, 4, delta)
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, targetX, 4, delta)
   })
 
   return (
-    <group ref={group} rotation={[0, BASE_ROT_Y, 0]} position={[0, 0, 0.03]}>
+    <group ref={group} rotation={[0, BASE_ROT_Y, 0]} position={CLOSED_OFFSET}>
       {closed ? (
         <BookModel onOpen={onOpen} />
       ) : (
@@ -73,19 +116,28 @@ function ParallaxBook({ stage, onOpen, onOpened, onClosed }: BookStageProps) {
 }
 
 export function BookStage(props: BookStageProps) {
+  // 合上静止时利用空闲时间预画目录贴图，点书后不再在主线程上画大画布
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
+    if (w.requestIdleCallback) w.requestIdleCallback(preloadOpenBookTextures, { timeout: 2000 })
+    else window.setTimeout(preloadOpenBookTextures, 600)
+  }, [])
   const [initial] = useState(() =>
     cameraPoses(typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT).closed,
   )
+  const mobile = typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT
+  const closed = props.stage === 'closed'
   return (
     <Canvas
-      shadows
+      // three r187 已移除 PCFSoftShadowMap（会回退并告警），直接用 PCF + shadow-radius
+      shadows="percentage"
       dpr={[1, 1.8]}
       frameloop={props.stage === 'open' ? 'never' : 'always'}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       camera={{ position: initial.pos, fov: initial.fov, near: 0.05, far: 20 }}
       onCreated={({ gl, camera }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping
-        gl.toneMappingExposure = 1.05
+        gl.toneMappingExposure = 1.08
         camera.lookAt(...initial.look)
       }}
     >
@@ -93,46 +145,52 @@ export function BookStage(props: BookStageProps) {
       <fog attach="fog" args={[DESK, 3.2, 9]} />
       <ClosedCamera active={props.stage === 'closed'} />
 
-      {/* 桌面 */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[20, 20]} />
-        <meshStandardMaterial color={DESK} roughness={0.95} metalness={0} />
-      </mesh>
+      <Desk />
+      <GroundAO visible={closed} />
 
-      {/* 灯光 */}
+      {/* 主光：暖白，左后上方 */}
       <directionalLight
-        position={[-2.2, 4.2, 2.4]}
-        intensity={2.1}
+        position={[-1.8, 3.6, 1.6]}
+        intensity={2.4}
+        color="#FFF3E2"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
-        shadow-camera-left={-1.2}
-        shadow-camera-right={1.2}
-        shadow-camera-top={1.2}
-        shadow-camera-bottom={-1.2}
+        shadow-normalBias={0.0008}
+        shadow-radius={4}
+        shadow-camera-left={-0.9}
+        shadow-camera-right={0.9}
+        shadow-camera-top={0.9}
+        shadow-camera-bottom={-0.9}
         shadow-camera-near={0.5}
-        shadow-camera-far={12}
+        shadow-camera-far={8}
       />
-      <directionalLight position={[3, 2, -1]} intensity={0.45} color="#CDD6E6" />
-      <directionalLight position={[1.2, 1.6, -3]} intensity={0.9} color="#FFE9CF" />
-      <ambientLight intensity={0.18} />
+      {/* 辅光：冷灰蓝，右后 */}
+      <directionalLight position={[2.4, 2.0, -1.6]} intensity={0.35} color="#CFD8E8" />
+      {/* 正后偏低的暖光，打亮纸口下缘 */}
+      <directionalLight position={[0.3, 0.8, -3]} intensity={0.5} color="#FFE9CF" />
+      <ambientLight intensity={0.16} />
 
-      {/* 本地环境光（不加载网络 HDR） */}
+      {/* 本地环境光（不加载网络 HDR），强度压低避免纸面发塑料光 */}
       <Environment resolution={256}>
-        <Lightformer position={[0, 3, 0]} rotation-x={Math.PI / 2} form="rect" intensity={1.2} scale={[4, 2, 1]} />
-        <Lightformer position={[-3, 1.2, 1]} form="rect" intensity={0.6} scale={[2, 3, 1]} color="#fff6e8" />
-        <Lightformer position={[2.5, 1.5, -1]} form="rect" intensity={0.5} scale={[1, 2, 1]} color="#dfe8ff" />
+        <Lightformer position={[0, 3, 0]} rotation-x={Math.PI / 2} form="rect" intensity={0.8} scale={[4, 2, 1]} />
+        <Lightformer position={[-3, 1.2, 1]} form="rect" intensity={0.4} scale={[2, 3, 1]} color="#fff6e8" />
+        <Lightformer position={[2.5, 1.5, -1]} form="rect" intensity={0.3} scale={[1, 2, 1]} color="#dfe8ff" />
       </Environment>
 
-      <ContactShadows
-        position={[0, 0.0005, 0.03]}
-        opacity={0.55}
-        scale={2.4}
-        blur={2.6}
-        far={0.6}
-        resolution={512}
-        color="#000000"
-      />
+      {/* 合上静止时只烘一次（frames=1）；翻开动画期间由 OpenBook 自己的阴影负责 */}
+      {closed && (
+        <ContactShadows
+          position={[0, 0.0005, CLOSED_OFFSET[2]]}
+          opacity={0.62}
+          scale={2.4}
+          blur={2.4}
+          far={0.075}
+          frames={1}
+          resolution={mobile ? 384 : 512}
+          color="#000000"
+        />
+      )}
 
       <Suspense fallback={null}>
         <ParallaxBook {...props} />

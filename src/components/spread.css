@@ -4,25 +4,38 @@
   z-index: 20;
   display: grid;
   place-items: center;
+  /* 先透明露出正在淡出的 3D，再淡到深色桌面；不铺米色 */
   background: #141312;
   opacity: 1;
-  animation: none;
-  opacity: 1;
   transition: opacity 200ms ease;
+  animation: spread-layer-bg 400ms cubic-bezier(.4, 0, .2, 1) 380ms both;
+}
+
+@keyframes spread-layer-bg {
+  from { background-color: rgba(20, 19, 18, 0); }
+  to { background-color: #141312; }
 }
 
 .spread-layer.is-arming { pointer-events: none; }
-.spread { animation: spread-rise 240ms cubic-bezier(.22,1,.36,1); }
-@keyframes spread-rise { from { transform: translateY(10px) scale(.995); } to { transform: none; } }
+
+/* 交叉溶解：80→580ms */
+.spread { animation: spread-dissolve 500ms cubic-bezier(.22, 1, .36, 1) 80ms both; }
+/* 按钮手机端有 translateX(-50%)，只淡入不缩放 */
+.spread-close { animation: spread-fade 500ms cubic-bezier(.22, 1, .36, 1) 80ms both; }
+
+@keyframes spread-dissolve {
+  from { opacity: 0; transform: scale(1.018); filter: blur(6px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes spread-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
 .spread-layer.is-leaving {
   opacity: 0;
   pointer-events: none;
-}
-
-@keyframes spread-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .spread-close {
@@ -50,7 +63,7 @@
   grid-template-rows: minmax(0, 1fr);
   border-radius: 3px;
   color: var(--ink);
-  background-color: #FBF9F4;
+  background-color: #EDE5D2;
   background-image:
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncA type='linear' slope='.035'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
     radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, .5), rgba(120, 100, 70, .045));
@@ -68,7 +81,7 @@
   width: 99%;
   transform: translateX(-50%);
   border-radius: 3px;
-  background: #E8E2D6;
+  background: #E2D9C4;
   pointer-events: none;
 }
 
@@ -524,7 +537,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spread-layer,
-  .enter-wipe { animation-duration: 1ms; }
+  .spread,
+  .spread-close,
+  .enter-wipe { animation-duration: 1ms; animation-delay: 0ms; }
+  .spread-layer { transition-duration: 1ms; }
 }
 
 .spread__lablink {
