@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import BookModel from './BookModel.tsx'
 import OpenBook, { preloadOpenBookTextures, CLOSED_BASE_YAW, CLOSED_OFFSET, MOBILE_BREAKPOINT, cameraPoses, closedPose } from './OpenBook.tsx'
-import { makeCottonPaper, makeGroundAOTexture } from './bookTextures.ts'
+import { makeCottonPaper } from './bookTextures.ts'
 
 const BASE_ROT_Y = CLOSED_BASE_YAW
 const DESK = '#191714'
@@ -64,25 +64,58 @@ function Desk() {
   )
 }
 
-/** 书下环境吸收：0.9×1.1 m 径向渐变，中心 rgba(0,0,0,.28) → 0 */
-function GroundAO({ visible }: { visible: boolean }) {
-  const tex = useMemo(() => makeGroundAOTexture(), [])
+type GroupRef = { current: THREE.Group | null }
+
+/** 接地暗影贴图：256² 径向渐变，中心 rgba(0,0,0,.42) → 边缘 0 */
+function makeGroundShadowTexture() {
+  const S = 256
+  const c = document.createElement('canvas')
+  c.width = S
+  c.height = S
+  const ctx = c.getContext('2d')!
+  const g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
+  g.addColorStop(0, 'rgba(0,0,0,.42)')
+  g.addColorStop(0.45, 'rgba(0,0,0,.3)')
+  g.addColorStop(0.75, 'rgba(0,0,0,.105)')
+  g.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, S, S)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+const _aoQuat = new THREE.Quaternion()
+const _aoEuler = new THREE.Euler()
+
+/**
+ * 书下接地暗影（替代实时阴影，合上 / 摊开全程显示）：1.0×1.2 m 径向渐变。
+ * 每帧读书本根节点（ParallaxBook 组下的 BookModel / OpenBook 根组）的世界 yaw，跟着书转。
+ */
+function GroundAO({ bookRef }: { bookRef: GroupRef }) {
+  const tex = useMemo(() => makeGroundShadowTexture(), [])
   useEffect(() => () => tex.dispose(), [tex])
+  const mesh = useRef<THREE.Mesh>(null)
+  useFrame(() => {
+    const book = bookRef.current?.children[0]
+    if (!book || !mesh.current) return
+    book.getWorldQuaternion(_aoQuat)
+    mesh.current.rotation.z = _aoEuler.setFromQuaternion(_aoQuat, 'YXZ').y
+  })
   return (
     <mesh
-      visible={visible}
+      ref={mesh}
       rotation={[-Math.PI / 2, 0, BASE_ROT_Y]}
-      position={[CLOSED_OFFSET[0] + 0.01, 0.0004, CLOSED_OFFSET[2] + 0.01]}
+      position={[CLOSED_OFFSET[0] + 0.01, 0.0008, CLOSED_OFFSET[2] + 0.01]}
       renderOrder={-1}
     >
-      <planeGeometry args={[0.9, 1.1]} />
+      <planeGeometry args={[1.0, 1.2]} />
       <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   )
 }
 
-function ParallaxBook({ stage, onOpen, onOpened, onClosed }: BookStageProps) {
-  const group = useRef<THREE.Group>(null)
+function ParallaxBook({ stage, onOpen, onOpened, onClosed, groupRef: group }: BookStageProps & { groupRef: GroupRef }) {
   const reduced = usePrefersReducedMotion()
   const closed = stage === 'closed'
 
@@ -127,10 +160,12 @@ export function BookStage(props: BookStageProps) {
   )
   const mobile = typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT
   const closed = props.stage === 'closed'
+  // 书本外层组：GroundAO 每帧读它子节点的世界 yaw
+  const bookRef = useRef<THREE.Group>(null)
   return (
     <Canvas
       // three r187 已移除 PCFSoftShadowMap（会回退并告警），直接用 PCF + shadow-radius
-      shadows="percentage"
+      shadows={false}
       dpr={[1, 1.8]}
       frameloop={props.stage === 'open' ? 'never' : 'always'}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
@@ -146,14 +181,13 @@ export function BookStage(props: BookStageProps) {
       <ClosedCamera active={props.stage === 'closed'} />
 
       <Desk />
-      <GroundAO visible={closed} />
+      <GroundAO bookRef={bookRef} />
 
       {/* 主光：暖白，左后上方 */}
       <directionalLight
         position={[-1.8, 3.6, 1.6]}
         intensity={2.4}
         color="#FFF3E2"
-        castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.0008}
@@ -193,7 +227,7 @@ export function BookStage(props: BookStageProps) {
       )}
 
       <Suspense fallback={null}>
-        <ParallaxBook {...props} />
+        <ParallaxBook {...props} groupRef={bookRef} />
       </Suspense>
     </Canvas>
   )

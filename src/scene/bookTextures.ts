@@ -308,49 +308,44 @@ export function makeCoverTexture(): THREE.CanvasTexture {
 }
 
 export type PageEdgeOptions = {
-  /** 底色 */
-  base?: string
-  /** 线距（米），实际为 spacing ~ spacing + jitter */
-  spacing?: number
-  jitter?: number
-  /** 对比度倍率：作用于细线、加深线与纵向刀痕的 alpha */
-  contrast?: number
+  /** 逐层交替的两档底色（自下而上：第 0 层用 colors[0]） */
+  colors?: [string, string]
+  /** 左侧（u=0，书脊方向）渐暗 */
+  shadeLeft?: boolean
+  /** true：u 方向重复（BookModel 的 uv 按 0.2 m 平铺）；false：ClampToEdge */
+  repeatS?: boolean
 }
 
 /**
- * 纸口纹理：整块纸叠侧面共用一张，v 方向对应整叠高度 stackHeight（米）。
- * 默认每 1.5–2 mm 一条 rgba(120,110,92,.16) 细横线，每 9 条加深一次。
+ * 纸口纹理：只有纯水平细线，没有任何竖线 / 斜线。
+ * 画布自下而上等分为 layers 条带（与纸叠层数一致），两档底色交替，
+ * 层间 0.6px rgba(43,36,28,0.13) 分界线；可选左侧渐暗。
  */
-export function makePageEdgeTexture(stackHeight = 0.042, opts: PageEdgeOptions = {}): THREE.CanvasTexture {
-  const { base = '#FCFAF5', spacing = 0.0015, jitter = 0.0005, contrast = 1 } = opts
-  const W = 128
+export function makePageEdgeTexture(layers: number, opts: PageEdgeOptions = {}): THREE.CanvasTexture {
+  const { colors = ['#D4CBBA', '#CEC5B4'], shadeLeft = true, repeatS = false } = opts
+  const W = 256
   const H = 1024
-  const rnd = seededRandom(7331)
   const [canvas, ctx] = createCanvas(W, H)
-  // 底色近白：实际颜色由每层材质色（4 档色阶）决定
-  ctx.fillStyle = base
-  ctx.fillRect(0, 0, W, H)
-
-  // 沿长度方向的极淡纵向起伏（裁切刀痕）
-  for (let x = 0; x < W; x++) {
-    ctx.fillStyle = `rgba(120,110,92,${(rnd() * 0.035 * contrast).toFixed(4)})`
-    ctx.fillRect(x, 0, 1, H)
+  const band = H / layers
+  // 画布 y 向下，纹理 v=0 在画布底部：第 k 层（自下而上）占 [H-(k+1)band, H-k·band]
+  for (let k = 0; k < layers; k++) {
+    ctx.fillStyle = colors[k % 2]
+    ctx.fillRect(0, H - (k + 1) * band, W, band)
   }
+  ctx.fillStyle = 'rgba(43,36,28,0.13)'
+  for (let k = 1; k < layers; k++) ctx.fillRect(0, H - k * band - 0.3, W, 0.6)
 
-  const pxPerM = H / stackHeight
-  let y = 0
-  let i = 0
-  while (true) {
-    y += (spacing + rnd() * jitter) * pxPerM
-    if (y >= H - 1) break
-    i += 1
-    const dark = i % 9 === 0
-    ctx.fillStyle = `rgba(120,110,92,${((dark ? 0.3 : 0.16) * contrast).toFixed(3)})`
-    ctx.fillRect(0, Math.round(y), W, dark ? 3 : 2)
+  if (shadeLeft) {
+    const g = ctx.createLinearGradient(0, 0, W, 0)
+    g.addColorStop(0, 'rgba(43,36,28,0.16)')
+    g.addColorStop(0.12, 'rgba(43,36,28,0.05)')
+    g.addColorStop(0.3, 'rgba(43,36,28,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, W, H)
   }
-  addNoise(ctx, W, H, 3 * Math.min(1, contrast * 2))
 
   const tex = toTexture(canvas, true)
+  tex.wrapS = repeatS ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping
   tex.anisotropy = 8
   return tex
 }
@@ -413,19 +408,37 @@ export function makeSpineTexture(): THREE.CanvasTexture {
   return tex
 }
 
-/** 封面近书脊的压槽（槽底 #0A0806）：横向剖面 左暗 → 槽底 → 右侧受光高光（主光来自左上） */
-export function makeGrooveTexture(): THREE.CanvasTexture {
-  const [canvas, ctx] = createCanvas(64, 4)
-  const g = ctx.createLinearGradient(0, 0, 64, 0)
-  g.addColorStop(0, 'rgba(10,8,6,0)')
-  g.addColorStop(0.2, 'rgba(10,8,6,.30)')
-  g.addColorStop(0.42, 'rgba(10,8,6,.42)')
-  g.addColorStop(0.58, 'rgba(10,8,6,.12)')
-  g.addColorStop(0.74, 'rgba(255,250,240,.28)')
-  g.addColorStop(1, 'rgba(255,250,240,0)')
+/**
+ * 封面印刷面专用 bumpMap（uv 0..1 覆盖整张封面，不平铺）：
+ * 棉纸源图按 3×4 铺满（与原 coverBump repeat(3,4) 等效），再在 grooveU 处画压槽：
+ * 柔边暗带（下凹）+ 右侧 1.5px 淡高光（受光的槽肩）。只作凹凸，不改封面颜色。
+ */
+export function makeCoverBumpTexture(grooveU: number, grooveWidthU: number): THREE.CanvasTexture {
+  const W = 1024
+  const H = 1434
+  const [canvas, ctx] = createCanvas(W, H)
+  const cotton = cottonPaperCanvas()
+  const tw = W / 3
+  const th = H / 4
+  for (let ty = 0; ty < 4; ty++) for (let tx = 0; tx < 3; tx++) ctx.drawImage(cotton, tx * tw, ty * th, tw, th)
+
+  const cx = grooveU * W
+  const hw = Math.max(3, (grooveWidthU * W) / 2)
+  const g = ctx.createLinearGradient(cx - hw * 1.6, 0, cx + hw * 1.6, 0)
+  g.addColorStop(0, 'rgba(0,0,0,0)')
+  g.addColorStop(0.3, 'rgba(0,0,0,0.22)')
+  g.addColorStop(0.5, 'rgba(0,0,0,0.34)')
+  g.addColorStop(0.7, 'rgba(0,0,0,0.22)')
+  g.addColorStop(1, 'rgba(0,0,0,0)')
   ctx.fillStyle = g
-  ctx.fillRect(0, 0, 64, 4)
-  return toTexture(canvas)
+  ctx.fillRect(cx - hw * 1.6, 0, hw * 3.2, H)
+  ctx.fillStyle = 'rgba(255,255,255,0.28)'
+  ctx.fillRect(cx + hw * 1.6, 0, 1.5, H)
+
+  const tex = toTexture(canvas)
+  tex.colorSpace = THREE.NoColorSpace
+  tex.anisotropy = 8
+  return tex
 }
 
 /** 书下「环境吸收」贴图：中心 rgba(0,0,0,.28) → 边缘 0 */

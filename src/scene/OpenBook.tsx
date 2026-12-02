@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows } from '@react-three/drei'
 import { makeContentsTexture, makePageEdgeTexture } from './bookTextures.ts'
 import { CLOSED_BOOK_BOUNDS, ClosedBook, SPINE_X as CLOSED_SPINE_X } from './BookModel.tsx'
-import { fitClosedPose, fitDistance } from './fit.ts'
+import { fitClosedPose } from './fit.ts'
 
 export type CameraPose = { pos: [number, number, number]; look: [number, number, number]; fov: number }
 
@@ -37,106 +36,73 @@ export function closedPose(aspect: number): CameraPose {
 const viewportAspect = () =>
   typeof window !== 'undefined' && window.innerHeight > 0 ? window.innerWidth / window.innerHeight : 16 / 10
 
-// 摊开态取景：双页（含外伸的封面板）半宽 / 半深
+// 摊开态取景：双页（含外伸的封面板）半宽 / 半深，用于角点安全校正
 const OPEN_HALF_W = 0.31
 const OPEN_HALF_D = 0.43
-const OPEN_FOV = 32
-const OPEN_LOOK: [number, number, number] = [0, 0.008, 0]
-const OPEN_HEIGHT_DESKTOP = 0.76
-/** 手机摊开：沿 [0,2.04,0.30] 方向，距离 ×1.42（原 [0,2.05,0.30] 在 yaw 0.17 下四角出画） */
-const MOBILE_OPEN_POSE: CameraPose = { pos: [0, 2.9, 0.425], look: [0, 0.01, 0], fov: 34 }
+const OPEN_LOOK: [number, number, number] = [0, 0.08, 0]
+const MOBILE_OPEN_POSE: CameraPose = { pos: [0, 2.28, 0.267], look: OPEN_LOOK, fov: 36 }
+const DESKTOP_OPEN_POSE: CameraPose = { pos: [0, 1.55, 0.307], look: OPEN_LOOK, fov: 34 }
+
+/** 安全校正验收线：|x| < 0.95（左右各留 ≥5%）、|y| < 0.92 */
+const NDC_X_LIMIT = 0.95
+const NDC_Y_LIMIT = 0.92
+const OPEN_FIT_STEP = 1.03
+const OPEN_FIT_MAX_ITER = 8
 
 const _fitCam = new THREE.PerspectiveCamera()
 const _fitV = new THREE.Vector3()
 
-/** 角点投影验收线：四个角都要落在 NDC |x| < 0.94、|y| < 0.90 内 */
-const NDC_X_LIMIT = 0.94
-const NDC_Y_LIMIT = 0.9
-
 /**
- * 摊开态：相机沿 dir（单位向量）看向书心，求最近距离使
- *  - 双页投影在 axis 方向的半跨度 ≤ frac（桌面按高度 76%，手机按宽度 88%）；
- *  - 四个角都在 NDC 验收线内。
- * fitDistance 给初值，角点投影二分求解；再把 look 沿 z 微调 3 次，让双页在画面中纵向居中。
+ * 固定摊开位姿 + 安全校正：四角（按 OPEN_YAW 旋转、置于纸面高度）投影到相机，
+ * 有角越线就沿 look→pos 方向把距离 ×1.03，最多 8 次。
  */
-function fitOpenPose(aspect: number, dir: THREE.Vector3, axis: 'x' | 'y', frac: number): CameraPose {
-  const pitch = Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1))
-  const look = new THREE.Vector3(...OPEN_LOOK)
+function safeOpenPose(base: CameraPose, aspect: number): CameraPose {
   const c = Math.cos(OPEN_YAW)
   const s = Math.sin(OPEN_YAW)
   const corners: THREE.Vector3[] = []
   for (const x of [-OPEN_HALF_W, OPEN_HALF_W])
-    for (const z of [-OPEN_HALF_D, OPEN_HALF_D]) corners.push(new THREE.Vector3(x * c + z * s, OPEN_LOOK[1], -x * s + z * c))
+    for (const z of [-OPEN_HALF_D, OPEN_HALF_D]) corners.push(new THREE.Vector3(x * c + z * s, PAGE_Y, -x * s + z * c))
 
-  _fitCam.fov = OPEN_FOV
+  const look = new THREE.Vector3(...base.look)
+  const offset = new THREE.Vector3(...base.pos).sub(look)
+  _fitCam.fov = base.fov
   _fitCam.aspect = aspect
   _fitCam.near = 0.05
   _fitCam.far = 20
   _fitCam.updateProjectionMatrix()
-  const measure = (d: number) => {
-    _fitCam.position.copy(dir).multiplyScalar(d).add(look)
+  const project = () => {
+    _fitCam.position.copy(look).add(offset)
     _fitCam.lookAt(look)
     _fitCam.updateMatrixWorld()
-    let x0 = Infinity
-    let x1 = -Infinity
-    let y0 = Infinity
-    let y1 = -Infinity
-    for (const p of corners) {
+    return corners.map((p) => {
       _fitV.copy(p).project(_fitCam)
-      x0 = Math.min(x0, _fitV.x)
-      x1 = Math.max(x1, _fitV.x)
-      y0 = Math.min(y0, _fitV.y)
-      y1 = Math.max(y1, _fitV.y)
-    }
-    return { x0, x1, y0, y1 }
+      return [_fitV.x, _fitV.y] as [number, number]
+    })
   }
-  const fits = (d: number) => {
-    const m = measure(d)
-    const half = axis === 'x' ? (m.x1 - m.x0) / 2 : (m.y1 - m.y0) / 2
-    return (
-      half <= frac &&
-      Math.max(-m.x0, m.x1) < NDC_X_LIMIT &&
-      Math.max(-m.y0, m.y1) < NDC_Y_LIMIT
-    )
+  let ndc = project()
+  const inside = () => ndc.every(([x, y]) => Math.abs(x) < NDC_X_LIMIT && Math.abs(y) < NDC_Y_LIMIT)
+  for (let i = 0; i < OPEN_FIT_MAX_ITER && !inside(); i++) {
+    offset.multiplyScalar(OPEN_FIT_STEP)
+    ndc = project()
   }
-
-  const t = Math.tan(THREE.MathUtils.degToRad(OPEN_FOV) / 2)
-  let d = 1
-  for (let pass = 0; pass < 4; pass++) {
-    const d0 =
-      axis === 'x'
-        ? fitDistance(OPEN_HALF_W, 1e-3, OPEN_FOV, aspect, 1 / frac, pitch)
-        : fitDistance(1e-3, OPEN_HALF_D * Math.sin(pitch), OPEN_FOV, aspect, 1 / frac, 0)
-    let lo = d0 * 0.2
-    let hi = d0 * 4
-    for (let i = 0; i < 48; i++) {
-      const mid = (lo + hi) / 2
-      if (fits(mid)) hi = mid
-      else lo = mid
-    }
-    d = hi
-    if (pass === 3) break
-    // 纵向居中：画面中心偏上 cy（NDC）→ look 往远处挪
-    const m = measure(d)
-    const cy = (m.y0 + m.y1) / 2
-    look.z -= (cy * d * t) / Math.max(0.3, Math.sin(pitch))
+  const pos = look.clone().add(offset)
+  const pose: CameraPose = { pos: [pos.x, pos.y, pos.z], look: base.look, fov: base.fov }
+  if (import.meta.env.DEV) {
+    const ys = ndc.map(([, y]) => y)
+    console.log('[OpenBook] open pose', {
+      heightFrac: +((Math.max(...ys) - Math.min(...ys)) / 2).toFixed(3),
+      aspect: +aspect.toFixed(3),
+      pos: pose.pos.map((v) => +v.toFixed(4)),
+      fov: pose.fov,
+      inside: inside(),
+      cornersNDC: ndc.map(([x, y]) => [+x.toFixed(3), +y.toFixed(3)]),
+    })
   }
-  _fitCam.position.copy(dir).multiplyScalar(d).add(look)
-  return {
-    pos: [_fitCam.position.x, _fitCam.position.y, _fitCam.position.z],
-    look: [look.x, look.y, look.z],
-    fov: OPEN_FOV,
-  }
+  return pose
 }
 
 export function openPose(mobile: boolean, aspect: number): CameraPose {
-  if (mobile) {
-    // 手调固定位姿（390×844 角点投影：双页占宽 ≈91%，四角 x∈[-0.90,0.93]、y∈[-0.54,0.51]）
-    return MOBILE_OPEN_POSE
-  }
-  // 桌面：pitch 60°，双页占视口高度 76%（上下各留 12%），宽度随之而定
-  const pitch = THREE.MathUtils.degToRad(60)
-  return fitOpenPose(aspect, new THREE.Vector3(0, Math.sin(pitch), Math.cos(pitch)), 'y', OPEN_HEIGHT_DESKTOP)
+  return safeOpenPose(mobile ? MOBILE_OPEN_POSE : DESKTOP_OPEN_POSE, aspect)
 }
 
 export function cameraPoses(mobile: boolean, aspect = viewportAspect()): { closed: CameraPose; open: CameraPose } {
@@ -149,19 +115,15 @@ export const MOBILE_BREAKPOINT = 820
 const CAM_MS = 800 // 0–800 相机插值 + 书本 yaw
 const FLIP_START_MS = 150 // 封面开始翻
 const COVER_END_MS = 850 // 封面转完 180°
-const PAGE_START_MS = 450 // 印刷纸开始翻（封面打开时右页印刷内容已在翻动页下面）
-const PAGE_END_MS = 1000 // 印刷纸转完
-const SETTLE_END_MS = 1200 // 1000–1200 回弹
+const PAGE_START_MS = 150 // 翻动页（衬页）与封面同时抬起
+const PAGE_END_MS = 900 // 翻动页转完（比封面 850 慢半拍）
 const TOTAL_MS = 1200
 const OPEN_YAW = 0.17
 
 // ---------- 颜色 ----------
 const PAPER = '#FBF8F1'
-const PAGE_BACK = '#E8DEC8'
-/** 纸口底色：接近纸色 */
-const EDGE_BASE = '#E7DFCD'
-/** 印刷页材质乘色：抵消 ACES + 曝光 1.08 下纸面发白发灰 */
-const PRINT_TINT = '#ECE6DA'
+/** 印刷页材质乘色（Lambert 无环境光照，较 Physical 版 #ECE6DA 提亮一档） */
+const PRINT_TINT = '#F1EBE0'
 const COVER_COLOR = '#E8E1D3'
 const SPINE_COLOR = '#DFD7C6'
 const BOARD_EDGE_COLOR = '#8C8273'
@@ -183,8 +145,6 @@ const STACK_LAYERS = 10
 const LAYER_T = 0.0018 // 每侧约 18mm，摊开后侧壁可见
 const STACK_TOP = BOARD_T + STACK_LAYERS * LAYER_T
 const PAGE_Y = STACK_TOP + 0.0004 // 印刷页基准高度
-const FLIP_Y = PAGE_Y + 0.0005 // 翻动页转轴高度
-const FLIP_PIVOT_X = 0.002
 
 // 封面：合上时盖在右侧纸页上方，绕书脊轴（x=0）转 0→PI 落到左侧（内衬朝上）
 const COVER_CLOSED_Y = PAGE_Y + 0.0012 + BOARD_T / 2
@@ -217,15 +177,44 @@ function pageShape(u: number, v: number) {
 }
 
 /** 每层纸叠的内沿 u：保证纸叠顶面始终在下凹的印刷页下面 */
+/** 右页被翻动页压下时的最大下沉（m） */
+const PAGE_SAG_MAX = 0.0012
+/** 纸叠顶面相对印刷页最低点（含 sag）再留的余量（m） */
+const STACK_CLEARANCE = 0.0004
+
 const STACK_INNER_U: number[] = Array.from({ length: STACK_LAYERS }, (_, i) => {
   const top = BOARD_T + (i + 1) * LAYER_T
   for (let u = 0; u <= 1; u += 0.005) {
-    if (PAGE_Y + pageShape(u, 0) - 0.0002 >= top) return u
+    if (PAGE_Y + pageShape(u, 0) - PAGE_SAG_MAX - STACK_CLEARANCE >= top) return u
   }
   return 1
 })
 
 // ---------- 贴图 ----------
+/** 书下软阴影：256² 径向渐变，中心（略偏书心）暗 → 边缘纯白；配合 MultiplyBlending 只压暗不提亮 */
+function buildSoftShadowTex() {
+  const S = 256
+  const c = document.createElement('canvas')
+  c.width = S
+  c.height = S
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = '#FFFFFF'
+  ctx.fillRect(0, 0, S, S)
+  const cx = S / 2
+  const cy = S / 2
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, S / 2)
+  g.addColorStop(0, '#9A958E')
+  g.addColorStop(0.35, '#B5B0A9')
+  g.addColorStop(0.7, '#E2DFDA')
+  g.addColorStop(1, '#FFFFFF')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, S, S)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+let softShadowTex: THREE.CanvasTexture | null = null
+
 /** 中缝阴影：spineAtU0 为 true 时 uv.x=0 一侧最暗 */
 function gutterShadeTexture(spineAtU0: boolean) {
   const c = document.createElement('canvas')
@@ -250,6 +239,7 @@ type OpenBookTextures = {
   leftTexMirror: THREE.CanvasTexture
   rightTex: THREE.CanvasTexture
   edgeTex: THREE.CanvasTexture
+  edgeTexOdd: THREE.CanvasTexture
   shadeRight: THREE.CanvasTexture
   shadeLeft: THREE.CanvasTexture
 }
@@ -259,13 +249,12 @@ function getOpenBookTextures(): OpenBookTextures {
   if (textureCache) return textureCache
   // 贴图 v 覆盖整叠高度；每层侧面只取其中 1/10
   // 纸口：线距 1.2mm、对比度降一半、底色接近纸色，避免读成装饰织带
-  const edgeTex = makePageEdgeTexture(STACK_LAYERS * LAYER_T, {
-    base: EDGE_BASE,
-    spacing: 0.0012,
-    jitter: 0,
-    contrast: 0.5,
-  })
+  const edgeTex = makePageEdgeTexture(STACK_LAYERS)
   edgeTex.repeat.set(1, 1 / STACK_LAYERS)
+  // 偶数层取第 0 条带（#D4CBBA），奇数层取第 1 条带（#CEC5B4）：两层一循环
+  const edgeTexOdd = edgeTex.clone()
+  edgeTexOdd.offset.set(0, 1 / STACK_LAYERS)
+  edgeTexOdd.needsUpdate = true
   const leftTex = makeContentsTexture('left')
   const leftTexMirror = leftTex.clone()
   leftTexMirror.repeat.set(-1, 1)
@@ -276,6 +265,7 @@ function getOpenBookTextures(): OpenBookTextures {
     leftTexMirror,
     rightTex: makeContentsTexture('right'),
     edgeTex,
+    edgeTexOdd,
     shadeRight: gutterShadeTexture(true),
     shadeLeft: gutterShadeTexture(false),
   }
@@ -322,63 +312,47 @@ function writeStaticPage(page: StaticPage, sag: number) {
   page.geo.computeVertexNormals()
 }
 
-type FlipPage = { geo: THREE.PlaneGeometry; sx: number; sz: number }
+type FlipPage = { geo: THREE.PlaneGeometry; backGeo: THREE.PlaneGeometry }
+
+/** 烘焙弧面的总弯角：切向角 theta0 = u·FLIP_ARC（0.40 rad ≈ 23°） */
+const FLIP_ARC = 0.4
+/** 背面几何沿局部法线 (-sinθ, cosθ) 反向偏移的距离：0.2mm 纸厚，避免正反两片共面 */
+const FLIP_BACK_OFFSET = 0.0002
+/** 翻动页转轴高度：比静态页基准高 0.1mm */
+const FLIP_PIVOT_Y = PAGE_Y + 0.0001
+/** 弧面竖向缩放下限：避免 scale.y=0 让法线矩阵奇异 */
+const FLIP_ARC_MIN_SCALE = 0.02
 
 /**
- * 翻动页：只有一份几何，正反两个 mesh 都用它（同一套顶点、同一次位移、同一份法线）。
- * plane 的 +法线面（FrontSide）在右侧静止时朝上，是素色背面（#E8DEC8）；
- * 翻到左侧后朝上的是 BackSide（印刷面），贴图用水平镜像的 leftTexMirror。
+ * 翻动页：建立时一次性烘成一条弧，之后不再改顶点，动画只转 group。
+ * 局部坐标以书脊转轴为原点（group 负责平移到 ±SPINE_GAP、PAGE_Y + 0.1mm）：
+ *   theta0(u) = u·FLIP_ARC，沿 u 积分 (cos θ0, sin θ0)·PAGE_W 的闭式解：
+ *   x0(u) = PAGE_W·sin(u·A)/A，y0(u) = PAGE_W·(1 − cos(u·A))/A，z = −(vn·PAGE_D − PAGE_D/2)
+ * 背面 backGeo：同一套 x0/y0 再沿局部法线退后 0.2mm：(x0 + 0.0002·sin θ0, y0 − 0.0002·cos θ0)。
  */
 function makeFlipPage(sx: number, sz: number): FlipPage {
   const geo = new THREE.PlaneGeometry(PAGE_W, PAGE_D, sx, sz)
-  const page = { geo, sx, sz }
-  writeFlipPage(page, 0, 0)
-  return page
-}
-
-/**
- * OJO 顶点弯曲：每行沿 u 积分切向角 theta 得到弯曲的纸条。
- * phi = easeInOutCubic(p)·π，curl = u·FLIP_CURL·sin(πp)，lag = vn·0.06·sin(πp)，
- * theta = phi + curl − lag；bow（FLIP_BOW）沿纸条法线鼓起；尾部回弹 u²·0.014·sin(π·ft)。
- */
-const FLIP_CURL = 0.55
-const FLIP_BOW = 0.022
-
-function writeFlipPage(page: FlipPage, p: number, ft: number) {
-  const { geo, sx, sz } = page
+  const backGeo = geo.clone()
   const pos = geo.attributes.position as THREE.BufferAttribute
-  const phi = easeInOutCubic(p) * PI
-  const sp = Math.sin(PI * p)
-  const tail = Math.sin(PI * ft)
-  const land = 1 - Math.sin(phi) // 平躺时贴合摊开页形状
-  const ds = PAGE_W / sx
+  const backPos = backGeo.attributes.position as THREE.BufferAttribute
+  const r = PAGE_W / FLIP_ARC
   for (let iy = 0; iy <= sz; iy++) {
     const vn = 1 - iy / sz
     const z = -(vn * PAGE_D - PAGE_D / 2)
-    const lag = vn * 0.06 * sp
-    const bowV = FLIP_BOW * Math.sin(PI * vn) * sp
-    let x = FLIP_PIVOT_X
-    let y = FLIP_Y
-    let prev = phi - lag
     for (let ix = 0; ix <= sx; ix++) {
-      const u = ix / sx
-      const theta = phi + u * FLIP_CURL * sp - lag
-      if (ix > 0) {
-        const mid = (prev + theta) / 2
-        x += ds * Math.cos(mid)
-        y += ds * Math.sin(mid)
-      }
-      prev = theta
-      const bowAmp = bowV * u
-      const wx = x - Math.sin(theta) * bowAmp
-      const wy = y + Math.cos(theta) * bowAmp + pageShape(u, vn) * land + u * u * 0.014 * tail
-      pos.setXYZ(iy * (sx + 1) + ix, wx, wy, z)
+      const theta0 = (ix / sx) * FLIP_ARC
+      const x0 = r * Math.sin(theta0)
+      const y0 = r * (1 - Math.cos(theta0))
+      const idx = iy * (sx + 1) + ix
+      pos.setXYZ(idx, x0, y0, z)
+      backPos.setXYZ(idx, x0 + FLIP_BACK_OFFSET * Math.sin(theta0), y0 - FLIP_BACK_OFFSET * Math.cos(theta0), z)
     }
   }
-  pos.needsUpdate = true
-  geo.computeVertexNormals()
-  ;(geo.attributes.normal as THREE.BufferAttribute).needsUpdate = true
-  geo.computeBoundingSphere()
+  for (const g of [geo, backGeo]) {
+    g.computeVertexNormals()
+    g.computeBoundingSphere()
+  }
+  return { geo, backGeo }
 }
 
 // ---------- 组件 ----------
@@ -401,23 +375,31 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
   const closedOuter = useRef<THREE.Group>(null)
   const closedBook = useRef<THREE.Group>(null)
   const spread = useRef<THREE.Group>(null)
+  const flipGroup = useRef<THREE.Group>(null)
+  const flipArc = useRef<THREE.Group>(null)
+  const flipFront = useRef<THREE.Mesh>(null)
+  const flipBack = useRef<THREE.Mesh>(null)
   // 初始隐藏用命令式 scale：spread 组恒可见，封面过 90° 前缩到 0.0002（scale 不受 React 重渲染覆盖）
   useLayoutEffect(() => {
     if (spread.current) spread.current.scale.setScalar(0.0002)
+    // 翻动页初始位姿（p=0）：平贴右页
+    if (flipGroup.current) flipGroup.current.position.set(SPINE_GAP, FLIP_PIVOT_Y, 0)
+    if (flipArc.current) flipArc.current.scale.set(1, FLIP_ARC_MIN_SCALE, 1)
   }, [])
   const coverAngle = useRef(0)
   const start = useRef<number | null>(null)
   const openedFired = useRef(false)
   const closedFired = useRef(false)
-  const last = useRef({ p: -1, ft: -1, sag: -1 })
+  const last = useRef({ sag: -1 })
 
   // 贴图：模块级缓存，整个页面生命周期只生成一次（重挂载 / StrictMode 双调用都复用），不随组件卸载 dispose
-  const { leftTex, leftTexMirror, rightTex, edgeTex, shadeRight, shadeLeft } = getOpenBookTextures()
+  const shadowTex = (softShadowTex ??= buildSoftShadowTex())
+  const { leftTex, leftTexMirror, rightTex, edgeTex, edgeTexOdd, shadeRight, shadeLeft } = getOpenBookTextures()
 
   // 几何
   const leftPage = useMemo(() => makeStaticPage(-1), [])
   const rightPage = useMemo(() => makeStaticPage(1), [])
-  const flip = useMemo(() => (mobile ? makeFlipPage(14, 20) : makeFlipPage(24, 32)), [mobile])
+  const flip = useMemo(() => (mobile ? makeFlipPage(18, 28) : makeFlipPage(32, 48)), [mobile])
   useEffect(
     () => () => {
       leftPage.geo.dispose()
@@ -425,19 +407,19 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
     },
     [leftPage, rightPage],
   )
-  useEffect(() => {
-    last.current.p = -1
-    last.current.ft = -1
-    return () => {
+  useEffect(
+    () => () => {
       flip.geo.dispose()
-    }
-  }, [flip])
+      flip.backGeo.dispose()
+    },
+    [flip],
+  )
 
   // 纸叠材质：侧壁纸口纹理，顶/底纸色；两种侧壁色调交替
   const stackMats = useMemo(() => {
-    // 纸口颜色由贴图底色 #E7DFCD 决定，两档乘色只留极轻的层间差
+    // 纸口颜色由贴图两档底色 #D4CBBA / #CEC5B4 决定，材质乘色只留极轻的层间差
     const sideA = new THREE.MeshStandardMaterial({ map: edgeTex, color: '#FFFFFF', roughness: 0.95 })
-    const sideB = new THREE.MeshStandardMaterial({ map: edgeTex, color: '#FAF7F1', roughness: 0.95 })
+    const sideB = new THREE.MeshStandardMaterial({ map: edgeTexOdd, color: '#FAF7F1', roughness: 0.95 })
     const face = new THREE.MeshStandardMaterial({ color: PAPER, roughness: 0.92 })
     // BoxGeometry 材质顺序：+x, -x, +y, -y, +z, -z
     return {
@@ -445,7 +427,7 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
       b: [sideB, sideB, face, face, sideB, sideB],
       all: [sideA, sideB, face],
     }
-  }, [edgeTex])
+  }, [edgeTex, edgeTexOdd])
   useEffect(() => () => stackMats.all.forEach((m) => m.dispose()), [stackMats])
 
   // 方向切换时重新计时
@@ -471,7 +453,6 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
     const camP = easeInOutCubic(clamp01(t / CAM_MS))
     const coverP = clamp01((t - FLIP_START_MS) / (COVER_END_MS - FLIP_START_MS))
     const p = clamp01((t - PAGE_START_MS) / (PAGE_END_MS - PAGE_START_MS))
-    const ft = clamp01((t - PAGE_END_MS) / (SETTLE_END_MS - PAGE_END_MS))
 
     // 封面：t<150 完全盖住纸页（等于合上），150–850 绕书脊转 0→PI
     const coverA = easeInOutCubic(coverP) * PI
@@ -509,15 +490,26 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
       )
     }
 
-    // 翻动页
-    if (p !== last.current.p || ft !== last.current.ft) {
-      writeFlipPage(flip, p, ft)
-      last.current.p = p
-      last.current.ft = ft
+    // 翻动页：只转 group，不写顶点
+    const flipPhi = easeInOutCubic(p) * PI
+    if (flipGroup.current) {
+      flipGroup.current.rotation.z = flipPhi
+      flipGroup.current.position.set(SPINE_GAP - 2 * SPINE_GAP * p, FLIP_PIVOT_Y, 0)
+    }
+    // 弧面拱高 k = sin(phi)：两端压平贴页。世界高度 = sinφ·(x0 + k'·y0·cosφ) 且 x0 ≥ y0，
+    // 所以任何 p 下纸面都不低于转轴：静止时不顶穿合上的书，落定前不扎进左页
+    if (flipArc.current) flipArc.current.scale.y = Math.max(FLIP_ARC_MIN_SCALE, Math.sin(flipPhi))
+    // 落定淡出：p 0.94→0.98 opacity 1→0，p ≥ 0.98 再隐藏
+    const flipVisible = p < 0.98
+    const flipOpacity = 1 - clamp01((p - 0.94) / 0.04)
+    for (const m of [flipFront.current, flipBack.current]) {
+      if (!m) continue
+      m.visible = flipVisible
+      ;(m.material as THREE.MeshLambertMaterial).opacity = flipOpacity
     }
 
     // 被压下的右页
-    const sag = -0.004 * Math.sin(PI * Math.min(p / 0.9, 1))
+    const sag = -PAGE_SAG_MAX * Math.sin(PI * Math.min(p / 0.9, 1))
     if (sag !== last.current.sag) {
       writeStaticPage(rightPage, sag)
       last.current.sag = sag
@@ -536,8 +528,18 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
 
   return (
     <group ref={root} position={CLOSED_OFFSET} rotation={[0, CLOSED_BASE_YAW, 0]}>
-      {/* 书下接触阴影 */}
-      <ContactShadows position={[0, 0.0002, 0]} opacity={0.7} scale={1.8} blur={2.4} far={0.35} resolution={512} />
+      {/* 书下软阴影：径向渐变平面 + 正片叠底 */}
+      <mesh name="soft-shadow" position={[0.015, 0.0006, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-1}>
+        <planeGeometry args={[0.88, 1.05]} />
+        <meshBasicMaterial
+          map={shadowTex}
+          blending={THREE.MultiplyBlending}
+          premultipliedAlpha
+          transparent
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
 
       {/* 封面转过 90° 之前：与 BookModel 完全一致的合上书 */}
       <group ref={closedBook}>
@@ -549,31 +551,37 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
       </group>
 
       {/* 右印刷页（顶点位移）：不受 spread 缩放门控，t=0 起就在，被翻动页盖住（合上阶段藏在合上书体内） */}
-      <mesh geometry={rightPage.geo} receiveShadow>
-        <meshPhysicalMaterial map={rightTex} color={PRINT_TINT} roughness={0.92} sheen={0.12} clearcoat={0.06} />
+      <mesh name="static-right" geometry={rightPage.geo} receiveShadow renderOrder={0}>
+        <meshLambertMaterial map={rightTex} color={PRINT_TINT} />
       </mesh>
-      <mesh geometry={rightPage.geo} renderOrder={1}>
+      <mesh geometry={rightPage.geo} renderOrder={2}>
         <meshBasicMaterial map={shadeRight} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-1} />
       </mesh>
 
-      {/* 翻动页：素色背面（静止于右侧时朝上）+ 印刷正面（落到左侧后朝上） */}
-      <mesh geometry={flip.geo} castShadow receiveShadow frustumCulled={false}>
-        <meshPhysicalMaterial
-          color={PAGE_BACK}
-          roughness={0.85}
-          clearcoat={0.12}
-          sheen={0.22}
-          side={THREE.FrontSide}
-        />
-      </mesh>
-      <mesh geometry={flip.geo} receiveShadow frustumCulled={false}>
-        <meshPhysicalMaterial color="#E8DEC8" roughness={0.92} clearcoat={0.06} sheen={0.12} side={THREE.BackSide} />
-      </mesh>
+      {/* 翻动页：烘焙弧面，group 绕书脊转；正面右页目录（FrontSide）+ 背面左页目录镜像（BackSide，沿法线退后 0.2mm） */}
+      <group ref={flipGroup}>
+        <group ref={flipArc}>
+          <mesh name="flip-front" ref={flipFront} geometry={flip.geo} castShadow={false} receiveShadow={false} frustumCulled={false} renderOrder={1}>
+            <meshLambertMaterial map={rightTex} color={PRINT_TINT} side={THREE.FrontSide} transparent />
+          </mesh>
+          <mesh name="flip-back" ref={flipBack} geometry={flip.backGeo} castShadow={false} receiveShadow={false} frustumCulled={false} renderOrder={1}>
+            <meshLambertMaterial
+              transparent
+              map={leftTexMirror}
+              color={PRINT_TINT}
+              side={THREE.BackSide}
+              polygonOffset
+              polygonOffsetFactor={-1}
+              polygonOffsetUnits={-2}
+            />
+          </mesh>
+        </group>
+      </group>
       {/* 左印刷页：移出 spread 组，与右印刷页同级，不受缩放门控 */}
-      <mesh geometry={leftPage.geo} receiveShadow>
-        <meshPhysicalMaterial map={leftTex} color={PRINT_TINT} roughness={0.92} sheen={0.12} clearcoat={0.06} />
+      <mesh name="static-left" geometry={leftPage.geo} receiveShadow renderOrder={0}>
+        <meshLambertMaterial map={leftTex} color={PRINT_TINT} />
       </mesh>
-      <mesh geometry={leftPage.geo} renderOrder={1}>
+      <mesh geometry={leftPage.geo} renderOrder={2}>
         <meshBasicMaterial map={shadeLeft} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-1} />
       </mesh>
       {/* 封面转过 90° 之后：摊开的书 */}
@@ -586,7 +594,7 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
 
       {/* 封面：绕书脊轴旋转，合上时盖住右侧纸页，翻完后内衬朝上躺在左侧 */}
       <group ref={coverPivot} position={[0, COVER_HINGE_Y, 0]}>
-        <mesh position={[BOARD_X0 + BOARD_W / 2, COVER_DY, 0]} castShadow receiveShadow>
+        <mesh name="cover-board" position={[BOARD_X0 + BOARD_W / 2, COVER_DY, 0]} castShadow receiveShadow>
           <boxGeometry args={[BOARD_W, BOARD_T, BOARD_D]} />
           <meshStandardMaterial attach="material-0" color={BOARD_SIDE_COLOR} roughness={0.8} />
           <meshStandardMaterial attach="material-1" color={BOARD_SIDE_COLOR} roughness={0.8} />
@@ -600,7 +608,7 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
       {/* 封底硬壳板 + 板下深色细边 */}
       {([1] as const).map((s) => (
         <group key={'board' + s} position={[s * (BOARD_X0 + BOARD_W / 2), BOARD_T / 2, 0]}>
-          <mesh castShadow receiveShadow>
+          <mesh name="back-board" castShadow receiveShadow>
             <boxGeometry args={[BOARD_W, BOARD_T, BOARD_D]} />
             {/* 侧面压暗，让外伸的板边在摊开态读得出来；BoxGeometry 材质顺序 +x, -x, +y, -y, +z, -z */}
             <meshStandardMaterial attach="material-0" color={BOARD_SIDE_COLOR} roughness={0.8} />

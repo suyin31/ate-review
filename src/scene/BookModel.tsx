@@ -7,8 +7,8 @@ import type { ThreeEvent } from '@react-three/fiber'
 import {
   COTTON_BASE,
   makeCottonPaper,
+  makeCoverBumpTexture,
   makeCoverTexture,
-  makeGrooveTexture,
   makePageEdgeTexture,
   makeSpineTexture,
   seededRandom,
@@ -39,7 +39,7 @@ const SPINE_H = 0.826
 const SPINE_SEGMENTS = 24
 export const SPINE_X = -0.3005
 const SPINE_Y = 0.0265
-// 压槽：距书脊轴 x=+0.009，封面与封底各一道，槽底 #0A0806
+// 压槽：距书脊轴 x=+0.009，只画在封面印刷面的 bumpMap 上（不再用深色贴片）
 const GROOVE_X = SPINE_X + 0.009
 const GROOVE_W = 0.006
 const HEADBAND = '#5C1A1A'
@@ -70,7 +70,7 @@ type BookTextures = {
   cover: THREE.CanvasTexture
   pageEdge: THREE.CanvasTexture
   spine: THREE.CanvasTexture
-  groove: THREE.CanvasTexture
+  coverPrintBump: THREE.CanvasTexture
 }
 
 let textureCache: BookTextures | null = null
@@ -89,9 +89,14 @@ function getBookTextures(): BookTextures {
       pageBump: bump(6, 8),
       spineBump: bump(1, 6),
       cover: makeCoverTexture(),
-      pageEdge: makePageEdgeTexture(STACK_H),
+      // 纯水平分层线，层数与纸页块一致；保持原来近白底色（颜色由每层材质色决定），u 方向平铺
+      pageEdge: makePageEdgeTexture(LAYER_COUNT, { colors: ['#FCFAF5', '#F7F3EB'], shadeLeft: false, repeatS: true }),
       spine: makeSpineTexture(),
-      groove: makeGrooveTexture(),
+      // 印刷面 PlaneGeometry(BOARD_W-0.002) 的 u：x = -sheetW/2 → 0
+      coverPrintBump: makeCoverBumpTexture(
+        (GROOVE_X + (BOARD_W - 0.002) / 2) / (BOARD_W - 0.002),
+        GROOVE_W / (BOARD_W - 0.002),
+      ),
     }
   }
   return textureCache
@@ -179,7 +184,6 @@ export function ClosedBook({ coverAngle }: ClosedBookProps) {
     const sheetW = BOARD_W - 0.002
     const sheetD = BOARD_D - 0.002
     const coverPrint = new THREE.PlaneGeometry(sheetW, sheetD)
-    const groove = new THREE.PlaneGeometry(GROOVE_W, sheetD)
     const jointLine = new THREE.PlaneGeometry(0.0008, SPINE_H)
 
     // 暗缝层：比纸层整体内收 3 mm，只露出一道深色缝
@@ -188,7 +192,7 @@ export function ClosedBook({ coverAngle }: ClosedBookProps) {
 
     const layers = buildLayers()
 
-    return { spine, spineLining, spineCap, headband, coverPrint, groove, jointLine, seam, layers }
+    return { spine, spineLining, spineCap, headband, coverPrint, jointLine, seam, layers }
   }, [])
 
   const materials = useMemo(() => {
@@ -210,6 +214,7 @@ export function ClosedBook({ coverAngle }: ClosedBookProps) {
       ...coverParams,
       color: '#FFFFFF',
       map: textures.cover,
+      bumpMap: textures.coverPrintBump,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
@@ -265,14 +270,6 @@ export function ClosedBook({ coverAngle }: ClosedBookProps) {
       envMapIntensity: 0.16,
     })
 
-    const groove = new THREE.MeshBasicMaterial({
-      map: textures.groove,
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-    })
     // 书脊与封面交界 1px 暗线
     const jointLine = new THREE.MeshBasicMaterial({
       color: '#0A0806',
@@ -295,7 +292,6 @@ export function ClosedBook({ coverAngle }: ClosedBookProps) {
       spineLining,
       spineCap,
       headband,
-      groove,
       jointLine,
     }
   }, [textures, geometries])
@@ -379,14 +375,6 @@ export function ClosedBook({ coverAngle }: ClosedBookProps) {
             receiveShadow
           />
 
-          {/* 封面压槽（x = 书脊轴 + 0.009） */}
-          <mesh
-            geometry={geometries.groove}
-            material={materials.groove}
-            rotation-x={-Math.PI / 2}
-            position={[GROOVE_X, COVER_TOP + 0.0001, 0]}
-            renderOrder={1}
-          />
 
           {/* 书脊与封面交界暗线 */}
           <mesh
@@ -399,14 +387,6 @@ export function ClosedBook({ coverAngle }: ClosedBookProps) {
         </group>
       </group>
 
-      {/* 封底压槽（底面朝下） */}
-      <mesh
-        geometry={geometries.groove}
-        material={materials.groove}
-        rotation-x={Math.PI / 2}
-        position={[GROOVE_X, -0.0001, 0]}
-        renderOrder={1}
-      />
 
       {/* 书脊 */}
       <mesh
