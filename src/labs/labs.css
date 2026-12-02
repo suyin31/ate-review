@@ -1,5 +1,7 @@
 /* ---------- shared lab shell ---------- */
-.lab-frame { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.lab-frame { padding: 0; border: 0; background: transparent; }
+/* white card is provided by the page container; avoid double borders */
+.lab-card .kl { border: 0; border-radius: 0; }
 
 /* ---------- Kelvin lab ---------- */
 .kl {
@@ -89,3 +91,4 @@
 
 /* host div inside article once a live lab is mounted */
 .prose .lab-embed.is-live { padding: 0; border: 0; background: none; }
+.prose .lab-embed.is-live[data-lab="pushpull"] { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }

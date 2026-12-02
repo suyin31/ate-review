@@ -21,12 +21,14 @@ export default function LabPage() {
   return (
     <div className="lab-page">
       <TopBar title="交互电路演示" />
-      <div style={{ maxWidth: 900, margin: '0 auto', padding: '40px 20px 100px' }}>
+      <div style={{ maxWidth: 900, margin: '0 auto', padding: '24px 20px 100px' }}>
         {Lab && info ? (
           <>
             <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600, lineHeight: 1.3 }}>{info.title}</h1>
             <p style={{ margin: '8px 0 28px', fontSize: 15, color: 'var(--ink-3)' }}>{info.sub}</p>
-            <Lab />
+            <div className="lab-card" style={{ border: '1px solid var(--line)', borderRadius: 18, overflow: 'hidden', background: '#fff' }}>
+              <Lab />
+            </div>
             <p style={{ marginTop: 20, fontSize: 13, color: 'var(--ink-3)' }}>
               这是样板里的两张交互电路，正式版每章正文内直接嵌入
             </p>

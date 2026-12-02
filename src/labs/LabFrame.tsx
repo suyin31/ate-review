@@ -3,12 +3,12 @@ import './labs.css'
 
 type Props = { file?: string; title?: string }
 
-const MIN_H = 520
+const MIN_H = 420
 const MAX_H = 1100
 
 export default function LabFrame({ file = 'push-pull.html', title = '推挽 vs 开漏 交互电路' }: Props) {
   const ref = useRef<HTMLIFrameElement>(null)
-  const [height, setHeight] = useState(760)
+  const [height, setHeight] = useState(480)
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -21,6 +21,22 @@ export default function LabFrame({ file = 'push-pull.html', title = '推挽 vs �
     return () => window.removeEventListener('message', onMessage)
   }, [])
 
+  const sync = () => {
+    try {
+      const doc = ref.current?.contentDocument
+      if (!doc) return
+      const h = Math.max(doc.body?.scrollHeight ?? 0, doc.documentElement?.scrollHeight ?? 0)
+      if (h > 0) setHeight(Math.min(MAX_H, Math.max(MIN_H, Math.ceil(h) + 8)))
+    } catch {
+      /* 跨域时交给 postMessage */
+    }
+  }
+
+  useEffect(() => {
+    const timers = [120, 400, 900, 1600].map((ms) => window.setTimeout(sync, ms))
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [])
+
   return (
     <div className="lab-frame">
       <iframe
@@ -30,7 +46,8 @@ export default function LabFrame({ file = 'push-pull.html', title = '推挽 vs �
         loading="lazy"
         width="100%"
         height={height}
-        style={{ border: 0, display: 'block', width: '100%', height }}
+        onLoad={sync}
+        style={{ width: '100%', border: 0, display: 'block', background: 'transparent', height }}
       />
     </div>
   )

@@ -424,12 +424,17 @@
       animation: flowDash 0.35s linear infinite, shortFlash 0.6s ease-in-out infinite;
     }
     /* ---------- site skin overrides (ATE 复习台) ---------- */
-    body { padding: 0; background: #FFFFFF; }
-    .app-shell { border-radius: 16px; border: 0; box-shadow: none; padding: 20px; }
-    .btn { border-radius: 999px; }
+    html { background: transparent; }
+    body { margin: 0; padding: 14px 18px 18px; background: transparent; }
+    .app-shell { border: 0; box-shadow: none; border-radius: 0; padding: 0; background: transparent; max-width: none; }
+    .header-bar, .tab-hint { display: none !important; }
+    .method-section { display: none !important; }
+    #theme-btn { display: none !important; }
+    .tab-bar { margin-top: 0; }
+    .btn, .pullup-toggle { border-radius: 999px; }
+    .stage-box, .caption-box { border-radius: 14px; }
     .title-group p { font-size: 12px; color: var(--muted-foreground); }
     svg text, .ctrl-label, .caption-box { font-variant-numeric: tabular-nums; }
-    #theme-btn, .method-section { display: none !important; }
   </style>
 </head>
 <body>
@@ -1029,7 +1034,10 @@ function setProp(key, val) { state[key] = val; render(); }</pre>
   </script>
   <script>
     const send = () => parent.postMessage({ type:'lab-height', id:'push-pull', h: document.documentElement.scrollHeight }, '*')
-    new ResizeObserver(send).observe(document.body); send()
+    window.addEventListener('load', () => { send(); window.scrollTo(0, 0) })
+    window.addEventListener('message', (e) => { if (e.data && e.data.type === 'lab-height-request') send() })
+    new ResizeObserver(send).observe(document.body)
+    send()
   </script>
 </body>
 </html>
