@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>推挽输出 vs 开漏输出 · 交互式电路与波形演示（独立单文件范本）</title>
+  <!--
+    ==========================================================================
+    【给 AI / 开发者的结构参考说明】
+    本文件为「零依赖、单文件、纯原生 HTML + CSS + JS + 内联 SVG」交互电路教学范本。
+    核心设计模式（可直接复用于 Kelvin 四线法、LDO 环路、奇偶 OS、继电器互斥等电路）：
+      1. 语义化 CSS 变量（:root + [data-theme="dark"]），一套 SVG 同时适配亮/暗主题；
+      2. 单一状态源 state 对象 -> 点击按钮改 state -> render() 纯函数重绘 DOM/SVG；
+      3. SVG 元器件用小函数动态拼装（resistorV / switchV / gndSymbol），不依赖外部图片；
+      4. 电流流动效果 = 导线上叠加虚线 <path stroke-dasharray> + CSS stroke-dashoffset 动画；
+      5. 波形曲线用 SVG 三次贝塞尔曲线（C x1 y1, x2 y2, x y）叠加阈值基准线与采样时刻标尺。
+    ==========================================================================
+  -->
+  <style>
+    /* ---------- 1. 语义化主题变量（亮色默认 + 暗色切换） ---------- */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --card: #F5F5F7;
+      --card-border: rgba(0,0,0,.08);
+      --border: rgba(0,0,0,.14);
+      --foreground: #1D1D1F;
+      --muted-foreground: #6E6E73;
+      --primary: #0071E3;
+      --primary-foreground: #ffffff;
+      --success: #34C759;
+      --warning: #FF9F0A;
+      --error: #FF3B30;
+      --shadow: none;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-border: #334155;
+      --border: #475569;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #60a5fa;
+      --primary-foreground: #0b1120;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      background: var(--bg);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 18px 20px 20px;
+    }
+
+    /* 顶部标题区 */
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .title-group p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Tab 栏 */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .tab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-hint {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* 按钮基础样式 */
+    .btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+
+    .btn-tab-active,
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover,
+    .btn-tab-active:hover {
+      color: var(--primary-foreground);
+      opacity: 0.92;
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-error {
+      background: var(--error);
+      border-color: var(--error);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .btn-success,
+    [data-theme="dark"] .btn-warning,
+    [data-theme="dark"] .btn-error {
+      color: #0b1120;
+    }
+
+    /* 控制栏 */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-label {
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .pullup-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 4px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pullup-toggle input {
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* SVG 舞台区 */
+    .stage-box {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      overflow: hidden;
+      margin-bottom: 12px;
+      padding: 6px 4px;
+    }
+
+    .stage-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    svg text {
+      user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    }
+
+    /* 底部白话总结 */
+    .caption-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--primary);
+      background: var(--card);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .tone-primary { font-weight: 700; color: var(--primary); }
+    .tone-success { font-weight: 700; color: var(--success); }
+    .tone-warning { font-weight: 700; color: var(--warning); }
+    .tone-error   { font-weight: 700; color: var(--error); }
+
+    /* 方法论与 AI 复刻指南板块 */
+    .method-section {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .method-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .method-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .method-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .method-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .method-card h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .method-card p,
+    .method-card li {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--muted-foreground);
+    }
+
+    .method-card ul {
+      margin: 6px 0 0;
+      padding-left: 16px;
+    }
+
+    .method-card strong {
+      color: var(--foreground);
+    }
+
+    .code-mini {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--foreground);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .method-section code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+    }
+
+    .prompt-box {
+      background: var(--card);
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .prompt-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .prompt-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .prompt-text {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--foreground);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ---------- 2. 电流流动与短路闪烁动画 ---------- */
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    @keyframes shortFlash {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    .anim-flow {
+      stroke-dasharray: 6 6;
+      animation: flowDash 0.75s linear infinite;
+    }
+
+    .anim-flow-slow {
+      stroke-dasharray: 5 7;
+      animation: flowDash 1.3s linear infinite;
+    }
+
+    .anim-short {
+      stroke-dasharray: 8 5;
+      animation: flowDash 0.35s linear infinite, shortFlash 0.6s ease-in-out infinite;
+    }
+    /* ---------- site skin overrides (ATE 复习台) ---------- */
+    body { padding: 0; background: #FFFFFF; }
+    .app-shell { border-radius: 16px; border: 0; box-shadow: none; padding: 20px; }
+    .btn { border-radius: 999px; }
+    .title-group p { font-size: 12px; color: var(--muted-foreground); }
+    svg text, .ctrl-label, .caption-box { font-variant-numeric: tabular-nums; }
+    #theme-btn, .method-section { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- 顶部标题 + 主题切换 -->
+    <header class="header-bar">
+      <div class="title-group">
+        <h1>推挽输出 (Push-Pull) vs 开漏输出 (Open-Drain)</h1>
+        <p>交互式电路结构、总线对撞短路与 I2C 上拉波形演示 · 零依赖单文件版</p>
+      </div>
+      <button id="theme-btn" type="button" class="btn" onclick="toggleTheme()">🌙 切换暗色</button>
+    </header>
+
+    <!-- Tab 导航栏 -->
+    <div class="tab-bar">
+      <div class="tab-list" role="tablist">
+        <button id="tab-1" type="button" onclick="switchTab(1)" class="btn"></button>
+        <button id="tab-2" type="button" onclick="switchTab(2)" class="btn"></button>
+        <button id="tab-3" type="button" onclick="switchTab(3)" class="btn"></button>
+      </div>
+      <span class="tab-hint">点击按钮切换状态 · 实时看电流与电平</span>
+    </div>
+
+    <!-- 动态交互控制栏 -->
+    <div id="controls" class="controls-bar"></div>
+
+    <!-- SVG 电路/波形渲染舞台 -->
+    <div id="stage" class="stage-box"></div>
+
+    <!-- 底部白话总结 -->
+    <div id="caption" class="caption-box"></div>
+
+    <!-- 制作方法论与 AI 复刻指南（完整展开，直接给其他 AI / 开发者参考） -->
+    <section class="method-section">
+      <div class="method-header">
+        <h2>📐 这套交互电路是怎么做的（方法论 &amp; 给其他 AI 的复刻规范）</h2>
+        <span class="method-badge">零依赖单文件 · 原生 JS + 内联 SVG</span>
+      </div>
+
+      <div class="method-grid">
+        <article class="method-card">
+          <h3>① 架构：单一状态源 state + 纯函数 render()</h3>
+          <p>不引 React/Vue，也不做局部 DOM 补丁。全部交互只维护一个扁平 <code>state</code> 对象；任意按钮点击只做两步：改字段 → 调 <code>render()</code> 重新拼装控制栏、SVG 和底部说明，彻底杜绝状态不同步。</p>
+          <pre class="code-mini">const state = { tab: 1, ppOut: 1, odOut: 1, odPullup: true, busA: 1, busB: 0, rPull: '4k7' };
+function setProp(key, val) { state[key] = val; render(); }</pre>
+        </article>
+
+        <article class="method-card">
+          <h3>② 绘图：参数化 SVG 元器件函数</h3>
+          <p>不用静态图片，用 3 个几十行的小函数按坐标现拼矢量图（任意缩放不模糊，颜色直接吃主题变量）：</p>
+          <ul>
+            <li><code>resistorV(x, yTop, yBot)</code>：6 段折线拼出标准锯齿电阻；</li>
+            <li><code>switchV(x, y1, y2, isClosed)</code>：布尔值控制竖直闭合（通）或斜开（断）；</li>
+            <li><code>gndSymbol(x, y)</code>：三条递减横线拼出接地符号。</li>
+          </ul>
+        </article>
+
+        <article class="method-card">
+          <h3>③ 动画：CSS 虚线滚动模拟电流与炸机</h3>
+          <p>在静态导线上叠一条虚线 <code>&lt;path&gt;</code>，用 <code>stroke-dashoffset</code> 无限滚动制造电流跑动错觉。用动画周期区分电流大小：正常 <code>0.75s</code>、限流微弱 <code>1.3s</code>、短路炸机 <code>0.35s</code> + 闪烁。</p>
+          <pre class="code-mini">@keyframes flowDash { to { stroke-dashoffset: -24; } }
+.anim-flow  { stroke-dasharray: 6 6; animation: flowDash 0.75s linear infinite; }
+.anim-short { stroke-dasharray: 8 5; animation: flowDash 0.35s linear infinite, shortFlash 0.6s infinite; }</pre>
+        </article>
+
+        <article class="method-card">
+          <h3>④ 波形 + 教学设计心法（让小白秒懂）</h3>
+          <ul>
+            <li><strong>不跑真 SPICE</strong>：固定 Y 轴电压标尺（<code>3.3V / VIH / VIL / 0V</code>）+ SCL 采样竖线，用 SVG 三次贝塞尔曲线 <code>C x1 y1, x2 y2, x y</code> 画出过小/推荐/过大三种典型畸变。</li>
+            <li><strong>故意设计“反例开关”</strong>：取消上拉露出 <code>Hi-Z</code>、Tab 2 默认 <code>A=1, B=0</code> 进门即演示炸机、底部文字随点击实时联动解说。</li>
+            <li><strong>主题解耦</strong>：全篇用 <code>var(--primary / --success / --error)</code>，一套代码自动适配亮/暗双色。</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="prompt-box">
+        <div class="prompt-head">
+          <h3>🤖 给其他 AI 的一键复刻提示词（把本 HTML 连同下面指令一起发给它）</h3>
+          <button id="copy-prompt-btn" type="button" class="btn btn-primary" onclick="copyPrompt()">📋 一键复制提示词</button>
+        </div>
+        <pre id="ai-prompt" class="prompt-text">请参考这份「推挽 vs 开漏」单文件 HTML 交互电路范本的架构与视觉规范，为我制作一个新的交互式教学演示单文件 HTML，主题是：【替换成你的电路/原理，例如：Kelvin 四线法消除接触电阻 / LDO 压差与热关断 / 74LS138 奇偶 OS 防引脚粘连 / MS8000 PE与PPMU继电器互斥】。
+
+硬性实现要求：
+1. 零外链依赖：纯原生 HTML + CSS + JS + 内联 SVG，双击本地浏览器即可离线运行；
+2. 主题适配：使用 :root 和 [data-theme="dark"] 语义 CSS 变量，带亮/暗色一键切换按钮；
+3. 纯状态驱动：单一 state 对象 + render() 重绘，分 2~3 个渐进式 Tab（① 结构/原理对比 → ② 典型故障/反例对比 → ③ 关键参数/波形影响）；
+4. 动态视觉：参数化函数画元器件，用 stroke-dasharray + stroke-dashoffset 动画表达电流流向与强弱，高风险故障态用红线加速+闪烁警示；
+5. 教学交互：每个状态下方配 1~2 句大白话实时解说，默认落在一个最有对比冲击力的状态上。</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- 3. 单一状态源（Single Source of Truth） ----------
+    const state = {
+      tab: 1,
+      // Tab 1：单引脚结构对比
+      ppOut: 1,        // 1 = 输出高(上管通), 0 = 输出低(下管通)
+      odOut: 1,        // 1 = 松手(下管断), 0 = 拉低(下管通)
+      odPullup: true,  // 是否接外部 4.7kΩ 上拉电阻
+      // Tab 2：双芯片总线对撞
+      busA: 1,         // 芯片 A 输出状态（默认 A=1, B=0 演示经典冲突）
+      busB: 0,         // 芯片 B 输出状态
+      // Tab 3：上拉阻值与波形
+      rPull: '4k7'     // '1k' | '4k7' | '100k'
+    };
+
+    const tabLabels = {
+      1: '① 内部结构对比',
+      2: '② 总线对撞：炸机 vs 线与',
+      3: '③ 上拉电阻与波形（GX100）'
+    };
+
+    // 亮暗色主题切换
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('theme-btn').textContent = isDark ? '🌙 切换暗色' : '☀️ 切换亮色';
+    }
+
+    // 一键复制 AI 复刻提示词
+    function copyPrompt() {
+      const text = document.getElementById('ai-prompt').textContent;
+      const btn = document.getElementById('copy-prompt-btn');
+      const done = () => {
+        btn.textContent = '✅ 已复制，可直接粘贴给其他 AI';
+        setTimeout(() => { btn.textContent = '📋 一键复制提示词'; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function switchTab(t) {
+      state.tab = t;
+      render();
+    }
+
+    function setProp(key, val) {
+      state[key] = val;
+      render();
+    }
+
+    function btnClass(active, tone = 'primary') {
+      if (!active) return 'btn';
+      return `btn btn-${tone}`;
+    }
+
+    function renderTabs() {
+      [1, 2, 3].forEach((n) => {
+        const el = document.getElementById(`tab-${n}`);
+        el.textContent = tabLabels[n];
+        el.className = state.tab === n ? 'btn btn-tab-active' : 'btn';
+      });
+    }
+
+    // ---------- 4. 可复用 SVG 元器件绘制函数 ----------
+
+    // 垂直锯齿电阻（以 x 为中心，从 yTop 到 yBot）
+    function resistorV(x, yTop, yBot, stroke, w = 2) {
+      const h = yBot - yTop;
+      const step = h / 6;
+      const pts = [
+        `M ${x} ${yTop}`,
+        `L ${x + 6} ${yTop + step * 0.5}`,
+        `L ${x - 6} ${yTop + step * 1.5}`,
+        `L ${x + 6} ${yTop + step * 2.5}`,
+        `L ${x - 6} ${yTop + step * 3.5}`,
+        `L ${x + 6} ${yTop + step * 4.5}`,
+        `L ${x - 6} ${yTop + step * 5.5}`,
+        `L ${x} ${yBot}`
+      ].join(' ');
+      return `<path d="${pts}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+
+    // 垂直 MOS 开关（isClosed: true=竖直闭合导通, false=斜开断开）
+    function switchV(x, y1, y2, isClosed, color, label, stateTxt) {
+      const box = `<rect x="${x - 16}" y="${y1 - 2}" width="32" height="${y2 - y1 + 4}" rx="4" fill="var(--surface)" stroke="${isClosed ? color : 'var(--border)'}" stroke-width="${isClosed ? 2 : 1.2}"/>`;
+      const dots = `<circle cx="${x}" cy="${y1 + 4}" r="2.6" fill="${isClosed ? color : 'var(--muted-foreground)'}"/><circle cx="${x}" cy="${y2 - 4}" r="2.6" fill="${isClosed ? color : 'var(--muted-foreground)'}"/>`;
+      const arm = isClosed
+        ? `<line x1="${x}" y1="${y1 + 4}" x2="${x}" y2="${y2 - 4}" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/>`
+        : `<line x1="${x}" y1="${y2 - 4}" x2="${x - 11}" y2="${y1 + 7}" stroke="var(--muted-foreground)" stroke-width="2" stroke-linecap="round"/>`;
+      const lbl = `<text x="${x - 22}" y="${(y1 + y2) / 2 - 2}" text-anchor="end" font-size="12" font-weight="600" fill="var(--foreground)">${label}</text>`;
+      const st = `<text x="${x - 22}" y="${(y1 + y2) / 2 + 13}" text-anchor="end" font-size="12" fill="${isClosed ? color : 'var(--muted-foreground)'}">${stateTxt}</text>`;
+      return `${box}${dots}${arm}${lbl}${st}`;
+    }
+
+    // 标准接地符号
+    function gndSymbol(x, y, color = 'var(--muted-foreground)') {
+      return `
+        <line x1="${x - 12}" y1="${y}" x2="${x + 12}" y2="${y}" stroke="${color}" stroke-width="2"/>
+        <line x1="${x - 8}" y1="${y + 4}" x2="${x + 8}" y2="${y + 4}" stroke="${color}" stroke-width="1.6"/>
+        <line x1="${x - 4}" y1="${y + 8}" x2="${x + 4}" y2="${y + 8}" stroke="${color}" stroke-width="1.4"/>
+      `;
+    }
+
+    // ---------- 5. 三个交互场景的渲染函数 ----------
+
+    // Tab 1：单引脚内部结构对比
+    function renderTab1() {
+      const ppIs1 = state.ppOut === 1;
+      const odIs0 = state.odOut === 0;
+      const hasPull = state.odPullup;
+
+      document.getElementById('controls').innerHTML = `
+        <div class="ctrl-group">
+          <span class="ctrl-label">推挽(左):</span>
+          <button type="button" onclick="setProp('ppOut', 1)" class="${btnClass(ppIs1)}">输出 1</button>
+          <button type="button" onclick="setProp('ppOut', 0)" class="${btnClass(!ppIs1, 'success')}">输出 0</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">开漏(右):</span>
+          <button type="button" onclick="setProp('odOut', 1)" class="${btnClass(!odIs0)}">松手（出 1）</button>
+          <button type="button" onclick="setProp('odOut', 0)" class="${btnClass(odIs0, 'success')}">拉低（出 0）</button>
+          <label class="pullup-toggle">
+            <input type="checkbox" ${hasPull ? 'checked' : ''} onchange="setProp('odPullup', this.checked)" />
+            <span>接 4.7kΩ 上拉电阻</span>
+          </label>
+        </div>
+      `;
+
+      const ppHi = 'var(--primary)';
+      const ppLo = 'var(--success)';
+      const ppOutColor = ppIs1 ? ppHi : ppLo;
+
+      let odStateText = '';
+      let odStateColor = '';
+      let odLineColor = '';
+      if (odIs0) {
+        odStateText = '0V 强低电平';
+        odStateColor = 'var(--success)';
+        odLineColor = 'var(--success)';
+      } else if (hasPull) {
+        odStateText = '3.3V 高（外部拉）';
+        odStateColor = 'var(--primary)';
+        odLineColor = 'var(--primary)';
+      } else {
+        odStateText = '悬空 Hi-Z（无高电平）';
+        odStateColor = 'var(--error)';
+        odLineColor = 'var(--muted-foreground)';
+      }
+
+      const svg = `
+      <svg viewBox="0 0 680 232">
+        <!-- 推挽（左侧） -->
+        <text x="165" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">推挽输出 (Push-Pull)</text>
+        <rect x="22" y="26" width="188" height="196" rx="8" fill="var(--surface)" fill-opacity="0.75" stroke="var(--border)" stroke-dasharray="5 3" stroke-width="1.2"/>
+        <text x="32" y="42" font-size="12" fill="var(--muted-foreground)">芯片内部</text>
+
+        <!-- VCC -->
+        <text x="132" y="41" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">VCC 3.3V</text>
+        <line x1="112" y1="47" x2="152" y2="47" stroke="var(--primary)" stroke-width="2.4"/>
+
+        <!-- 上管到 OUT 静态连线 -->
+        <line x1="132" y1="47" x2="132" y2="62" stroke="${ppIs1 ? ppHi : 'var(--border)'}" stroke-width="${ppIs1 ? 2.4 : 1.5}"/>
+        <line x1="132" y1="98" x2="132" y2="122" stroke="${ppIs1 ? ppHi : 'var(--border)'}" stroke-width="${ppIs1 ? 2.4 : 1.5}"/>
+        <!-- 下管连线 -->
+        <line x1="132" y1="122" x2="132" y2="146" stroke="${!ppIs1 ? ppLo : 'var(--border)'}" stroke-width="${!ppIs1 ? 2.4 : 1.5}"/>
+        <line x1="132" y1="182" x2="132" y2="202" stroke="${!ppIs1 ? ppLo : 'var(--border)'}" stroke-width="${!ppIs1 ? 2.4 : 1.5}"/>
+        ${gndSymbol(132, 202)}
+        <text x="160" y="209" font-size="12" fill="var(--muted-foreground)">GND</text>
+
+        <!-- 开关器件 -->
+        ${switchV(132, 62, 98, ppIs1, ppHi, '上管 P-MOS', ppIs1 ? '导通' : '断开')}
+        ${switchV(132, 146, 182, !ppIs1, ppLo, '下管 N-MOS', !ppIs1 ? '导通' : '断开')}
+
+        <!-- OUT 引脚与外部连线 -->
+        <circle cx="132" cy="122" r="3.5" fill="${ppOutColor}"/>
+        <line x1="132" y1="122" x2="275" y2="122" stroke="${ppOutColor}" stroke-width="2.5"/>
+        <rect x="204" y="116" width="12" height="12" rx="2" fill="var(--surface)" stroke="${ppOutColor}" stroke-width="1.8"/>
+        <circle cx="275" cy="122" r="4" fill="${ppOutColor}"/>
+
+        <!-- 推挽电流流动动画 -->
+        ${ppIs1
+          ? `<path d="M 132 50 L 132 122 L 266 122" fill="none" stroke="var(--primary)" stroke-width="2.8" class="anim-flow"/>
+             <text x="275" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">“推”出电流 →</text>`
+          : `<path d="M 266 122 L 132 122 L 132 196" fill="none" stroke="var(--success)" stroke-width="2.8" class="anim-flow"/>
+             <text x="275" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">← “挽”回 GND</text>`
+        }
+
+        <!-- OUT 状态徽章 -->
+        <rect x="220" y="138" width="110" height="24" rx="4" fill="var(--surface)" stroke="${ppOutColor}" stroke-width="1.5"/>
+        <text x="275" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="${ppOutColor}">${ppIs1 ? '3.3V 强高电平' : '0V 强低电平'}</text>
+
+        <!-- 中央分割线 -->
+        <line x1="340" y1="14" x2="340" y2="222" stroke="var(--card-border)" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+        <!-- 开漏（右侧） -->
+        <text x="510" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">开漏输出 (Open-Drain)</text>
+        <rect x="356" y="26" width="178" height="196" rx="8" fill="var(--surface)" fill-opacity="0.75" stroke="var(--border)" stroke-dasharray="5 3" stroke-width="1.2"/>
+        <text x="366" y="42" font-size="12" fill="var(--muted-foreground)">芯片内部</text>
+
+        <!-- 缺失的上管标注 -->
+        <rect x="380" y="58" width="114" height="36" rx="5" fill="transparent" stroke="var(--muted-foreground)" stroke-dasharray="4 3" stroke-width="1.2"/>
+        <text x="437" y="80" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted-foreground)">无上管 P-MOS</text>
+
+        <!-- 下管（N-MOS） -->
+        <line x1="454" y1="122" x2="454" y2="146" stroke="${odIs0 ? 'var(--success)' : 'var(--border)'}" stroke-width="${odIs0 ? 2.4 : 1.5}"/>
+        <line x1="454" y1="182" x2="454" y2="202" stroke="${odIs0 ? 'var(--success)' : 'var(--border)'}" stroke-width="${odIs0 ? 2.4 : 1.5}"/>
+        ${gndSymbol(454, 202)}
+        <text x="482" y="209" font-size="12" fill="var(--muted-foreground)">GND</text>
+        ${switchV(454, 146, 182, odIs0, 'var(--success)', '下管 N-MOS', odIs0 ? '导通(拉低)' : '断开(松手)')}
+
+        <!-- 外部上拉电阻电路 -->
+        <text x="598" y="41" text-anchor="middle" font-size="12" font-weight="700" fill="${hasPull ? 'var(--primary)' : 'var(--muted-foreground)'}">外部上拉</text>
+        <line x1="578" y1="47" x2="618" y2="47" stroke="${hasPull ? 'var(--primary)' : 'var(--muted-foreground)'}" stroke-width="2.2"/>
+        ${hasPull
+          ? `<line x1="598" y1="47" x2="598" y2="62" stroke="var(--primary)" stroke-width="2"/>
+             ${resistorV(598, 62, 102, 'var(--primary)', 2)}
+             <line x1="598" y1="102" x2="598" y2="122" stroke="${odLineColor}" stroke-width="2"/>
+             <text x="610" y="79" font-size="12" font-weight="600" fill="var(--primary)">R_pull</text>
+             <text x="610" y="94" font-size="12" fill="var(--muted-foreground)">4.7kΩ</text>`
+          : `<line x1="598" y1="47" x2="598" y2="55" stroke="var(--muted-foreground)" stroke-width="1.5"/>
+             <line x1="598" y1="62" x2="589" y2="52" stroke="var(--error)" stroke-width="1.8"/>
+             <g opacity="0.4">${resistorV(598, 62, 102, 'var(--muted-foreground)', 1.5)}</g>
+             <line x1="598" y1="102" x2="598" y2="122" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="4 3"/>
+             <text x="610" y="84" font-size="12" fill="var(--error)">未接上拉</text>`
+        }
+
+        <!-- OUT 引脚与导线 -->
+        <circle cx="454" cy="122" r="3.5" fill="${odLineColor}"/>
+        <line x1="454" y1="122" x2="635" y2="122" stroke="${odLineColor}" stroke-width="2.5" ${(!odIs0 && !hasPull) ? 'stroke-dasharray="5 4"' : ''}/>
+        <rect x="528" y="116" width="12" height="12" rx="2" fill="var(--surface)" stroke="${odLineColor}" stroke-width="1.8"/>
+        <circle cx="598" cy="122" r="3.5" fill="${odLineColor}"/>
+        <circle cx="635" cy="122" r="4" fill="${odLineColor}"/>
+
+        <!-- 开漏电流流动动画 -->
+        ${odIs0 && hasPull
+          ? `<path d="M 598 48 L 598 122 L 454 122 L 454 196" fill="none" stroke="var(--success)" stroke-width="2.4" class="anim-flow-slow"/>`
+          : (!odIs0 && hasPull
+            ? `<path d="M 598 48 L 598 122 L 632 122" fill="none" stroke="var(--primary)" stroke-width="2.6" class="anim-flow"/>`
+            : '')
+        }
+
+        <!-- 右侧 OUT 状态徽章 -->
+        <rect x="540" y="138" width="132" height="24" rx="4" fill="var(--surface)" stroke="${odStateColor}" stroke-width="1.5"/>
+        <text x="606" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="${odStateColor}">${odStateText}</text>
+      </svg>`;
+
+      let cap = '';
+      if (!odIs0 && !hasPull) {
+        cap = '<span class="tone-error">重点看右边：</span> 开漏因为没有上管，一旦松手而不接外部上拉电阻，引脚就变成<b>悬空高阻态（Hi-Z）</b>，永远出不了高电平！';
+      } else if (odIs0 && hasPull) {
+        cap = '<span class="tone-success">下拉对比：</span> 推挽出 0 直接由下管挽向地；开漏出 0 时，上拉电阻的电流经过 4.7kΩ 限流安全流入下管（极微弱，约 0.7 mA），输出稳稳被拽到 0V。';
+      } else {
+        cap = '<span class="tone-primary">结构对比：</span> 推挽靠“上下双管”自己推高/拉低；开漏只剩“下管”负责拉低，出 1 必须松手交给外部上拉“弹簧”提回 VCC。（试着取消勾选“上拉电阻”看看！）';
+      }
+
+      document.getElementById('stage').innerHTML = svg;
+      document.getElementById('caption').innerHTML = cap;
+    }
+
+    // Tab 2：总线对撞（炸机 vs 线与）
+    function renderTab2() {
+      const a = state.busA;
+      const b = state.busB;
+      const ppShort = a !== b;
+      const odBusVal = (a === 1 && b === 1) ? 1 : 0;
+
+      document.getElementById('controls').innerHTML = `
+        <div class="ctrl-group">
+          <span class="ctrl-label">芯片 A:</span>
+          <button type="button" onclick="setProp('busA', 1)" class="${btnClass(a === 1)}">出 1（松手）</button>
+          <button type="button" onclick="setProp('busA', 0)" class="${btnClass(a === 0, 'success')}">出 0（拉低）</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">芯片 B:</span>
+          <button type="button" onclick="setProp('busB', 1)" class="${btnClass(b === 1)}">出 1（松手）</button>
+          <button type="button" onclick="setProp('busB', 0)" class="${btnClass(b === 0, 'success')}">出 0（拉低）</button>
+        </div>
+      `;
+
+      const ppWireColor = ppShort ? 'var(--error)' : (a === 1 ? 'var(--primary)' : 'var(--success)');
+      let shortAnim = '';
+      if (ppShort) {
+        shortAnim = a === 1
+          ? `<path d="M 70 46 L 70 116 L 266 116 L 266 188" fill="none" stroke="var(--error)" stroke-width="3.6" class="anim-short"/>`
+          : `<path d="M 266 46 L 266 116 L 70 116 L 70 188" fill="none" stroke="var(--error)" stroke-width="3.6" class="anim-short"/>`;
+      }
+
+      const odColor = odBusVal === 1 ? 'var(--primary)' : 'var(--success)';
+      let odFlow = '';
+      if (a === 0) {
+        odFlow += `<path d="M 510 38 L 510 116 L 414 116 L 414 188" fill="none" stroke="var(--success)" stroke-width="2.4" class="anim-flow-slow"/>`;
+      }
+      if (b === 0) {
+        odFlow += `<path d="M 510 38 L 510 116 L 608 116 L 608 188" fill="none" stroke="var(--success)" stroke-width="2.4" class="anim-flow-slow"/>`;
+      }
+
+      const svg = `
+      <svg viewBox="0 0 680 232">
+        <!-- 左：推挽直连 -->
+        <text x="168" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">两个推挽直连（绝对禁止）</text>
+
+        <!-- 芯片 A 推挽 -->
+        <rect x="26" y="34" width="88" height="158" rx="6" fill="var(--surface)" fill-opacity="0.8" stroke="var(--border)"/>
+        <text x="70" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">芯片 A (${a})</text>
+        <text x="70" y="66" text-anchor="middle" font-size="12" fill="${a === 1 ? 'var(--primary)' : 'var(--muted-foreground)'}">VCC 上管:${a === 1 ? '通' : '断'}</text>
+        <line x1="70" y1="72" x2="70" y2="116" stroke="${a === 1 ? (ppShort ? 'var(--error)' : 'var(--primary)') : 'var(--border)'}" stroke-width="${a === 1 ? 2.6 : 1.4}" stroke-dasharray="${a === 1 ? '' : '4 3'}"/>
+        <line x1="70" y1="116" x2="70" y2="162" stroke="${a === 0 ? (ppShort ? 'var(--error)' : 'var(--success)') : 'var(--border)'}" stroke-width="${a === 0 ? 2.6 : 1.4}" stroke-dasharray="${a === 0 ? '' : '4 3'}"/>
+        <text x="70" y="176" text-anchor="middle" font-size="12" fill="${a === 0 ? 'var(--success)' : 'var(--muted-foreground)'}">GND 下管:${a === 0 ? '通' : '断'}</text>
+
+        <!-- 芯片 B 推挽 -->
+        <rect x="222" y="34" width="88" height="158" rx="6" fill="var(--surface)" fill-opacity="0.8" stroke="var(--border)"/>
+        <text x="266" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">芯片 B (${b})</text>
+        <text x="266" y="66" text-anchor="middle" font-size="12" fill="${b === 1 ? 'var(--primary)' : 'var(--muted-foreground)'}">VCC 上管:${b === 1 ? '通' : '断'}</text>
+        <line x1="266" y1="72" x2="266" y2="116" stroke="${b === 1 ? (ppShort ? 'var(--error)' : 'var(--primary)') : 'var(--border)'}" stroke-width="${b === 1 ? 2.6 : 1.4}" stroke-dasharray="${b === 1 ? '' : '4 3'}"/>
+        <line x1="266" y1="116" x2="266" y2="162" stroke="${b === 0 ? (ppShort ? 'var(--error)' : 'var(--success)') : 'var(--border)'}" stroke-width="${b === 0 ? 2.6 : 1.4}" stroke-dasharray="${b === 0 ? '' : '4 3'}"/>
+        <text x="266" y="176" text-anchor="middle" font-size="12" fill="${b === 0 ? 'var(--success)' : 'var(--muted-foreground)'}">GND 下管:${b === 0 ? '通' : '断'}</text>
+
+        <!-- 左共享总线 -->
+        <line x1="70" y1="116" x2="266" y2="116" stroke="${ppWireColor}" stroke-width="3"/>
+        <circle cx="70" cy="116" r="3.5" fill="${ppWireColor}"/>
+        <circle cx="266" cy="116" r="3.5" fill="${ppWireColor}"/>
+        ${shortAnim}
+
+        <!-- 左状态徽章 -->
+        <rect x="36" y="198" width="264" height="24" rx="4" fill="var(--surface)" stroke="${ppShort ? 'var(--error)' : 'var(--warning)'}" stroke-width="1.6"/>
+        <text x="168" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="${ppShort ? 'var(--error)' : 'var(--warning)'}">
+          ${ppShort ? '⚡ VCC 直接短路到 GND，瞬间炸机！' : '⚠ 暂时同向未撞，一旦一高一低即炸机'}
+        </text>
+
+        <!-- 分割线 -->
+        <line x1="340" y1="14" x2="340" y2="224" stroke="var(--card-border)" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+        <!-- 右：开漏线与 -->
+        <text x="510" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">两个开漏 + 上拉（I2C 线与总线）</text>
+
+        <!-- 公共 VCC 与 4.7k 上拉 -->
+        <text x="510" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">VCC 3.3V</text>
+        <line x1="494" y1="39" x2="526" y2="39" stroke="var(--primary)" stroke-width="2.2"/>
+        <line x1="510" y1="39" x2="510" y2="50" stroke="var(--primary)" stroke-width="2"/>
+        ${resistorV(510, 50, 86, 'var(--primary)', 2)}
+        <line x1="510" y1="86" x2="510" y2="116" stroke="${odColor}" stroke-width="2.2"/>
+        <text x="522" y="72" font-size="12" font-weight="600" fill="var(--primary)">4.7kΩ</text>
+
+        <!-- 芯片 A 开漏 -->
+        <rect x="370" y="54" width="88" height="138" rx="6" fill="var(--surface)" fill-opacity="0.8" stroke="var(--border)"/>
+        <text x="414" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">芯片 A (${a === 1 ? '松手' : '拉低'})</text>
+        <text x="414" y="92" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">无上管</text>
+        <line x1="414" y1="116" x2="414" y2="162" stroke="${a === 0 ? 'var(--success)' : 'var(--border)'}" stroke-width="${a === 0 ? 2.6 : 1.4}" stroke-dasharray="${a === 0 ? '' : '4 3'}"/>
+        <text x="414" y="178" text-anchor="middle" font-size="12" fill="${a === 0 ? 'var(--success)' : 'var(--muted-foreground)'}">下管:${a === 0 ? '导通到地' : '高阻断开'}</text>
+
+        <!-- 芯片 B 开漏 -->
+        <rect x="564" y="54" width="88" height="138" rx="6" fill="var(--surface)" fill-opacity="0.8" stroke="var(--border)"/>
+        <text x="608" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">芯片 B (${b === 1 ? '松手' : '拉低'})</text>
+        <text x="608" y="92" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">无上管</text>
+        <line x1="608" y1="116" x2="608" y2="162" stroke="${b === 0 ? 'var(--success)' : 'var(--border)'}" stroke-width="${b === 0 ? 2.6 : 1.4}" stroke-dasharray="${b === 0 ? '' : '4 3'}"/>
+        <text x="608" y="178" text-anchor="middle" font-size="12" fill="${b === 0 ? 'var(--success)' : 'var(--muted-foreground)'}">下管:${b === 0 ? '导通到地' : '高阻断开'}</text>
+
+        <!-- 右公共总线 -->
+        <line x1="414" y1="116" x2="608" y2="116" stroke="${odColor}" stroke-width="3"/>
+        <circle cx="414" cy="116" r="3.5" fill="${odColor}"/>
+        <circle cx="510" cy="116" r="3.5" fill="${odColor}"/>
+        <circle cx="608" cy="116" r="3.5" fill="${odColor}"/>
+        ${odFlow}
+
+        <!-- 右状态徽章 -->
+        <rect x="374" y="198" width="274" height="24" rx="4" fill="var(--surface)" stroke="${odColor}" stroke-width="1.6"/>
+        <text x="511" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="${odColor}">
+          ${odBusVal === 0 ? '✅ 安全无限流冲击！总线 = 0（线与）' : '✅ 双方同时松手！上拉回 3.3V（总线 = 1）'}
+        </text>
+      </svg>`;
+
+      let cap = '';
+      if (ppShort) {
+        cap = '<span class="tone-error">经典撞车：</span> 左边推挽 A 往外推 3.3V、B 往地拽 0V，电流<b>直接从 VCC 穿进 GND 炸机</b>；右边开漏下管有 4.7kΩ 限流且松手方呈高阻，<b>永远不会打架短路</b>（这就是 I2C 线与仲裁）。';
+      } else if (odBusVal === 0) {
+        cap = '<span class="tone-success">共同拉低：</span> 双方都拉低时，各自经 4.7kΩ 安全泄流，总线稳稳保持低电平 0。';
+      } else {
+        cap = '<span class="tone-primary">全员松手：</span> 只有所有芯片都关闭下管“松手”时，外部上拉电阻才把总线拉回 3.3V 高电平 1。试着把任意一边点成“出 0”对比看看！';
+      }
+
+      document.getElementById('stage').innerHTML = svg;
+      document.getElementById('caption').innerHTML = cap;
+    }
+
+    // Tab 3：上拉电阻阻值与 I2C 波形对比
+    function renderTab3() {
+      const r = state.rPull;
+      document.getElementById('controls').innerHTML = `
+        <div class="ctrl-group">
+          <span class="ctrl-label">切换外部上拉阻值 R_pull:</span>
+          <button type="button" onclick="setProp('rPull', '1k')" class="${btnClass(r === '1k', 'warning')}">1 kΩ（太小 / 强上拉）</button>
+          <button type="button" onclick="setProp('rPull', '4k7')" class="${btnClass(r === '4k7', 'success')}">4.7 kΩ（GX100 100kHz 推荐）</button>
+          <button type="button" onclick="setProp('rPull', '100k')" class="${btnClass(r === '100k', 'error')}">100 kΩ（太大 / 弱上拉）</button>
+        </div>
+      `;
+
+      // 坐标映射：X: [75..625]，Y: 3.3V=40, VIH(2.0V)=87, VIL(0.8V)=130, 0V=158
+      let wavePath = '';
+      let waveColor = '';
+      let statusBadge = '';
+      let noteText = '';
+
+      if (r === '1k') {
+        waveColor = 'var(--warning)';
+        wavePath = 'M 75 40 L 185 40 L 191 143 L 325 143 C 330 70, 338 42, 355 40 L 505 40 L 511 143 L 625 143';
+        statusBadge = '⚠ 低电平被抬升到 ~0.4V（逼近 VIL），且极其费电';
+        noteText = '<span class="tone-warning">阻值太小 (1 kΩ)：</span> 像装了根超硬弹簧——回弹极快，但开漏下管每次拉低要硬扛 3.3mA 大电流，拽不死时低电平会被抬高（例如 0V 抬到 0.4V），不仅费电还可能逼近 VIL 门槛导致误判！';
+      } else if (r === '4k7') {
+        waveColor = 'var(--success)';
+        wavePath = 'M 75 40 L 185 40 L 191 156 L 325 156 C 334 90, 352 46, 395 40 L 505 40 L 511 156 L 625 156';
+        statusBadge = '✅ 上升干脆 + 采样稳过 VIH + 低电平贴近 0V（黄金折中）';
+        noteText = '<span class="tone-success">GX100 推荐 (4.7 kΩ)：</span> 100 kHz I2C 标准模式黄金值！下拉电流不到 1 mA，低电平稳贴 0V，释放后远在 SCL 采样点之前就稳稳跨过 VIH（2.0V）到 3.3V。';
+      } else {
+        waveColor = 'var(--error)';
+        wavePath = 'M 75 40 L 185 40 L 191 158 L 325 158 C 365 154, 425 118, 505 80 L 511 158 L 625 158';
+        statusBadge = '❌ “鲨鱼鳍”爬坡太慢！采样点仍在门槛以下，直接误码';
+        noteText = '<span class="tone-error">阻值太大 (100 kΩ)：</span> 像一根软绵绵的老弹簧——省电但 τ = R×C 太大，拉出来的方波变成歪斜的“鲨鱼鳍”，直到时钟采样时电压还没爬到 2.0V，直接通信误码！';
+      }
+
+      const svg = `
+      <svg viewBox="0 0 680 218">
+        <!-- 不确定区背景带 (VIH=87 .. VIL=130) -->
+        <rect x="75" y="87" width="550" height="43" fill="var(--warning)" fill-opacity="0.10"/>
+        <text x="620" y="112" text-anchor="end" font-size="12" fill="var(--muted-foreground)">0.8V ~ 2.0V 不确定灰区</text>
+
+        <!-- 坐标轴与电压基准线 -->
+        <line x1="75" y1="26" x2="75" y2="168" stroke="var(--border)" stroke-width="1.5"/>
+        <line x1="75" y1="168" x2="635" y2="168" stroke="var(--border)" stroke-width="1.5"/>
+
+        <line x1="75" y1="40" x2="625" y2="40" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1"/>
+        <text x="68" y="44" text-anchor="end" font-size="12" font-weight="600" fill="var(--primary)">3.3V</text>
+
+        <line x1="75" y1="87" x2="625" y2="87" stroke="var(--primary)" stroke-dasharray="5 3" stroke-width="1.2"/>
+        <text x="68" y="91" text-anchor="end" font-size="12" font-weight="600" fill="var(--primary)">VIH 2.0V</text>
+
+        <line x1="75" y1="130" x2="625" y2="130" stroke="var(--success)" stroke-dasharray="5 3" stroke-width="1.2"/>
+        <text x="68" y="134" text-anchor="end" font-size="12" font-weight="600" fill="var(--success)">VIL 0.8V</text>
+
+        <line x1="75" y1="158" x2="625" y2="158" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1"/>
+        <text x="68" y="162" text-anchor="end" font-size="12" fill="var(--muted-foreground)">0V</text>
+
+        <!-- 阶段标签 -->
+        <text x="255" y="24" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">下管拉低出 0</text>
+        <text x="415" y="24" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">松手释放 → 靠上拉充电出 1</text>
+
+        <!-- 理想方波参考线 -->
+        <path d="M 75 40 L 185 40 L 185 158 L 325 158 L 325 40 L 505 40 L 505 158 L 625 158"
+          fill="none" stroke="var(--muted-foreground)" stroke-opacity="0.35" stroke-dasharray="4 3" stroke-width="1.4"/>
+
+        <!-- SCL 采样时刻竖线 -->
+        <line x1="445" y1="32" x2="445" y2="168" stroke="var(--foreground)" stroke-opacity="0.55" stroke-dasharray="4 3" stroke-width="1.4"/>
+        <text x="445" y="182" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">SCL 高电平采样点</text>
+
+        <!-- 实际波形 -->
+        <path d="${wavePath}" fill="none" stroke="${waveColor}" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- 采样点指示圆圈 -->
+        ${r === '100k'
+          ? `<circle cx="445" cy="108" r="5" fill="var(--error)" stroke="var(--surface)" stroke-width="1.5"/>
+             <text x="454" y="102" font-size="12" font-weight="700" fill="var(--error)">未达 VIH！</text>`
+          : `<circle cx="445" cy="40" r="4.5" fill="${waveColor}" stroke="var(--surface)" stroke-width="1.5"/>
+             <text x="454" y="56" font-size="12" font-weight="600" fill="${waveColor}">采样稳认作 1</text>`
+        }
+
+        ${r === '1k'
+          ? `<circle cx="255" cy="143" r="4" fill="var(--warning)"/>
+             <text x="255" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warning)">VOL 被抬到 ~0.4V</text>`
+          : ''
+        }
+
+        <!-- 底部结论条 -->
+        <rect x="75" y="191" width="550" height="22" rx="4" fill="var(--surface)" stroke="${waveColor}" stroke-width="1.4"/>
+        <text x="350" y="206" text-anchor="middle" font-size="12" font-weight="700" fill="${waveColor}">${statusBadge}</text>
+      </svg>`;
+
+      document.getElementById('stage').innerHTML = svg;
+      document.getElementById('caption').innerHTML = noteText;
+    }
+
+    function render() {
+      renderTabs();
+      if (state.tab === 1) renderTab1();
+      else if (state.tab === 2) renderTab2();
+      else renderTab3();
+    }
+
+    // 初始化渲染
+    render();
+  </script>
+  <script>
+    const send = () => parent.postMessage({ type:'lab-height', id:'push-pull', h: document.documentElement.scrollHeight }, '*')
+    new ResizeObserver(send).observe(document.body); send()
+  </script>
+</body>
+</html>
