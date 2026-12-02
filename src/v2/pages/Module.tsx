@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useCatalog } from '../AppShell'
-import Breadcrumb from '../components/Breadcrumb'
+import ChapterNav, { chapterLabel } from '../components/ChapterNav'
 import DeskBack from '../components/DeskBack'
 import DataTable from '../components/DataTable'
 import Inline from '../components/Inline'
@@ -27,22 +27,46 @@ function sectionTitle(b: Brick) {
   if (b.type === 'list') return b.items[0]?.split(/[：。]/)[0] || '要点'
   return b.type === 'badges' ? '参数与标记' : '原理说明'
 }
+const plain = (s: string) => s.replace(/[*`_]/g, '')
 function Content({ entry }: { entry: Entry }) {
   const { blocks, modules } = useCatalog()
   const { value, error } = useResource(useCallback(() => detail(entry.id), [entry.id]))
   const [done, setDone] = useState(() => reviewed(entry.id))
+  const [active, setActive] = useState('')
   useEffect(() => { if (value) localStorage.setItem(lastKey, entry.id) }, [value, entry.id])
   const block = blocks.find(b => b.id === entry.blockId)!
   const index = modules.indexOf(entry)
-  return <article className="v-reader"><DeskBack /><Breadcrumb block={block} entry={entry} /><h1>{entry.title}</h1><p>{entry.question}</p>
-    {value ? <>{value.blocks.map((b, i) => b.type === 'takeaway' ? <Takeaway key={i} text={b.text} /> :
-      b.type === 'lab' ? <LabCard key={i} {...b} /> :
-      <details className="v-section" key={i} open={i === 1}><summary><Inline text={sectionTitle(b)} /></summary>{renderBrick(b)}</details>)}
-      <div className="actions"><button className="primary-action" disabled={done} onClick={() => { setDone(markReviewed(entry.id)) }}>{done ? '已标记为已复习' : '标记为已复习'}</button>
-      <Link to={'/review?scope=' + entry.id}>去复习这一节</Link></div></> : <p role="status">{error ? '正文读取失败，请刷新重试。' : '正在读取正文…'}</p>}
-    <nav className="v-siblings" aria-label="相邻模块">{index > 0 && <Link to={'/modules/' + modules[index - 1].id}>上一个 · {modules[index - 1].title}</Link>}
-    {modules[index + 1] && <Link to={'/modules/' + modules[index + 1].id}>下一个 · {modules[index + 1].title}</Link>}</nav>
-  </article>
+  const firstTake = value ? value.blocks.findIndex(b => b.type === 'takeaway') : -1
+  const sections = value ? value.blocks.map((b, i) => ({ b, i, id: 'sec-' + i })).filter(s => s.i !== firstTake) : []
+  useEffect(() => {
+    if (!sections.length) return
+    const io = new IntersectionObserver(es => {
+      const vis = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      if (vis[0]) setActive(vis[0].target.id)
+    }, { rootMargin: '-64px 0px -60% 0px' })
+    sections.forEach(s => { const el = document.getElementById(s.id); if (el) io.observe(el) })
+    setActive(a => a || sections[0].id)
+    return () => io.disconnect()
+  }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
+  const jump = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); setActive(id) }
+  const prev = modules[index - 1], next = modules[index + 1]
+  return <><ChapterNav crumb={chapterLabel(block.order) + ' · ' + block.title + ' · ' + entry.title} />
+    <div className="ap-reader">
+      <nav className="ap-toc" aria-label="本节目录"><ol>{sections.map(s => <li key={s.id}>
+        <a href={'#' + s.id} className={active === s.id ? 'on' : undefined} aria-current={active === s.id ? 'location' : undefined} onClick={jump(s.id)}>{plain(sectionTitle(s.b))}</a></li>)}</ol></nav>
+      <article className="ap-body">
+        <h1>{entry.title}</h1><p className="ap-q">{entry.question}</p>
+        {value ? <>{firstTake >= 0 && <Takeaway text={(value.blocks[firstTake] as { text: string }).text} />}
+          {sections.map(s => <section className="ap-sec" id={s.id} key={s.id}><h2><Inline text={sectionTitle(s.b)} /></h2>{renderBrick(s.b)}</section>)}</>
+          : <p role="status">{error ? '正文读取失败，请刷新重试。' : '正在读取正文…'}</p>}
+        <footer className="ap-foot">
+          {prev && <Link className="ap-btn sec" to={'/modules/' + prev.id}>‹ 上一个</Link>}
+          {next && <Link className="ap-btn sec" to={'/modules/' + next.id}>下一个 ›</Link>}
+          <button className="ap-btn pri" disabled={done || !value} onClick={() => setDone(markReviewed(entry.id))}>{done ? '已标记为已复习' : '标记为已复习'}</button>
+          <DeskBack className="ap-textlink" label="合上书本，回到书桌" icon={false} />
+        </footer>
+      </article>
+    </div></>
 }
 export default function Module() {
   const { moduleId } = useParams()

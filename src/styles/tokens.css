@@ -1,79 +1,99 @@
-/* ── ATE 复习台 · 设计 token · 唯一来源 ─────────────────────────
-   组件里禁止出现裸色值，要新颜色先加 token。 */
+/* ── ATE 复习台 · 设计 token · 唯一来源（v3 · 纯正 Apple）─────────
+   组件里禁止出现裸色值，要新颜色先加 token。旧变量名保留做兼容，值已换成 Apple。 */
 
 :root {
-  /* 原始层 */
-  --paper-50: #f8f6f1;
-  --paper-100: #f2efe8;
-  --paper-0: #fffdfa;
-  --ink-900: #1c1b18;
-  --line-100: #e3ddd1;
-  --line-200: #cdc5b5;
-  --blue-700: #2b5b8b;
-  --blue-50: #ebf0f5;
-  --clay-600: #b4552f;
-  --green-600: #5e7d3a;
-  --amber-600: #b77a28;
-  --red-600: #a63d33;
+  /* 原始层（旧名兼容，值换成 Apple 灰阶 / 蓝） */
+  --paper-0: #ffffff;
+  --paper-50: #ffffff;
+  --paper-100: #f5f5f7;
+  --ink-900: #1d1d1f;
+  --line-100: rgba(0, 0, 0, 0.07);
+  --line-200: rgba(0, 0, 0, 0.12);
+  --blue-700: #0071e3;
+  --blue-50: rgba(0, 113, 227, 0.08);
+  --clay-600: #0071e3;
+  --green-600: #34c759;
+  --amber-600: #ff9f0a;
+  --red-600: #ff3b30;
 
   /* 语义层 */
-  --bg: var(--paper-50);
-  --bg-alt: var(--paper-100);
-  --surface: var(--paper-0);
-  --surface-hover: color-mix(in srgb, var(--ink-900) 4%, transparent);
-  --surface-block: color-mix(in srgb, var(--ink-900) 2.5%, transparent);
+  --bg: #ffffff;
+  --bg-2: #f5f5f7;
+  --bg-alt: var(--bg-2);
+  --surface: #ffffff;
+  --surface-hover: var(--bg-2);
+  --surface-block: var(--bg-2);
+  --desk: #141518;
 
-  --ink: var(--ink-900);
-  --ink-2: color-mix(in srgb, var(--ink-900) 55%, transparent);
-  --ink-3: color-mix(in srgb, var(--ink-900) 32%, transparent);
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --ink-3: #86868b;
 
-  --line: var(--line-100);
-  --line-strong: var(--line-200);
+  --line: rgba(0, 0, 0, 0.07);
+  --line-2: rgba(0, 0, 0, 0.12);
+  --line-strong: var(--line-2);
 
-  --primary: var(--blue-700);
-  --primary-hover: #244d77;
-  --primary-active: #1d3f62;
-  --primary-soft: var(--blue-50);
-  --primary-ink: var(--paper-0);
+  --primary: #0071e3;
+  --primary-hover: #0077ed;
+  --primary-active: #006edb;
+  --primary-soft: rgba(0, 113, 227, 0.08);
+  --primary-ink: #ffffff;
 
-  --accent: var(--clay-600);
-  --success: var(--green-600);
-  --warning: var(--amber-600);
-  --danger: var(--red-600);
+  --accent: var(--primary);
+  --accent-hover: var(--primary-hover);
+  --success: #34c759;
+  --warning: #ff9f0a;
+  --danger: #ff3b30;
+  --ok: var(--success);
+  --warn: var(--warning);
 
   /* 字体 */
-  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Noto Sans SC',
-    'Helvetica Neue', Arial, sans-serif;
-  /* 西文在前，中文在后：仅书封大标题与书页 CHAPTER 标题使用 */
-  --font-serif: 'Source Serif 4', Georgia, 'Songti SC', 'Noto Serif SC', serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'PingFang SC',
+    'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  /* 只给书的封面标题与章节标题（纯中文） */
+  --font-book: 'Songti SC', 'Source Han Serif SC', 'Noto Serif SC', serif;
+  --font-serif: var(--font-book);
+  --font-mono: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-num: var(--font-mono);
 
-  /* 字号 */
+  /* 字号：正文 17 / 说明 14 / 注释 12 / 卡标题 19 / 小节 24 / 页标题 40 */
   --fs-11: 0.6875rem;
   --fs-12: 0.75rem;
   --fs-13: 0.8125rem;
   --fs-14: 0.875rem;
-  --fs-15: 0.9375rem; /* 仅用于长文正文与要点标题 */
+  --fs-15: 0.9375rem;
   --fs-16: 1rem;
+  --fs-17: 1.0625rem;
   --fs-18: 1.125rem;
+  --fs-19: 1.1875rem;
   --fs-20: 1.25rem;
   --fs-24: 1.5rem;
+  --fs-30: 1.875rem;
   --fs-32: 2rem;
+  --fs-40: 2.5rem;
   --fs-44: 2.75rem;
+  --fs-body: var(--fs-17);
+  --lh-body: 1.47;
+  --lh-caption: 1.5;
+  --lh-note: 1.45;
 
-  /* 圆角 */
+  /* 圆角：内嵌块/输入框 12，卡片 18，按钮胶囊 980 */
   --r-4: 4px;
   --r-6: 6px;
   --r-8: 8px;
+  --r-9: 9px;
   --r-10: 10px;
   --r-12: 12px;
   --r-16: 16px;
+  --r-18: 18px;
   --r-24: 24px;
+  --r-card: var(--r-18);
+  --r-pill: 980px;
   --r-full: 9999px;
 
   /* 间距 */
   --s-4: 4px;
-  --s-6: 6px; /* 仅用于标题与说明的贴近间距 */
+  --s-6: 6px;
   --s-8: 8px;
   --s-12: 12px;
   --s-16: 16px;
@@ -81,27 +101,33 @@
   --s-24: 24px;
   --s-32: 32px;
   --s-40: 40px;
+  --s-48: 48px;
   --s-56: 56px;
+  --s-64: 64px;
   --s-80: 80px;
+  --s-96: 96px;
 
-  /* 深度 */
-  --shadow-card: 0 1px 2px rgba(28, 27, 24, 0.06), 0 8px 24px -16px rgba(28, 27, 24, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --shadow-panel: 0 18px 40px -24px rgba(28, 27, 24, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --ring: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+  /* 深度：只有两级；卡片默认无阴影 */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.05), 0 18px 48px rgba(0, 0, 0, 0.09);
+  --shadow-card: none;
+  --shadow-panel: var(--shadow-2);
+  --ring: 0 0 0 3px rgba(0, 113, 227, 0.35);
 
   /* 动效 */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-out: var(--ease);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --t-fast: 120ms;
-  --t-base: 180ms;
-  --t-slow: 240ms;
-  --t-enter: 480ms;
+  --t-base: 200ms;
+  --t-slow: 320ms;
+  --t-enter: 520ms;
 
   /* 布局 */
-  --page-max: 1240px;
-  --read-max: 760px;
+  --page-max: 1120px;
+  --read-max: 720px;
   --gutter: 40px;
-  --nav-h: 64px;
+  --nav-h: 48px;
   --rail-w: 264px;
 }
 
@@ -122,8 +148,9 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: var(--fs-14);
-  line-height: 1.7;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  letter-spacing: -0.022em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -134,14 +161,14 @@ h3,
 h4 {
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   margin: 0;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  background: var(--primary-soft);
 }
 
 :focus-visible {
@@ -154,7 +181,7 @@ h4 {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  background: var(--line-2);
   border-radius: 999px;
   border: 3px solid transparent;
   background-clip: content-box;

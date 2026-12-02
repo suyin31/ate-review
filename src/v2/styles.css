@@ -2,10 +2,10 @@
 .v2 :is(h1,h2,h3,h4,summary,.v-card h2,.v-card h3) {font-family:var(--font-ui);font-variant-numeric:tabular-nums}
 .v-wrap {width:min(1120px, calc(100% - 2 * var(--s-32))); margin-inline:auto}
 .v2 main {padding-block:var(--s-24) var(--s-56)}
-.v2 h1 {font-size:clamp(var(--fs-24),3vw,var(--fs-44))}
+.v2 h1 {font-size:var(--fs-40);font-weight:600;letter-spacing:-0.02em}
 .v2 h2 {font-size:var(--fs-24);margin-block:var(--s-24) var(--s-12)}
-.v2 h3 {font-size:var(--fs-20)}
-.v2 p {margin-block:var(--s-12);font-size:var(--fs-15)}
+.v2 h3 {font-size:var(--fs-19)}
+.v2 p {margin-block:var(--s-12);font-size:var(--fs-body);line-height:var(--lh-body)}
 .v2 small,.v2 footer {color:var(--ink-2)}
 .v-bar {background:var(--surface);border-bottom:1px solid var(--line)}
 .v-top,.v-bar nav,.v-siblings,.v-badges {display:flex;align-items:center;gap:var(--s-16);flex-wrap:wrap}
@@ -15,16 +15,16 @@
 .v-bar nav a:hover {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .v-bar nav a.active {color:var(--primary)}
 .v-search {position:relative;width:min(100%,24rem)}
-.v-search input {width:100%;background:var(--bg);border:1px solid var(--line);padding:var(--s-8) var(--s-12);border-radius:var(--r-6)}
-.v-results {position:absolute;inset-inline:0;z-index:2;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-panel);padding:var(--s-8);max-height:45vh;overflow:auto}
+.v-search input {width:100%;background:var(--bg);border:1px solid var(--line);padding:var(--s-8) var(--s-12);border-radius:var(--r-12)}
+.v-results {position:absolute;inset-inline:0;z-index:2;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-12);box-shadow:var(--shadow-panel);padding:var(--s-8);max-height:45vh;overflow:auto}
 .v-results a {display:block;padding:var(--s-8)}
 .v-pair,.v-blocks,.v-modules {display:grid;gap:var(--s-16);grid-template-columns:repeat(2,minmax(0,1fr))}
 .v-blocks {grid-template-columns:repeat(3,minmax(0,1fr))}
 .v-wide {grid-column:1/-1}
-.v-card {display:block;min-width:0;padding:var(--s-20);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-8);color:var(--ink)}
-.v2 a.v-card:hover {border-color:var(--primary)}
+.v-card {display:block;min-width:0;padding:var(--s-20);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);color:var(--ink)}
+.v2 a.v-card:hover {background:var(--bg-2)}
 .v-card h2 {margin-top:0}
-.v-progress {display:block;width:100%;height:4px;margin-top:var(--s-12);background:var(--line);border-radius:2px;overflow:hidden}
+.v-progress {display:block;width:100%;height:4px;margin-top:var(--s-12);background:var(--bg-2);border-radius:var(--r-pill);overflow:hidden}
 .v-progress > span {display:block;height:100%;background:var(--primary);border-radius:inherit}
 .v-lab {margin-block:var(--s-16)}
 .v-icon-btn {padding-inline:var(--s-8)}
@@ -32,7 +32,7 @@
 .v-ok {color:var(--success)}
 .v-pending {color:var(--warning)}
 .v-reader {max-width:var(--read-max);margin:auto}
-.v-takeaway {font-size:var(--fs-20);border-left:3px solid var(--primary);margin-block:var(--s-24)}
+.v-takeaway {font-size:var(--fs-20);background:var(--bg-2);border-left:3px solid var(--primary);border-radius:var(--r-12);padding:var(--s-16) var(--s-20);margin-block:var(--s-24)}
 .v-section {border-bottom:1px solid var(--line);padding-block:var(--s-12)}
 .v-section summary {font-size:var(--fs-18);font-weight:500}
 .v-section[open] summary {margin-bottom:var(--s-12)}
@@ -42,10 +42,12 @@
 .v-list li::before {content:'– ';color:var(--primary)}
 .v-list:is(ol) li::before {counter-increment:item;content:counter(item) '. '}
 .v-table {max-width:100%;overflow-x:auto}
-.v-table table {width:100%;border-collapse:separate;border-spacing:0}
-.v-table :is(td,th) {font-family:var(--font-ui);font-variant-numeric:tabular-nums;height:40px;min-width:8rem;padding:var(--s-8);border-bottom:1px solid var(--line);text-align:left}
-.v-table th {font-size:var(--fs-12);color:var(--ink-2)}
-.v-table :is(td,th):first-child {position:sticky;left:0;max-width:10rem;background:var(--surface)}
+.v-table table {width:100%;border-collapse:collapse;border-spacing:0;background:none}
+.v-table :is(td,th) {font-family:var(--font-ui);font-variant-numeric:tabular-nums;min-width:8rem;padding:var(--s-12) var(--s-12) var(--s-12) 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;vertical-align:top}
+.v-table td {font-size:var(--fs-15);line-height:1.5;color:var(--ink)}
+.v-table th {font-size:var(--fs-12);line-height:var(--lh-note);font-weight:500;color:var(--ink-3);background:none;padding-block:var(--s-8)}
+.v-table tbody tr:last-child td {border-bottom:0}
+.v-table :is(td,th):first-child {position:static;max-width:10rem;background:none}
 .v-reader .actions,.v-siblings,.v2 footer {margin-top:var(--s-24)}
 .v-siblings {justify-content:space-between}
 @media(max-width:700px) {
@@ -59,3 +61,14 @@
 .v-desk-back {display:inline-block;margin:0 0 var(--s-8);padding:0;border:0;background:none;color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer}
 .v-back-row .v-desk-back {margin:0}
 .v-desk-back:hover {color:var(--ink);text-decoration:underline}
+/* 按钮：统一胶囊。主按钮 --primary 底白字；次按钮白底细边 */
+.v2 :is(.primary-action,.secondary-action,.text-button) {display:inline-flex;align-items:center;justify-content:center;gap:var(--s-6);min-height:36px;padding:var(--s-8) var(--s-20);border-radius:var(--r-pill);font:500 var(--fs-15)/1.2 var(--font-ui);letter-spacing:-0.01em;text-decoration:none;cursor:pointer;transition:background-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease-spring)}
+.v2 .primary-action {background:var(--primary);color:var(--primary-ink);border:1px solid var(--primary)}
+.v2 .primary-action:hover {background:var(--primary-hover);border-color:var(--primary-hover);color:var(--primary-ink)}
+.v2 :is(.secondary-action,.text-button) {background:var(--surface);color:var(--ink);border:1px solid var(--line-2)}
+.v2 :is(.secondary-action,.text-button):hover {background:var(--bg-2);color:var(--ink)}
+.v2 .text-button.danger {color:var(--danger)}
+.v2 :is(.primary-action,.secondary-action,.text-button):active {transform:scale(.97)}
+.v2 :is(.primary-action,.secondary-action,.text-button):focus-visible {outline:none;box-shadow:var(--ring)}
+@media (prefers-reduced-motion: reduce) {.v2 :is(.primary-action,.secondary-action,.text-button) {transition:none}.v2 :is(.primary-action,.secondary-action,.text-button):active {transform:none}}
+@media(max-width:700px) {.v2 h1 {font-size:var(--fs-30)}}

@@ -1,244 +1,145 @@
-import { siteConfig } from '../../config/site'
-import { forwardRef, useEffect, useRef, useState, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react'
+import { forwardRef, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import HTMLFlipBook from 'react-pageflip'
-import registry from '../../data/v2/registry.json'
+import { chapters } from './chapters'
 import './book.css'
 
-const BASE = import.meta.env.BASE_URL
-const MIN_PER_MODULE = 6
+type Props = { onEnter: (blockId?: string) => void }
+type Flip = { pageFlip: () => { flip: (n: number) => void; flipNext: () => void; flipPrev: () => void; turnToPage: (n: number) => void } }
 
-type Chapter = { id: string; title: string; gist: string; tags: string[] }
+const TOTAL = chapters.length + 3 // 封面、目录、章节页、封底
+const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+const isNarrow = () => typeof window !== 'undefined' && window.innerWidth < 760
 
-const chapters: Chapter[] = [
-  { id: 'b1', title: '基础知识与专业名词', gist: '从测试链、仪表与时序入手，定位读数异常。', tags: ['ATE 测试链', 'PMU / FVMI', 'Kelvin 连接', '时序与 Strobe'] },
-  { id: 'b2', title: 'LDO 稳压器', gist: '反馈环调节输出电压，沿使能、限流与压差找到稳压边界。', tags: ['TLV70233', 'Dropout', '负载调整率', '限流保护'] },
-  { id: 'b3', title: 'GX100 & GX1831', gist: '从温度转换到总线读数，追踪两颗传感器的数据路径。', tags: ['单总线', 'I²C', '温度转换', 'CBIT'] },
-  { id: 'b4', title: '74LS138 译码器', gist: '按使能条件和三位地址，选通八路低有效输出之一。', tags: ['3-8 译码', '低有效输出', '使能组合', '真值表'] },
-  { id: 'b5', title: '量产数据分析实战', gist: '用良率、过程能力与量测重复性判断量产波动。', tags: ['良率', 'Cpk', 'GR&R', 'Bin 分布'] }
-]
-
-// 封二目录
-const toc = [
-  { id: 'b1', no: '01', title: '基础知识与专业名词', count: '8 节' },
-  { id: 'b2', no: '02', title: '芯片 1 · LDO', count: '13 节' },
-  { id: 'b3', no: '03', title: '芯片 2 · GX100 & GX1831', count: '10 节' },
-  { id: 'b4', no: '04', title: '芯片 3 · 74LS138', count: '7 节' },
-  { id: 'b5', no: '05', title: '量产数据分析实战', count: '4 节' }
-]
-
-// 每块模块数取自 registry，时长按每节 6 分钟估算
-const moduleCount: Record<string, number> = {}
-for (const m of registry.modules) moduleCount[m.blockId] = (moduleCount[m.blockId] ?? 0) + 1
-const chapterMeta = (id: string) => {
-  const n = moduleCount[id] ?? 0
-  return `${n} 节 · 约 ${n * MIN_PER_MODULE} 分钟`
-}
-
-// 封面、封二、各章节页、封底
-const TOTAL = chapters.length + 3
-
-type PageProps = { className?: string; hard?: boolean; children: ReactNode }
-
-const Page = forwardRef<HTMLDivElement, PageProps>(({ className, hard, children }, ref) => (
-  <div ref={ref} className={'bs-page ' + (className ?? '')} data-density={hard ? 'hard' : 'soft'}>
-    <div className="bs-page-inner">{children}</div>
+const Page = forwardRef<HTMLDivElement, { cls?: string; no?: number; children: ReactNode }>(({ cls = '', no, children }, ref) => (
+  <div ref={ref} className={'bk-page ' + cls}>
+    <div className="bk-page-in">{children}</div>
+    {no !== undefined && <footer className="bk-foot"><span>ATE 复习手册</span><span>{no}</span></footer>}
   </div>
 ))
-Page.displayName = 'BookPage'
 
-// 阻止按钮上的按下事件触发翻页拖拽
-const stop = (e: SyntheticEvent) => e.stopPropagation()
-
-function useNarrow(query = '(max-width: 760px)') {
-  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(query)
-    const on = () => setNarrow(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [query])
-  return narrow
+function CoverFace({ hint = false }: { hint?: boolean }) {
+  return <div className="bk-cover-face">
+    <div className="bk-cover-kicker">ATE · 复习手册</div>
+    <i className="bk-hair" />
+    <div className="bk-cover-main">
+      <h1 className="bk-cover-title">芯片测试<br />入门与实战</h1>
+      <p className="bk-cover-sub">从一颗芯片做完，到把它测明白。</p>
+    </div>
+    <div className="bk-cover-ed">第一版 · 2026</div>
+    {hint && <span className="bk-cover-hint" aria-hidden="true">翻开 →</span>}
+    <span className="bk-mark" aria-hidden="true" />
+  </div>
 }
 
-const ZOOM_MS = 600
-const ZOOM_EASE = 'cubic-bezier(.22,.61,.24,1)'
-
-// 克隆被点页面到 fixed 覆盖层，从原矩形推近到铺满视口，结束后回调
-function zoomInto(pageEl: HTMLElement, done: () => void): () => void {
+// 克隆书页推满视口；70% 时导航；纸色覆盖层挂 body，自行淡出移除
+function pushIn(pageEl: HTMLElement | null, go: () => void) {
+  if (!pageEl || reduced() || typeof pageEl.animate !== 'function') { go(); return }
   const r = pageEl.getBoundingClientRect()
-  const vw = window.innerWidth
-  const vh = window.innerHeight
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reduce || r.width === 0 || r.height === 0) { done(); return () => {} }
-
-  const layer = document.createElement('div')
-  layer.className = 'bs-zoom-layer'
-  layer.setAttribute('aria-hidden', 'true')
-  const backdrop = document.createElement('div')
-  backdrop.className = 'bs-zoom-backdrop'
+  const vw = window.innerWidth, vh = window.innerHeight
   const clone = pageEl.cloneNode(true) as HTMLElement
-  clone.removeAttribute('style')
-  clone.className = 'bs-page bs-zoom-page ' + Array.from(pageEl.classList).filter(c => c.startsWith('bs-') && c !== 'bs-page').join(' ')
+  clone.classList.add('bk-push')
   Object.assign(clone.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
-  layer.append(backdrop, clone)
-  document.body.append(layer)
-
-  // 等比放大到覆盖视口，并把页面中心移到视口中心
-  const scale = Math.max(vw / r.width, vh / r.height)
-  const dx = vw / 2 - (r.left + r.width / 2)
-  const dy = vh / 2 - (r.top + r.height / 2)
-  const timing = { duration: ZOOM_MS, easing: ZOOM_EASE, fill: 'forwards' as const }
-  backdrop.animate([{ opacity: 0 }, { opacity: 1 }], timing)
-  const anim = clone.animate([
-    { transform: 'translate(0px, 0px) scale(1)', opacity: 1, offset: 0 },
-    { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 1, offset: 0.7 },
-    { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0, offset: 1 }
-  ], timing)
-  let finished = false
-  anim.onfinish = () => { if (!finished) { finished = true; done() } }
-  return () => { finished = true; anim.cancel(); layer.remove() }
+  document.body.appendChild(clone)
+  const s = Math.max(vw / r.width, vh / r.height)
+  const dx = vw / 2 - (r.left + r.width / 2), dy = vh / 2 - (r.top + r.height / 2)
+  clone.animate([{ transform: 'none' }, { transform: `translate(${dx}px,${dy}px) scale(${s})` }], { duration: 520, easing: 'cubic-bezier(.25,.1,.25,1)', fill: 'forwards' })
+  const veil = document.createElement('div')
+  veil.className = 'bk-veil'
+  window.setTimeout(() => { document.body.appendChild(veil); go() }, 364)
+  window.setTimeout(() => {
+    clone.remove()
+    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' })
+    window.setTimeout(() => veil.remove(), 280)
+  }, 540)
 }
 
-export default function BookStage({ onEnter }: { onEnter: (blockId?: string) => void }) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const book = useRef<any>(null)
+export default function BookStage({ onEnter }: Props) {
+  const [open, setOpen] = useState(false)
   const [page, setPage] = useState(0)
-  const narrow = useNarrow()
-  // 横版合上时只显示一半：封面在右半，封底在左半
-  const closed = narrow ? '' : page === 0 ? ' is-closed-front' : page >= TOTAL - 1 ? ' is-closed-back' : ''
-  const flip = () => book.current?.pageFlip()
-  const [zooming, setZooming] = useState(false)
-  const cleanupZoom = useRef<() => void>(() => {})
-  useEffect(() => () => cleanupZoom.current(), [])
+  const [narrow, setNarrow] = useState(isNarrow)
+  const book = useRef<Flip | null>(null)
 
-  const enter = (id: string) => (e: MouseEvent<HTMLButtonElement>) => {
+  useEffect(() => {
+    const onR = () => setNarrow(isNarrow())
+    window.addEventListener('resize', onR)
+    document.body.classList.add('bk-lock')
+    return () => { window.removeEventListener('resize', onR); document.body.classList.remove('bk-lock') }
+  }, [])
+
+  const api = () => book.current?.pageFlip()
+  const openBook = () => { setPage(1); setOpen(true) }
+  const go = (n: number) => {
+    if (n <= 0) { setOpen(false); setPage(0); return }
+    if (!open) { setPage(Math.min(n, TOTAL - 1)); setOpen(true); return }
+    api()?.flip(Math.min(n, TOTAL - 1))
+  }
+  const next = () => (open ? api()?.flipNext() : openBook())
+  const prev = () => (page <= 1 ? go(0) : api()?.flipPrev())
+  const enter = (id: string) => (e: MouseEvent<HTMLElement>) => {
     e.stopPropagation()
-    if (zooming) return
-    const pageEl = e.currentTarget.closest<HTMLElement>('.bs-page')
-    if (!pageEl) { onEnter(id); return }
-    setZooming(true)
-    cleanupZoom.current = zoomInto(pageEl, () => onEnter(id))
+    pushIn((e.currentTarget as HTMLElement).closest('.bk-page'), () => onEnter(id))
   }
 
-  return (
-    <div className="desk" style={{ ['--desk-img' as string]: `url(${BASE}desk-texture.jpg)` }}>
-      <div className="desk-mark">ATE REVIEW · EDITION 02</div>
+  const w = narrow ? Math.min(340, Math.round(window.innerWidth * 0.84)) : 420
+  const h = narrow ? Math.round(w * 520 / 340) : 580
+  const label = page === 0 ? '封面' : page === 1 ? '目录' : page === TOTAL - 1 ? '封底' : `第 ${page - 1} 章`
 
-      <div className="desk-center">
-        <div
-          className={'book-wrap book-shadow' + (narrow ? ' is-narrow' : '') + closed}
-          style={narrow ? undefined : { transform: page === 0 ? 'translateX(-25%)' : 'translateX(0)' }}
-        >
-          <div className="book-body" aria-hidden="true"><span className="book-edge-bottom" /></div>
-          <HTMLFlipBook
-            key={narrow ? 'portrait' : 'landscape'}
-            ref={book}
-            className="bs-book"
-            style={{}}
-            startPage={page}
-            size={narrow ? 'stretch' : 'fixed'}
-            width={narrow ? 340 : 420}
-            height={narrow ? 520 : 580}
-            minWidth={narrow ? 280 : 300}
-            maxWidth={narrow ? 340 : 420}
-            minHeight={420}
-            maxHeight={narrow ? 520 : 580}
-            drawShadow={true}
-            flippingTime={800}
-            usePortrait={narrow}
-            startZIndex={0}
-            autoSize={true}
-            maxShadowOpacity={0.5}
-            showCover={true}
-            mobileScrollSupport={true}
-            clickEventForward={true}
-            useMouseEvents={true}
-            swipeDistance={30}
-            showPageCorners={true}
-            disableFlipByClick={false}
-            onFlip={(e: { data: number }) => setPage(e.data)}
-          >
-            <Page className="bs-cover" hard>
-              <span className="bs-kicker">EDITION 02</span>
-              <h1 className="bs-cover-title">ATE 芯片测试<br />复习手册</h1>
-              <p className="bs-cover-sub">七个项目 · 三颗芯片<br />一张桌子的复习台</p>
-              <div
-                className="bs-wafer"
-                aria-hidden="true"
-                style={{ backgroundImage: `url(${BASE}assets/hero-ate-wafer.png)` }}
-              />
-              <span className="bs-hint">点击或拖动右侧翻页 →</span>
+  return <div className="desk">
+    <div className="bk-brand">ATE 复习手册 · 第一版</div>
+    <div className={'bk-scene' + (open ? ' is-open' : '')}>
+      {!open ? (
+        <><div className="bk-contact" aria-hidden="true" />
+        <div className="bk-body" role="button" tabIndex={0} aria-label="翻开手册"
+          onClick={openBook} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook() } }}>
+          <div className="bk-shadow" aria-hidden="true" />
+          <div className="bk-face bk-back" />
+          <div className="bk-face bk-spine" />
+          <div className="bk-face bk-fore" />
+          <div className="bk-face bk-bottom" />
+          <div className="bk-face bk-top" />
+          <div className="bk-face bk-front"><CoverFace hint /></div>
+        </div></>
+      ) : (
+        <div className="bk-open">
+          <div className="bk-shadow" aria-hidden="true" />
+          {/* @ts-expect-error react-pageflip 的类型要求全部可选参数 */}
+          <HTMLFlipBook key={narrow ? 'p' : 'l'} ref={book} className="bk-flip" width={w} height={h} size="fixed"
+            startPage={page} showCover usePortrait={narrow} drawShadow flippingTime={780} maxShadowOpacity={0.45}
+            mobileScrollSupport={false} showPageCorners useMouseEvents clickEventForward swipeDistance={30}
+            onFlip={(e: { data: number }) => setPage(e.data)}>
+            <Page cls="bk-cover-page"><CoverFace /></Page>
+            <Page cls="bk-toc" no={1}>
+              <h2 className="bk-toc-title">目 录</h2>
+              <ol>{chapters.map(c => <li key={c.id}><button type="button" onClick={enter(c.id)}>
+                <span className="bk-toc-no">{c.no}</span><span className="bk-toc-name">{c.title}</span><i /><span className="bk-toc-n">{c.n} 节</span>
+              </button></li>)}</ol>
+              <p className="bk-toc-how">先读第一章打底；<br />其余四章按你手上的项目顺序翻。<br />每节末尾都有可点的交互电路，拖动参数看波形怎么变。</p>
             </Page>
-
-            <Page className="bs-endpaper" hard>
-              <span className="bs-toc-kicker">CONTENTS</span>
-              <ul className="bs-toc">
-                {toc.map(t => (
-                  <li key={t.id}>
-                    <button
-                      type="button"
-                      className="bs-toc-row"
-                      onMouseDown={stop}
-                      onTouchStart={stop}
-                      onClick={e => { e.stopPropagation(); onEnter(t.id) }}
-                    >
-                      <span className="bs-toc-no">{t.no}</span>
-                      <span className="bs-toc-title">{t.title}</span>
-                      <span className="bs-toc-dots" aria-hidden="true" />
-                      <span className="bs-toc-count">{t.count}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Page>
-
-            {chapters.map((c, i) => (
-              <Page key={c.id} className="bs-chapter bs-gutter">
-                <span className="bs-kicker">CHAPTER {String(i + 1).padStart(2, '0')}</span>
-                <h2 className="bs-ch-title">{c.title}</h2>
-                <p className="bs-ch-gist">{c.gist}</p>
-                <p className="bs-ch-meta">{chapterMeta(c.id)}</p>
-                <ul className="bs-tags">
-                  {c.tags.map(t => <li key={t}>{t}</li>)}
-                </ul>
-                <button
-                  type="button"
-                  className="bs-enter"
-                  onMouseDown={stop}
-                  onTouchStart={stop}
-                  onClick={enter(c.id)}
-                >
-                  开始学习 →
-                </button>
-                <span className="bs-folio">{i + 3}</span>
-              </Page>
-            ))}
-
-            <Page className="bs-back" hard>
-              <p className="bs-motto">把每一个读数，都当成芯片在说话。</p>
-              <p className="bs-source">{siteConfig.sourceNote}</p>
+            {chapters.map((c, i) => <Page key={c.id} cls="bk-chapter" no={i + 2}>
+              <div className="bk-ch-kicker">CHAPTER {c.no}</div>
+              <h2 className="bk-ch-title">{c.title}</h2>
+              <p className="bk-ch-gist">{c.gist[0]}{c.gist[1]}</p>
+              <div className="bk-ch-meta">{c.n} 节 · 约 {c.minutes} 分钟</div>
+              <div className="bk-tags">{c.tags.map(t => <span key={t}>{t}</span>)}</div>
+              <div className="bk-ch-end"><button type="button" className="bk-start" onClick={enter(c.id)}>开始学习 →</button></div>
+            </Page>)}
+            <Page cls="bk-backpage">
+              <p className="bk-back-line">把每一个读数，都当成芯片在说话。</p>
+              <small>内容整理自课程讲义与芯片数据手册</small>
             </Page>
           </HTMLFlipBook>
         </div>
-
-        <nav className="bs-controls" aria-label="翻页控制">
-          <button type="button" className="bs-arrow" aria-label="上一页" onClick={() => flip()?.flipPrev()}>←</button>
-          <div className="bs-dots">
-            {Array.from({ length: TOTAL }, (_, i) => (
-              <button
-                key={i}
-                type="button"
-                className={'bs-dot' + (i === page ? ' is-active' : '')}
-                aria-label={`第 ${i + 1} 页`}
-                aria-current={i === page ? 'page' : undefined}
-                onClick={() => flip()?.flip(i)}
-              />
-            ))}
-          </div>
-          <button type="button" className="bs-arrow" aria-label="下一页" onClick={() => flip()?.flipNext()}>→</button>
-          <button type="button" className="bs-skip" onClick={() => onEnter()}>跳过开场</button>
-        </nav>
-      </div>
+      )}
     </div>
-  )
+    <nav className="bk-ctrl" aria-label="翻页">
+      <div className="bk-ctrl-mid">
+        <button type="button" onClick={prev} disabled={page === 0} aria-label="上一页">‹</button>
+        <span className="bk-ctrl-label">{label}</span>
+        <button type="button" onClick={next} disabled={page >= TOTAL - 1} aria-label="下一页">›</button>
+      </div>
+      <div className="bk-dots">{Array.from({ length: TOTAL }, (_, i) =>
+        <button type="button" key={i} className={i === page ? 'on' : ''} aria-label={`第 ${i + 1} 页`} onClick={() => go(i)} />)}</div>
+      <button type="button" className="bk-skip" onClick={() => onEnter()}>直接进入学习台</button>
+    </nav>
+  </div>
 }

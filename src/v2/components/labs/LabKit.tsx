@@ -24,8 +24,8 @@ export function Circuit({title,children}: {title:string;children:ReactNode}) {
   return <svg className="lab-circuit" viewBox="0 0 300 180" role="img" aria-label={title}>{children}</svg>
 }
 /* 画布配色（OJO C 节）：paper 为画布底，挖空元件下的网格；ink 为元件描边 */
-export const paper = '#EDE8DB', ink = '#2C2825', steel = '#3D6E8A', wireGray = '#9E9385'
-const glow = 'drop-shadow(0 0 2.5px rgba(61,110,138,.35))'
+export const paper = 'var(--surface)', ink = 'var(--ink)', steel = 'var(--primary)', wireGray = 'var(--ink-3)'
+const glow = 'drop-shadow(0 0 2.5px rgba(0,113,227,.35))'
 /* 导线：gray = 非活跃 1.8px；active 或 blue = 活跃 2.8px 钢蓝 + 辉光；其它颜色（赤陶等）按原色 2.8px */
 export function Wire({d,color=gray,active=false}: {d:string;color?:string;active?:boolean}) {
   const on=active||color===blue, idle=!on&&color===gray
@@ -68,7 +68,7 @@ export function Flow({d,current}: {d:string;current:number}) {
 /* 节点气泡：纸色底、11px 等宽、底部 5px 尾巴指向节点；color 仅在非钢蓝/灰（告警）时用于描边 */
 export function Bubble({x,y,text,color=blue}: {x:number;y:number;text:string;color?:string}) {
   const w = [...text].reduce((n,c)=>n+(c.charCodeAt(0)>0x2e80?11:6.7),0)+16
-  const stroke = color===blue||color===gray ? 'rgba(61,110,138,.45)' : color
+  const stroke = color===blue||color===gray ? 'rgba(0,113,227,.45)' : color
   const l=-w/2, r=w/2
   const outline=`M${l+5} -9H${r-5}a5 5 0 0 1 5 5v8a5 5 0 0 1 -5 5H5l-5 5 -5 -5H${l+5}a5 5 0 0 1 -5 -5v-8a5 5 0 0 1 5 -5z`
   return <g transform={`translate(${x} ${y})`}><g className="lab-bubble">
@@ -78,10 +78,10 @@ export function Bubble({x,y,text,color=blue}: {x:number;y:number;text:string;col
 }
 type Trace = {token:string; at:(x:number)=>number}
 /* 示波器深色面板上的亮色波形：按 trace token 映射 */
-const SCOPE_COLORS: Record<string,string> = {'--primary':'#6FB3D9','--accent':'#E2A06E','--ink-2':'#A8B29A','--ink-3':'#7C8770'}
-const scopeColor=(token:string)=>SCOPE_COLORS[token]??'#A8B29A'
+const SCOPE_COLORS: Record<string,string> = {'--primary':'#0071E3','--accent':'#FF9F0A','--ink-2':'#6E6E73','--ink-3':'#86868B'}
+const scopeColor=(token:string)=>SCOPE_COLORS[token]??'#6E6E73'
 const alpha=(hex:string,a:number)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
-const SCOPE_TEXT='rgba(168,214,176,.92)'
+const SCOPE_TEXT='rgba(110,110,115,.95)'
 export function Scope({label,traces,marks=[],levels=[],cursor,wide=false,scroll,shade=false,ticks=[]}: {label:string;traces:Trace[];marks?:number[];levels?:number[];cursor?:number;wide?:boolean;scroll?:number;shade?:boolean;ticks?:{x:number;text:string}[]}) {
   const ref=useRef<HTMLCanvasElement>(null)
   useEffect(()=>{
@@ -97,24 +97,24 @@ export function Scope({label,traces,marks=[],levels=[],cursor,wide=false,scroll,
       const y=(v:number)=>plotH-10-v*(plotH-20)
       ctx.lineWidth=1
       // 次格 8px（跳过主格位置）
-      ctx.strokeStyle='rgba(80,160,90,.08)';ctx.beginPath()
+      ctx.strokeStyle='rgba(0,0,0,.08)';ctx.beginPath()
       for(let gx=8;gx<w;gx+=8)if(gx%40){ctx.moveTo(gx+.5,0);ctx.lineTo(gx+.5,plotH)}
       for(let gy=8;gy<plotH;gy+=8)if(gy%40){ctx.moveTo(0,gy+.5);ctx.lineTo(w,gy+.5)}
       ctx.stroke()
       // 主格 40px
-      ctx.strokeStyle='rgba(80,160,90,.18)';ctx.beginPath()
+      ctx.strokeStyle='rgba(0,0,0,.18)';ctx.beginPath()
       for(let gx=40;gx<w;gx+=40){ctx.moveTo(gx+.5,0);ctx.lineTo(gx+.5,plotH)}
       for(let gy=40;gy<plotH;gy+=40){ctx.moveTo(0,gy+.5);ctx.lineTo(w,gy+.5)}
       ctx.stroke()
-      ctx.strokeStyle='rgba(140,200,150,.35)';ctx.beginPath();ctx.moveTo(0,plotH+.5);ctx.lineTo(w,plotH+.5);ctx.stroke()
+      ctx.strokeStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.moveTo(0,plotH+.5);ctx.lineTo(w,plotH+.5);ctx.stroke()
       // 门限 / 标记虚线
-      ctx.strokeStyle='rgba(140,200,150,.32)';ctx.setLineDash([3,4])
+      ctx.strokeStyle='rgba(0,0,0,.32)';ctx.setLineDash([3,4])
       ctx.beginPath()
       for(const level of levels){ctx.moveTo(0,y(level));ctx.lineTo(w,y(level))}
       for(const x of marks){ctx.moveTo(x*w,4);ctx.lineTo(x*w,plotH-4)}
       ctx.stroke()
       // 游标：赤陶虚线
-      if(cursor!==undefined){ctx.strokeStyle='rgba(200,100,60,.8)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(cursor*w+.5,0);ctx.lineTo(cursor*w+.5,plotH);ctx.stroke()}
+      if(cursor!==undefined){ctx.strokeStyle='rgba(0,100,60,.8)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(cursor*w+.5,0);ctx.lineTo(cursor*w+.5,plotH);ctx.stroke()}
       ctx.setLineDash([])
       if(shade && traces.length===2){
         ctx.beginPath()
@@ -129,7 +129,7 @@ export function Scope({label,traces,marks=[],levels=[],cursor,wide=false,scroll,
         for(let i=0;i<=w;i++){const v=y(trace.at(i/w));if(i===0)ctx.moveTo(i,v);else ctx.lineTo(i,v)}
         ctx.save();ctx.strokeStyle=c;ctx.shadowColor=alpha(c,.35);ctx.shadowBlur=4;ctx.stroke();ctx.restore()
       }
-      ctx.strokeStyle='rgba(140,200,150,.4)';ctx.lineWidth=1;ctx.beginPath()
+      ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;ctx.beginPath()
       for(let gx=0;gx<=w;gx+=8){ctx.moveTo(gx+.5,plotH);ctx.lineTo(gx+.5,plotH+(gx%40===0?5:2))}
       for(const tick of ticks){const tx=tick.x*w;ctx.moveTo(tx,plotH);ctx.lineTo(tx,plotH+4)}
       ctx.stroke()
