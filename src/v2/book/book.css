@@ -37,17 +37,17 @@ body.bk-lock { overflow: hidden; width: 100%; margin: 0; background: #141518; ov
 
 /* 舞台 */
 .bk-scene { position: absolute; inset: 0; perspective: 1300px; perspective-origin: 50% 38%; }
-.bk-scene:not(.is-open) { perspective-origin: 50% 50%; }
+.bk-scene:not(.is-open) { perspective-origin: 50% 42%; }
 
 /* 合上的书：五面盒体 */
 .bk-body {
   position: absolute; left: 50%; bottom: 26%;
   width: var(--bk-w); height: var(--bk-h); margin-left: calc(var(--bk-w) / -2);
-  transform-style: preserve-3d; transform: rotateY(-6deg) rotateX(22deg);
+  transform-style: preserve-3d; transform: rotateX(22deg);
   cursor: pointer; outline: none;
   transition: transform .5s cubic-bezier(.25, .1, .25, 1);
 }
-.bk-body:hover { transform: rotateX(23deg) rotateY(-8deg) translateY(-4px); }
+.bk-body:hover { transform: rotateX(20deg) translateY(-4px); }
 .bk-body:focus-visible .bk-front { box-shadow: 0 0 0 3px rgba(255, 255, 255, .5); }
 .bk-face { position: absolute; backface-visibility: hidden; }
 .bk-front, .bk-back { inset: 0; border-radius: 2px 4px 4px 2px; }
@@ -178,8 +178,8 @@ body.bk-lock { overflow: hidden; width: 100%; margin: 0; background: #141518; ov
   .desk { --bk-h: 60vh; --bk-w: min(78vw, calc(60vh * .72)); --bk-t: 22px; }
   .bk-contact { left: 50%; bottom: calc(26% - 20px); }
   .bk-body, .bk-open { left: 50%; }
-  .bk-body { bottom: 26%; transform: rotateY(-4deg) rotateX(20deg); }
-  .bk-body:hover { transform: rotateX(21deg) rotateY(-6deg) translateY(-4px); }
+  .bk-body { bottom: 26%; transform: rotateX(20deg); }
+  .bk-body:hover { transform: rotateX(18deg) translateY(-4px); }
   .bk-cover-title { font-size: 26px; }
   .bk-page-in { padding: 26px; }
   .bk-foot { left: 26px; right: 26px; bottom: 14px; }
