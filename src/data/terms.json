@@ -1,0 +1,748 @@
+[
+  {
+    "term": "Yield",
+    "en": "Yield",
+    "zh": "良率",
+    "def": "同一统计口径下，通过测试的芯片占被测芯片的比例。",
+    "chapter": "1.1",
+    "aliases": []
+  },
+  {
+    "term": "逃逸",
+    "en": "Test Escape",
+    "zh": "漏检",
+    "def": "有缺陷的芯片通过筛查，流到了下一道工序或客户手里。",
+    "chapter": "1.1",
+    "aliases": []
+  },
+  {
+    "term": "测试成本",
+    "en": "Cost of Test",
+    "zh": "测试成本",
+    "def": "筛查芯片花掉的钱，包括占用机台的时间和耗材。",
+    "chapter": "1.1",
+    "aliases": []
+  },
+  {
+    "term": "CP",
+    "en": "Chip Probing",
+    "zh": "晶圆测试",
+    "def": "切片封装前，用探针接触晶圆上的芯片逐颗测试。",
+    "chapter": "1.2",
+    "aliases": [
+      "中测",
+      "Wafer Sort"
+    ]
+  },
+  {
+    "term": "FT",
+    "en": "Final Test",
+    "zh": "成品测试",
+    "def": "芯片封装后放进测试座，检查能否出货。",
+    "chapter": "1.2",
+    "aliases": [
+      "终测"
+    ]
+  },
+  {
+    "term": "Handler",
+    "en": "Device Handler",
+    "zh": "分选机",
+    "def": "把封装好的芯片送进测试座，再按结果分开收好。",
+    "chapter": "1.2",
+    "aliases": []
+  },
+  {
+    "term": "Prober",
+    "en": "Wafer Prober",
+    "zh": "探针台",
+    "def": "移动晶圆，让指定芯片的焊盘对准探针。",
+    "chapter": "1.2",
+    "aliases": []
+  },
+  {
+    "term": "Probe Card",
+    "en": "Probe Card",
+    "zh": "探针卡",
+    "def": "带有一组细针的板，把测试信号送到晶圆上的焊盘。",
+    "chapter": "1.2",
+    "aliases": []
+  },
+  {
+    "term": "Socket",
+    "en": "Test Socket",
+    "zh": "测试座",
+    "def": "夹住封装芯片，让引脚接到测试板上的可重复使用插座。",
+    "chapter": "1.2",
+    "aliases": []
+  },
+  {
+    "term": "DUT",
+    "en": "Device Under Test",
+    "zh": "被测器件",
+    "def": "此刻接到测试设备上、等着检查的那颗芯片。",
+    "chapter": "1.2",
+    "aliases": []
+  },
+  {
+    "term": "Loadboard",
+    "en": "Load Board",
+    "zh": "负载板",
+    "def": "按芯片接线要求，把机台通道连到测试座的电路板。",
+    "chapter": "1.2",
+    "aliases": [
+      "测试板"
+    ]
+  },
+  {
+    "term": "ATE",
+    "en": "Automatic Test Equipment",
+    "zh": "自动测试设备",
+    "def": "按程序给芯片加信号、读响应，再判断结果的设备。",
+    "chapter": "1.3",
+    "aliases": []
+  },
+  {
+    "term": "DPS",
+    "en": "Device Power Supply",
+    "zh": "器件电源",
+    "def": "给被测芯片供电，还可以读出它用了多少电流。",
+    "chapter": "1.3",
+    "aliases": []
+  },
+  {
+    "term": "PPMU",
+    "en": "Per-Pin Parametric Measurement Unit",
+    "zh": "逐引脚参数测量单元",
+    "def": "在单个引脚上加电流或电压，同时测另一项电量。",
+    "chapter": "1.3",
+    "aliases": []
+  },
+  {
+    "term": "TMU",
+    "en": "Time Measurement Unit",
+    "zh": "时间测量单元",
+    "def": "像秒表一样，量出两个信号边沿之间隔了多久。",
+    "chapter": "1.3",
+    "aliases": []
+  },
+  {
+    "term": "DIO",
+    "en": "Digital Input/Output",
+    "zh": "数字输入输出",
+    "def": "按设定时刻送出高低电平，也能读回引脚的逻辑值。",
+    "chapter": "1.3",
+    "aliases": []
+  },
+  {
+    "term": "通道",
+    "en": "Channel",
+    "zh": "通道",
+    "def": "板卡上能向引脚送信号或从引脚读数的一路资源。",
+    "chapter": "1.3",
+    "aliases": []
+  },
+  {
+    "term": "Kelvin",
+    "en": "Kelvin Connection",
+    "zh": "四线接法",
+    "def": "用不同的线送电流和读电压，减少引线压降带来的误差。",
+    "chapter": "1.4",
+    "aliases": [
+      "四线测量"
+    ]
+  },
+  {
+    "term": "Force/Sense",
+    "en": "Force and Sense",
+    "zh": "施加线与感测线",
+    "def": "一对线负责送电流，另一对接到芯片端读取实际电压。",
+    "chapter": "1.4",
+    "aliases": []
+  },
+  {
+    "term": "Settling",
+    "en": "Settling Time",
+    "zh": "建立时间",
+    "def": "改了激励或切换通路后，信号进入并保持在允许误差内所需的时间。",
+    "chapter": "1.4",
+    "aliases": [
+      "稳定时间"
+    ]
+  },
+  {
+    "term": "激励",
+    "en": "Stimulus",
+    "zh": "测试激励",
+    "def": "测试机主动加给芯片的电压、电流或数字信号。",
+    "chapter": "1.4",
+    "aliases": []
+  },
+  {
+    "term": "采样",
+    "en": "Sampling",
+    "zh": "采样",
+    "def": "在选定的时刻读取信号，留下可供判断的数值。",
+    "chapter": "1.4",
+    "aliases": []
+  },
+  {
+    "term": "判限",
+    "en": "Limit Check",
+    "zh": "限值判定",
+    "def": "把读数与测试项规定的上下限比较，判断是否通过。",
+    "chapter": "1.4",
+    "aliases": []
+  },
+  {
+    "term": "FIMV",
+    "en": "Force Current Measure Voltage",
+    "zh": "加电流测电压",
+    "def": "让指定电流流过引脚，读取引脚上的电压。",
+    "chapter": "1.4",
+    "aliases": []
+  },
+  {
+    "term": "FVMI",
+    "en": "Force Voltage Measure Current",
+    "zh": "加电压测电流",
+    "def": "给引脚设定电压，再读流进或流出的电流。",
+    "chapter": "1.4",
+    "aliases": []
+  },
+  {
+    "term": "量程",
+    "en": "Measurement Range",
+    "zh": "量程",
+    "def": "仪器在当前档位能够测量的数值范围。",
+    "chapter": "1.4",
+    "aliases": []
+  },
+  {
+    "term": "规格限",
+    "en": "Specification Limit",
+    "zh": "规格限",
+    "def": "产品在规定条件下必须满足的参数边界。",
+    "chapter": "1.4",
+    "aliases": []
+  },
+  {
+    "term": "Pogo",
+    "en": "Pogo Pin",
+    "zh": "弹簧针",
+    "def": "靠弹簧压紧接点，让机台与板之间能反复接通。",
+    "chapter": "1.5",
+    "aliases": []
+  },
+  {
+    "term": "Relay",
+    "en": "Relay",
+    "zh": "继电器",
+    "def": "用控制信号切换触点，接通或断开一条测量通路。",
+    "chapter": "1.5",
+    "aliases": []
+  },
+  {
+    "term": "CBIT",
+    "en": "Control Bit",
+    "zh": "控制位",
+    "def": "用一位开关指令控制板上通路，例如让继电器吸合。",
+    "chapter": "1.5",
+    "aliases": []
+  },
+  {
+    "term": "Site",
+    "en": "Test Site",
+    "zh": "工位",
+    "def": "机台上能独立接入一颗芯片并记录其结果的位置。",
+    "chapter": "1.6",
+    "aliases": []
+  },
+  {
+    "term": "数组",
+    "en": "Array",
+    "zh": "数组",
+    "def": "一排按编号存数的格子，可以给每个工位留一个。",
+    "chapter": "1.6",
+    "aliases": []
+  },
+  {
+    "term": "SetTestResult",
+    "en": "",
+    "zh": "结果回填函数",
+    "def": "把某个工位的实测值交回对应测试项，供判定和记录。",
+    "chapter": "1.6",
+    "aliases": []
+  },
+  {
+    "term": "Bin",
+    "en": "Bin",
+    "zh": "分档",
+    "def": "用编号记录芯片通过了测试，或因哪类问题被分出。",
+    "chapter": "1.6",
+    "aliases": [
+      "分桶"
+    ]
+  },
+  {
+    "term": "换位复测",
+    "en": "Site Swap",
+    "zh": "换位复测",
+    "def": "把芯片换到别的工位再测，看异常是否跟着移动。",
+    "chapter": "1.8",
+    "aliases": []
+  },
+  {
+    "term": "OS",
+    "en": "Open/Short",
+    "zh": "开路短路测试",
+    "def": "给引脚加小电流并读电压，检查断线、接触差或意外短接。",
+    "chapter": "1.9",
+    "aliases": [
+      "O/S"
+    ]
+  },
+  {
+    "term": "PGS",
+    "en": "",
+    "zh": "测试参数配置",
+    "def": "在工程里把测试项、工位、单位和通过范围对应起来的配置。",
+    "chapter": "1.9",
+    "aliases": []
+  },
+  {
+    "term": "VOL/VOH",
+    "en": "Low/High Output Voltage",
+    "zh": "低高输出电压",
+    "def": "在规定负载下，输出低和输出高时引脚实际能达到的电压。",
+    "chapter": "1.9",
+    "aliases": []
+  },
+  {
+    "term": "VIL/VIH",
+    "en": "Low/High Input Voltage",
+    "zh": "低高输入电压界限",
+    "def": "保证输入被识别为低或高的电压边界，中间区域没有保证。",
+    "chapter": "1.9",
+    "aliases": []
+  },
+  {
+    "term": "Tr/Tf",
+    "en": "Rise Time/Fall Time",
+    "zh": "上升与下降时间",
+    "def": "信号在规定的两个电平之间上升或下降所用的时间。",
+    "chapter": "1.9",
+    "aliases": []
+  },
+  {
+    "term": "LDO",
+    "en": "Low-Dropout Regulator",
+    "zh": "低压差线性稳压器",
+    "def": "输入只比目标输出高一点时，仍能在规定负载下稳住电压。",
+    "chapter": "2.1",
+    "aliases": []
+  },
+  {
+    "term": "反馈",
+    "en": "Feedback",
+    "zh": "反馈",
+    "def": "把输出的一部分送回控制电路，让它按偏差调节供电。",
+    "chapter": "2.1",
+    "aliases": []
+  },
+  {
+    "term": "Dropout",
+    "en": "Dropout Voltage",
+    "zh": "压差",
+    "def": "在指定负载下，稳压器维持规定输出所需的最小输入输出电压差。",
+    "chapter": "2.1",
+    "aliases": []
+  },
+  {
+    "term": "PSRR",
+    "en": "Power Supply Rejection Ratio",
+    "zh": "电源抑制比",
+    "def": "衡量某个频率的输入电压波动传到输出后被压小了多少。",
+    "chapter": "2.1",
+    "aliases": []
+  },
+  {
+    "term": "输出电容",
+    "en": "Output Capacitor",
+    "zh": "输出电容",
+    "def": "接在输出端暂存电荷，帮负载应付电流突变。",
+    "chapter": "2.2",
+    "aliases": []
+  },
+  {
+    "term": "UVLO",
+    "en": "Undervoltage Lockout",
+    "zh": "欠压锁定",
+    "def": "输入电压太低时关掉芯片，回升到开启门限后才允许工作。",
+    "chapter": "2.2",
+    "aliases": []
+  },
+  {
+    "term": "OTP",
+    "en": "Overtemperature Protection",
+    "zh": "过温保护",
+    "def": "芯片太热时限制或停止工作，以免继续升温。",
+    "chapter": "2.2",
+    "aliases": []
+  },
+  {
+    "term": "OCP",
+    "en": "Overcurrent Protection",
+    "zh": "过流保护",
+    "def": "输出电流过大时，芯片主动限制电流或关闭输出。",
+    "chapter": "2.2",
+    "aliases": []
+  },
+  {
+    "term": "使能",
+    "en": "Enable",
+    "zh": "使能",
+    "def": "允许电路工作的控制条件，满足后电路才执行指定功能。",
+    "chapter": "2.2",
+    "aliases": []
+  },
+  {
+    "term": "Iq",
+    "en": "Quiescent Current",
+    "zh": "静态电流",
+    "def": "在规定的静止工作条件下，芯片维持自身工作所用的电流。",
+    "chapter": "2.3",
+    "aliases": []
+  },
+  {
+    "term": "静态测试",
+    "en": "Static Test",
+    "zh": "静态测试",
+    "def": "让条件保持稳定，再读电流、电压等参数。",
+    "chapter": "2.4",
+    "aliases": []
+  },
+  {
+    "term": "动态测试",
+    "en": "Dynamic Test",
+    "zh": "动态测试",
+    "def": "主动改变输入或负载，观察输出怎样随时间变化。",
+    "chapter": "2.4",
+    "aliases": []
+  },
+  {
+    "term": "启动时间",
+    "en": "Startup Time",
+    "zh": "启动时间",
+    "def": "从规定的开启事件到输出达到指定电平所用的时间。",
+    "chapter": "2.5",
+    "aliases": []
+  },
+  {
+    "term": "钳位",
+    "en": "Clamp",
+    "zh": "钳位",
+    "def": "把电压或电流限制在设定边界，防止加源过头。",
+    "chapter": "2.7",
+    "aliases": []
+  },
+  {
+    "term": "迟滞",
+    "en": "Hysteresis",
+    "zh": "迟滞",
+    "def": "输入往上调和往下调时，电路翻转的门限不同。",
+    "chapter": "2.8",
+    "aliases": []
+  },
+  {
+    "term": "触发",
+    "en": "Trigger",
+    "zh": "触发",
+    "def": "指定一个事件，让仪器从那一刻开始采样或计时。",
+    "chapter": "2.8",
+    "aliases": []
+  },
+  {
+    "term": "互斥",
+    "en": "Mutual Exclusion",
+    "zh": "资源互斥",
+    "def": "两条通路不能同时接通，切换前要先释放原通路。",
+    "chapter": "2.11",
+    "aliases": []
+  },
+  {
+    "term": "软扫",
+    "en": "Software Sweep",
+    "zh": "软件扫描",
+    "def": "程序逐点改设定，每改一次就取一次结果。",
+    "chapter": "2.12",
+    "aliases": []
+  },
+  {
+    "term": "硬扫",
+    "en": "Hardware Sweep",
+    "zh": "硬件扫描",
+    "def": "预先设好变化过程，让板卡按时序连续输出并采样。",
+    "chapter": "2.12",
+    "aliases": []
+  },
+  {
+    "term": "兜底值",
+    "en": "Fallback Value",
+    "zh": "兜底值",
+    "def": "没取得有效读数时程序给出的替代值，本身不能证明测到了。",
+    "chapter": "2.13",
+    "aliases": []
+  },
+  {
+    "term": "ADC",
+    "en": "Analog-to-Digital Converter",
+    "zh": "模数转换器",
+    "def": "把连续变化的电信号换成一串可读的数字。",
+    "chapter": "3.1",
+    "aliases": []
+  },
+  {
+    "term": "温度码",
+    "en": "Temperature Code",
+    "zh": "温度码",
+    "def": "芯片用来表示温度的数字，按规定比例换算后才能读成度数。",
+    "chapter": "3.1",
+    "aliases": []
+  },
+  {
+    "term": "分辨率",
+    "en": "Resolution",
+    "zh": "分辨率",
+    "def": "相邻两个读数之间最小能区分的变化量。",
+    "chapter": "3.1",
+    "aliases": []
+  },
+  {
+    "term": "I2C",
+    "en": "Inter-Integrated Circuit",
+    "zh": "双线串行总线",
+    "def": "一根线送时钟，一根线传地址、数据和应答。",
+    "chapter": "3.2",
+    "aliases": [
+      "I²C",
+      "IIC"
+    ]
+  },
+  {
+    "term": "ACK",
+    "en": "Acknowledgment",
+    "zh": "应答位",
+    "def": "接收方在第九个时钟把数据线拉低，表示收到了前一个字节。",
+    "chapter": "3.2",
+    "aliases": []
+  },
+  {
+    "term": "从机地址",
+    "en": "Slave Address",
+    "zh": "从机地址",
+    "def": "主机在总线上点名某颗芯片时发送的编号。",
+    "chapter": "3.2",
+    "aliases": [
+      "器件地址"
+    ]
+  },
+  {
+    "term": "Open-Drain",
+    "en": "Open-Drain Output",
+    "zh": "开漏输出",
+    "def": "输出只能主动拉低，松开后靠外部上拉恢复高电平。",
+    "chapter": "3.2",
+    "aliases": [
+      "开漏"
+    ]
+  },
+  {
+    "term": "上拉电阻",
+    "en": "Pull-Up Resistor",
+    "zh": "上拉电阻",
+    "def": "把信号线接到电源，没人拉低时就让线回到高电平。",
+    "chapter": "3.2",
+    "aliases": []
+  },
+  {
+    "term": "1-Wire",
+    "en": "1-Wire",
+    "zh": "单总线",
+    "def": "除地线外只用一根数据线，靠脉冲持续时间传递信息。",
+    "chapter": "3.3",
+    "aliases": []
+  },
+  {
+    "term": "寄生供电",
+    "en": "Parasite Power",
+    "zh": "寄生供电",
+    "def": "数据线为高时储存电荷，供芯片在线路拉低时继续工作。",
+    "chapter": "3.3",
+    "aliases": []
+  },
+  {
+    "term": "时隙",
+    "en": "Time Slot",
+    "zh": "时隙",
+    "def": "协议为一次读位或写位留出的一段时间。",
+    "chapter": "3.3",
+    "aliases": []
+  },
+  {
+    "term": "Push-Pull",
+    "en": "Push-Pull Output",
+    "zh": "推挽输出",
+    "def": "输出级能主动把引脚拉高，也能主动拉低。",
+    "chapter": "3.4",
+    "aliases": [
+      "推挽"
+    ]
+  },
+  {
+    "term": "温差",
+    "en": "Temperature Difference",
+    "zh": "温差",
+    "def": "两个温度读数相减，可用来观察被测值偏离参考值多少。",
+    "chapter": "3.5",
+    "aliases": []
+  },
+  {
+    "term": "Pattern",
+    "en": "Test Pattern",
+    "zh": "测试向量",
+    "def": "把每拍各引脚要送出或应当读到的值排成一张表。",
+    "chapter": "3.6",
+    "aliases": []
+  },
+  {
+    "term": "TimeSet",
+    "en": "Timing Set",
+    "zh": "时序表",
+    "def": "规定每拍有多长，以及在哪个时刻驱动、释放或读取引脚。",
+    "chapter": "3.6",
+    "aliases": []
+  },
+  {
+    "term": "真值表",
+    "en": "Truth Table",
+    "zh": "真值表",
+    "def": "列出每种输入组合及其应有的输出，供逐项核对。",
+    "chapter": "4.1",
+    "aliases": []
+  },
+  {
+    "term": "传播延迟",
+    "en": "Propagation Delay",
+    "zh": "传播延迟",
+    "def": "输入越过规定电平后，到输出越过规定电平之间的时间。",
+    "chapter": "4.1",
+    "aliases": []
+  },
+  {
+    "term": "低有效",
+    "en": "Active Low",
+    "zh": "低有效",
+    "def": "引脚处于低电平时，它代表的动作或选择才生效。",
+    "chapter": "4.2",
+    "aliases": []
+  },
+  {
+    "term": "IIL",
+    "en": "Low-Level Input Current",
+    "zh": "低电平输入电流",
+    "def": "把输入脚置于规定的低电平时，流过这个脚的电流。",
+    "chapter": "4.3",
+    "aliases": []
+  },
+  {
+    "term": "PE",
+    "en": "Pin Electronics",
+    "zh": "引脚电子电路",
+    "def": "每个数字引脚用来驱动电平、比较返回信号的电路。",
+    "chapter": "4.5",
+    "aliases": []
+  },
+  {
+    "term": "PRJ",
+    "en": "Project File",
+    "zh": "工程文件",
+    "def": "测试工程的入口文件，把引脚、时序与测试流程关联起来。",
+    "chapter": "4.6",
+    "aliases": []
+  },
+  {
+    "term": "TestLimit",
+    "en": "",
+    "zh": "限值判断函数",
+    "def": "用指定参数的限值检查工位读数，并记录结果。",
+    "chapter": "4.8",
+    "aliases": []
+  },
+  {
+    "term": "停测",
+    "en": "Stop on Fail",
+    "zh": "失败停测",
+    "def": "某项失败后结束这颗芯片的后续测试，因此后面的项目可能没有读数。",
+    "chapter": "5.2",
+    "aliases": []
+  },
+  {
+    "term": "3σ",
+    "en": "Three Sigma",
+    "zh": "三倍标准差",
+    "def": "以平均值为中心，上下各取三倍标准差，用来观察读数离中心有多远。",
+    "chapter": "5.3",
+    "aliases": []
+  },
+  {
+    "term": "饱和",
+    "en": "Saturation",
+    "zh": "满刻度饱和",
+    "def": "信号超出可表示范围后，读数卡在端点，继续变化也看不出来。",
+    "chapter": "5.3",
+    "aliases": []
+  },
+  {
+    "term": "异常点",
+    "en": "Outlier",
+    "zh": "离群点",
+    "def": "和同批多数读数相距很远、值得单独追查的一笔数据。",
+    "chapter": "5.3",
+    "aliases": []
+  },
+  {
+    "term": "Cpk",
+    "en": "Process Capability Index Adjusted for Centering",
+    "zh": "过程能力指数",
+    "def": "看均值到较近规格限的距离能容下多少组三倍标准差。",
+    "chapter": "5.4",
+    "aliases": []
+  },
+  {
+    "term": "GRR",
+    "en": "Gage Repeatability and Reproducibility",
+    "zh": "量具重复性与再现性",
+    "def": "通过重复测量和更换操作者等条件，估计测量系统带来的波动。",
+    "chapter": "5.5",
+    "aliases": [
+      "Gage R&R"
+    ]
+  },
+  {
+    "term": "Correlation",
+    "en": "Correlation",
+    "zh": "相关性对标",
+    "def": "把同批芯片在不同机台上的结果配对，检查变化趋势与读数偏差。",
+    "chapter": "5.5",
+    "aliases": []
+  },
+  {
+    "term": "PAT",
+    "en": "Part Average Testing",
+    "zh": "零件平均值测试",
+    "def": "用一组器件的测量分布设置筛查界限，挑出规格内仍显异常的芯片。",
+    "chapter": "5.5",
+    "aliases": []
+  }
+]

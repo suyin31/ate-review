@@ -1,0 +1,928 @@
+[
+  {
+    "id": "b1",
+    "num": 1,
+    "title": "基础知识与专业名词",
+    "tagline": "为什么测、在哪测、拿什么测、怎么测准",
+    "chapters": [
+      {
+        "id": "1.1",
+        "num": "1.1",
+        "slug": "why-test",
+        "title": "为什么芯片要做测试",
+        "question": "不测会怎样，为什么良率就是钱？",
+        "minutes": 4,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "Yield",
+          "逃逸",
+          "测试成本"
+        ],
+        "sources": [
+          "10_资料蒸馏/教学/老师讲义_芯片测试基础.md",
+          "10_资料蒸馏/教学/测试原理与平台资源.md",
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md"
+        ]
+      },
+      {
+        "id": "1.2",
+        "num": "1.2",
+        "slug": "where-test-happens",
+        "title": "测试发生在哪一步",
+        "question": "晶圆到出货测哪两步，周边设备各管什么？",
+        "minutes": 5,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "CP",
+          "FT",
+          "Handler"
+        ],
+        "sources": [
+          "10_资料蒸馏/教学/老师讲义_芯片测试基础.md",
+          "10_资料蒸馏/教学/作业延伸知识.md",
+          "10_资料蒸馏/T861工程/LoadBoard接口与板型.md"
+        ]
+      },
+      {
+        "id": "1.3",
+        "num": "1.3",
+        "slug": "what-is-tester",
+        "title": "测试机到底是一台什么仪器",
+        "question": "测试机整合了哪些桌面仪器，对应哪四类板卡？",
+        "minutes": 6,
+        "lab": "n1",
+        "ready": true,
+        "keywords": [
+          "ATE",
+          "DPS",
+          "PPMU"
+        ],
+        "sources": [
+          "10_资料蒸馏/教学/测试原理与平台资源.md",
+          "10_资料蒸馏/平台/宏邦T861.md",
+          "10_资料蒸馏/平台/AccotestSTS8200.md",
+          "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+        ]
+      },
+      {
+        "id": "1.4",
+        "num": "1.4",
+        "slug": "one-measurement",
+        "title": "一次测量是怎么完成的",
+        "question": "一次测量分哪四步，四线接法怎么消引线压降？",
+        "minutes": 6,
+        "lab": "kelvin",
+        "ready": true,
+        "keywords": [
+          "Kelvin",
+          "Force/Sense",
+          "Settling"
+        ],
+        "sources": [
+          "10_资料蒸馏/教学/测试原理与平台资源.md",
+          "10_资料蒸馏/教学/课本手写批注_P45-56.md",
+          "10_资料蒸馏/T861工程/测试板硬件连接.md",
+          "10_资料蒸馏/STS8200板卡与API.md"
+        ]
+      },
+      {
+        "id": "1.5",
+        "num": "1.5",
+        "slug": "pin-path",
+        "title": "一个通道怎么走到芯片引脚上",
+        "question": "机台通道穿过测试板与开关网络，是怎么连到芯片引脚上的？",
+        "minutes": 7,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Loadboard",
+          "Pogo",
+          "Relay"
+        ],
+        "sources": [
+          "10_资料蒸馏/T861工程/LoadBoard接口与板型.md",
+          "10_资料蒸馏/T861工程/测试板硬件连接.md",
+          "10_资料蒸馏/通信协议与测试基础/课件_上拉电阻与开漏输出.md",
+          "10_资料蒸馏/教学/课本手写批注_P45-56.md"
+        ]
+      },
+      {
+        "id": "1.6",
+        "num": "1.6",
+        "slug": "test-program",
+        "title": "测试程序长什么样",
+        "question": "二十行代码是怎么用工位循环存下多颗芯片读数并交卷的？",
+        "minutes": 6,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Site",
+          "数组",
+          "SetTestResult"
+        ],
+        "sources": [
+          "10_资料蒸馏/T861工程/基础C代码示例.md",
+          "10_资料蒸馏/T861工程/从零写测试程序.md",
+          "10_资料蒸馏/STS8200板卡与API.md"
+        ]
+      },
+      {
+        "id": "1.7",
+        "num": "1.7",
+        "slug": "test-sequence",
+        "title": "一个测试项的七个动作",
+        "question": "一个完整测试项为什么要按固定七步走，顺序颠倒会坏在哪？",
+        "minutes": 5,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "激励",
+          "采样",
+          "判限"
+        ],
+        "sources": [
+          "10_资料蒸馏/T861工程/MSL编程手册.md",
+          "10_资料蒸馏/T861工程/七项测试流程.md",
+          "10_资料蒸馏/教学/测试原理与平台资源.md"
+        ]
+      },
+      {
+        "id": "1.8",
+        "num": "1.8",
+        "slug": "debug-readings",
+        "title": "读数不对怎么查",
+        "question": "测出异常读数时先怀疑机台还是芯片，怎么换位分段定位故障？",
+        "minutes": 6,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "换位复测",
+          "Site",
+          "DUT"
+        ],
+        "sources": [
+          "10_资料蒸馏/T861工程/调试案例与数据判断.md",
+          "10_资料蒸馏/STS8200软件与PGS.md",
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md"
+        ]
+      },
+      {
+        "id": "1.9",
+        "num": "1.9",
+        "slug": "ate-glossary",
+        "title": "ATE 名词速查",
+        "question": "后续常遇到的十一个测试术语，分别指什么、在哪一章出现？",
+        "minutes": 4,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "OS",
+          "PGS",
+          "Bin"
+        ],
+        "sources": [
+          "10_资料蒸馏/教学/老师讲义_芯片测试基础.md",
+          "10_资料蒸馏/教学/测试原理与平台资源.md",
+          "10_资料蒸馏/STS8200软件与PGS.md",
+          "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2",
+    "num": 2,
+    "title": "芯片 1：LDO",
+    "tagline": "从稳压原理到双平台实测",
+    "chapters": [
+      {
+        "id": "2.1",
+        "num": "2.1",
+        "slug": "ldo-basics",
+        "title": "LDO 是什么、为什么要它",
+        "question": "输入会抖、负载会跳时，线性稳压器靠什么稳住输出电压？",
+        "minutes": 5,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "LDO",
+          "反馈",
+          "Dropout"
+        ],
+        "sources": [
+          "10_资料蒸馏/TLV70233/DUT数据手册.md",
+          "10_资料蒸馏/TLV70233/规格书解读_老师补充.md",
+          "10_资料蒸馏/T861工程/实战LDO测试与方案.md"
+        ]
+      },
+      {
+        "id": "2.2",
+        "num": "2.2",
+        "slug": "ldo-internals",
+        "title": "一颗 LDO 里面有什么",
+        "question": "片内稳压与保护模块怎么配合，各引脚和输出电容起什么作用？",
+        "minutes": 7,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "输出电容",
+          "UVLO",
+          "OTP"
+        ],
+        "sources": [
+          "10_资料蒸馏/TLV70233/DUT数据手册.md",
+          "10_资料蒸馏/TLV70233/规格书解读_老师补充.md",
+          "10_资料蒸馏/T861工程/测试板硬件连接.md"
+        ]
+      },
+      {
+        "id": "2.3",
+        "num": "2.3",
+        "slug": "ldo-failures",
+        "title": "一颗 LDO 会怎么坏",
+        "question": "稳压器常见的六种真实失效，分别靠哪个测试参数能抓出来？",
+        "minutes": 6,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Iq",
+          "OCP",
+          "Dropout"
+        ],
+        "sources": [
+          "10_资料蒸馏/TLV70233/规格书解读_老师补充.md",
+          "10_资料蒸馏/TLV70233/规格与限值_Codex版.md",
+          "10_资料蒸馏/T861工程/实战LDO测试与方案.md"
+        ]
+      },
+      {
+        "id": "2.4",
+        "num": "2.4",
+        "slug": "test-order",
+        "title": "测试方案先测什么后测什么",
+        "question": "为什么首尾都要测引脚连通性，中间又必须先测静态再测动态？",
+        "minutes": 5,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "OS",
+          "静态测试",
+          "动态测试"
+        ],
+        "sources": [
+          "10_资料蒸馏/T861工程/七项测试流程.md",
+          "10_资料蒸馏/T861工程/实战LDO测试与方案.md",
+          "10_资料蒸馏/教学/老师讲义_芯片测试基础.md"
+        ]
+      },
+      {
+        "id": "2.5",
+        "num": "2.5",
+        "slug": "seven-ldo-tests",
+        "title": "七项测试的物理意义",
+        "question": "七项测试各怎么加激励与判限，漏到客户板子上会出什么故障？",
+        "minutes": 10,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "UVLO",
+          "Iq",
+          "启动时间"
+        ],
+        "sources": [
+          "10_资料蒸馏/TLV70233/测试限值对照.md",
+          "10_资料蒸馏/TLV70233/规格与限值_Codex版.md",
+          "10_资料蒸馏/T861工程/七项测试流程.md",
+          "10_资料蒸馏/教学/测试原理与平台资源.md"
+        ]
+      },
+      {
+        "id": "2.6",
+        "num": "2.6",
+        "slug": "project-to-result",
+        "title": "从工程入口追到工位结果",
+        "question": "从打开工程到看见某工位读数，中间经过哪几层？",
+        "minutes": 7,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Site",
+          "数组",
+          "SetTestResult"
+        ],
+        "sources": [
+          "10_资料蒸馏/T861工程/从零写测试程序.md",
+          "10_资料蒸馏/T861工程/MSL编程手册.md",
+          "10_资料蒸馏/T861工程/七项测试流程.md"
+        ]
+      },
+      {
+        "id": "2.7",
+        "num": "2.7",
+        "slug": "static-vi",
+        "title": "开路短路与静态电流电压量测",
+        "question": "为什么先查引脚通断，再换激励测静态电流与电压？",
+        "minutes": 7,
+        "lab": "vi",
+        "ready": false,
+        "keywords": [
+          "OS",
+          "FIMV",
+          "FVMI"
+        ],
+        "sources": [
+          "10_资料蒸馏/T861工程/七项测试流程.md",
+          "10_资料蒸馏/T861工程/T02_CURRENT测试流程.md",
+          "10_资料蒸馏/T861工程/实战LDO测试与方案.md",
+          "10_资料蒸馏/T861工程/调试案例与数据判断.md"
+        ]
+      },
+      {
+        "id": "2.8",
+        "num": "2.8",
+        "slug": "thresholds-and-startup",
+        "title": "阈值、限流、启动与复测",
+        "question": "怎么测出上下电迟滞、限流拐点与启动时间并防源钳位误判？",
+        "minutes": 12,
+        "lab": "ldo",
+        "ready": false,
+        "keywords": [
+          "迟滞",
+          "OCP",
+          "钳位"
+        ],
+        "sources": [
+          "10_资料蒸馏/T861工程/七项测试流程.md",
+          "10_资料蒸馏/T861工程/调试案例与数据判断.md"
+        ]
+      },
+      {
+        "id": "2.9",
+        "num": "2.9",
+        "slug": "pgs-settings",
+        "title": "8200 的软件分层与 PGS",
+        "question": "8200 软件怎么分层管参数并防止漏填限值静默放行？",
+        "minutes": 8,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "PGS",
+          "判限",
+          "Site"
+        ],
+        "sources": [
+          "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md",
+          "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+        ]
+      },
+      {
+        "id": "2.10",
+        "num": "2.10",
+        "slug": "channel-mapping",
+        "title": "板卡、工位与源测闭环",
+        "question": "板卡通道怎么绑工位并跑通加激励、等稳测量到交卷的闭环？",
+        "minutes": 12,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "通道",
+          "Site",
+          "量程"
+        ],
+        "sources": [
+          "10_资料蒸馏/STS8200标准参考库/01_系统总览.md",
+          "10_资料蒸馏/STS8200标准参考库/02_硬件_04_FPVI10.md",
+          "10_资料蒸馏/STS8200标准参考库/04_API_13_FPVI10.md"
+        ]
+      },
+      {
+        "id": "2.11",
+        "num": "2.11",
+        "slug": "relay-settling",
+        "title": "继电器通路与建立时间",
+        "question": "如何安全切换继电器通路并留足建立时间避免误采与撞源？",
+        "minutes": 8,
+        "lab": "cbit",
+        "ready": false,
+        "keywords": [
+          "Relay",
+          "CBIT",
+          "Settling"
+        ],
+        "sources": [
+          "10_资料蒸馏/STS8200标准参考库/02_硬件_08_CBIT128.md",
+          "10_资料蒸馏/STS8200标准参考库/04_API_05_CBIT128.md",
+          "10_资料蒸馏/STS8200标准参考库/05_测试技巧.md"
+        ]
+      },
+      {
+        "id": "2.12",
+        "num": "2.12",
+        "slug": "platform-migration",
+        "title": "七项从 T861 迁移到 8200",
+        "question": "如何将七项测试的档位选型与扫描方式逐项迁移至新平台？",
+        "minutes": 14,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "量程",
+          "软扫",
+          "硬扫"
+        ],
+        "sources": [
+          "10_资料蒸馏/T861工程/七项测试流程.md",
+          "10_资料蒸馏/STS8200标准参考库/04_API_13_FPVI10.md",
+          "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md",
+          "10_资料蒸馏/STS8200标准参考库/05_测试技巧.md"
+        ]
+      },
+      {
+        "id": "2.13",
+        "num": "2.13",
+        "slug": "bringup-debug",
+        "title": "首轮实机排障（8200）",
+        "question": "首轮实机出现缺值误判与兜底值时如何从现象定位根因？",
+        "minutes": 12,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "触发",
+          "兜底值",
+          "PGS"
+        ],
+        "sources": [
+          "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md",
+          "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md",
+          "10_资料蒸馏/STS8200标准参考库/05_测试技巧.md"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b3",
+    "num": 3,
+    "title": "芯片 2：GX100 & GX1831",
+    "tagline": "从温度读数到两种总线的量产测试",
+    "chapters": [
+      {
+        "id": "3.1",
+        "num": "3.1",
+        "slug": "temperature-to-code",
+        "title": "温度怎么变成数字",
+        "question": "为什么输出数字码的温度芯片内部仍靠模拟链路决定精度？",
+        "minutes": 6,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "ADC",
+          "温度码",
+          "分辨率"
+        ],
+        "sources": [
+          "10_资料蒸馏/器件_GX100/规格书_GX100.md",
+          "10_资料蒸馏/器件_GX100/测试方案.md",
+          "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+        ]
+      },
+      {
+        "id": "3.2",
+        "num": "3.2",
+        "slug": "i2c-frame",
+        "title": "引脚、地址与一帧 I²C",
+        "question": "如何由地址脚锁定从机地址并跑通一帧 I²C 读写？",
+        "minutes": 10,
+        "lab": "i2c",
+        "ready": false,
+        "keywords": [
+          "I2C",
+          "ACK",
+          "从机地址"
+        ],
+        "sources": [
+          "10_资料蒸馏/器件_GX100/规格书_GX100.md",
+          "10_资料蒸馏/通信协议与测试基础/课件_I2C总线课堂录音.md",
+          "10_资料蒸馏/器件_GX100/测试方案.md"
+        ]
+      },
+      {
+        "id": "3.3",
+        "num": "3.3",
+        "slug": "one-wire-timing",
+        "title": "一根线怎么既供电又通信",
+        "question": "单总线如何靠拉低脉宽完成复位应答、读写与转换等待？",
+        "minutes": 10,
+        "lab": "onewire",
+        "ready": false,
+        "keywords": [
+          "1-Wire",
+          "寄生供电",
+          "时隙"
+        ],
+        "sources": [
+          "10_资料蒸馏/器件_GX100/规格书_GX1831.md",
+          "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md",
+          "10_资料蒸馏/器件_GX100/测试方案.md"
+        ]
+      },
+      {
+        "id": "3.4",
+        "num": "3.4",
+        "slug": "open-drain-bus",
+        "title": "为什么总线必须开漏",
+        "question": "多芯片挂同一根总线为何必须用开漏配阻值合适的上拉电阻？",
+        "minutes": 7,
+        "lab": "pushpull",
+        "ready": false,
+        "keywords": [
+          "Open-Drain",
+          "Push-Pull",
+          "上拉电阻"
+        ],
+        "sources": [
+          "10_资料蒸馏/通信协议与测试基础/课件_上拉电阻与开漏输出.md",
+          "10_资料蒸馏/通信协议与测试基础/课件_I2C总线课堂录音.md",
+          "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
+        ]
+      },
+      {
+        "id": "3.5",
+        "num": "3.5",
+        "slug": "sensor-tests",
+        "title": "这类芯片要测什么（通用测试项）",
+        "question": "温度传感器量产测哪些指标能筛出功耗、感温与通信缺陷？",
+        "minutes": 11,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "温差",
+          "Iq",
+          "从机地址"
+        ],
+        "sources": [
+          "10_资料蒸馏/器件_GX100/测试方案.md",
+          "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md",
+          "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md"
+        ]
+      },
+      {
+        "id": "3.6",
+        "num": "3.6",
+        "slug": "bus-vectors",
+        "title": "用 DIO 画 I²C 与单总线",
+        "question": "怎么用 DIO 向量行与时序表驱动总线并卡准回读采样窗？",
+        "minutes": 13,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "DIO",
+          "Pattern",
+          "TimeSet"
+        ],
+        "sources": [
+          "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md",
+          "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md",
+          "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md"
+        ]
+      },
+      {
+        "id": "3.7",
+        "num": "3.7",
+        "slug": "sensor-test-code",
+        "title": "测试代码长什么样（BGS 框架）",
+        "question": "测试项怎样落进 PGSEdit 并按顺序跑完一套代码？",
+        "minutes": 13,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "PGS",
+          "Pattern",
+          "Site"
+        ],
+        "sources": [
+          "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md",
+          "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md",
+          "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md",
+          "10_资料蒸馏/器件_GX100/测试方案.md"
+        ]
+      },
+      {
+        "id": "3.8",
+        "num": "3.8",
+        "slug": "sensor-board",
+        "title": "1SITE 原理图与测试板",
+        "question": "单工位板上数字与模拟支路如何靠继电器切换并避开制板隐患？",
+        "minutes": 11,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Relay",
+          "Loadboard",
+          "通道"
+        ],
+        "sources": [
+          "10_资料蒸馏/器件_GX100/1SITE原理图.md",
+          "10_资料蒸馏/器件_GX100/制板要求.md",
+          "10_资料蒸馏/器件_GX100/测试方案.md"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b4",
+    "num": 4,
+    "title": "芯片 3：74LS138",
+    "tagline": "从真值表到双平台数字测试",
+    "chapters": [
+      {
+        "id": "4.1",
+        "num": "4.1",
+        "slug": "digital-vs-analog",
+        "title": "数字芯片和模拟芯片差在哪",
+        "question": "为什么数字芯片靠门限比较真值表与延迟并用向量整排驱动？",
+        "minutes": 8,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "真值表",
+          "传播延迟",
+          "Pattern"
+        ],
+        "sources": [
+          "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md",
+          "10_资料蒸馏/S100与74LS138/课件_S100_74LS138项目.md"
+        ]
+      },
+      {
+        "id": "4.2",
+        "num": "4.2",
+        "slug": "decoder-pins",
+        "title": "74LS138 的真值表与引脚",
+        "question": "三使能与三地址如何决定低有效译码输出及全高禁止态？",
+        "minutes": 8,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "使能",
+          "低有效",
+          "真值表"
+        ],
+        "sources": [
+          "10_资料蒸馏/S100与74LS138/课件_S100_74LS138项目.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md"
+        ]
+      },
+      {
+        "id": "4.3",
+        "num": "4.3",
+        "slug": "decoder-parameters",
+        "title": "74LS138 要测哪些参数",
+        "question": "交直流参数边界与跨芯片IIL的PPMU分档怎么定？",
+        "minutes": 12,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "IIL",
+          "PPMU",
+          "VOL/VOH"
+        ],
+        "sources": [
+          "10_资料蒸馏/S100与74LS138/课件_S100_74LS138项目.md",
+          "10_资料蒸馏/通信协议与测试基础/测试基础_数字芯片输入电流IIL与IenH规格对照.md",
+          "10_资料蒸馏/S100与74LS138/课件_S100_74LS138补读_编程手册.md"
+        ]
+      },
+      {
+        "id": "4.4",
+        "num": "4.4",
+        "slug": "digital-test-methods",
+        "title": "数字芯片的通用测法",
+        "question": "真值表如何转成比较型向量，配合直流项查禁止态与上电边界？",
+        "minutes": 10,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Pattern",
+          "真值表",
+          "使能"
+        ],
+        "sources": [
+          "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md",
+          "10_资料蒸馏/S100与74LS138/课件_S100_74LS138补读_编程手册.md",
+          "10_资料蒸馏/S100与74LS138/课件_S100_74LS138补读_操作手册.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md"
+        ]
+      },
+      {
+        "id": "4.5",
+        "num": "4.5",
+        "slug": "digital-tester",
+        "title": "从模拟机到数字机：S100 里有什么",
+        "question": "数字机如何靠 PE、时序表与向量表让全引脚并行打拍？",
+        "minutes": 12,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "PE",
+          "TimeSet",
+          "Pattern"
+        ],
+        "sources": [
+          "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md",
+          "10_资料蒸馏/S100与74LS138/课件_S100_74LS138补读_编程手册.md",
+          "10_资料蒸馏/S100与74LS138/课件_S100_74LS138补读_指令帮助上.md"
+        ]
+      },
+      {
+        "id": "4.6",
+        "num": "4.6",
+        "slug": "decoder-projects",
+        "title": "S100 上跑一遍 74LS138",
+        "question": "五套工程里PRJ到TIM怎么串起引脚、Bin与测项？",
+        "minutes": 14,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "PRJ",
+          "TimeSet",
+          "Bin"
+        ],
+        "sources": [
+          "10_资料蒸馏/S100与74LS138/S100_项目一_74LS138五套1SITE工程对照.md",
+          "10_资料蒸馏/S100与74LS138/课件_S100_74LS138补读_编程手册.md",
+          "10_资料蒸馏/S100与74LS138/课件_S100_74LS138补读_指令帮助上.md"
+        ]
+      },
+      {
+        "id": "4.7",
+        "num": "4.7",
+        "slug": "resource-interlocks",
+        "title": "MS8000 硬件通路与继电器互斥",
+        "question": "DCBU64S与DPO16怎么互斥、并联怎么防烧板？",
+        "minutes": 12,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Relay",
+          "互斥",
+          "DPS"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md",
+          "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+        ]
+      },
+      {
+        "id": "4.8",
+        "num": "4.8",
+        "slug": "multisite-limits",
+        "title": "MS8000 的代码：多工位与限值",
+        "question": "C++ 里怎么遍历多工位、按参数加源采样并判限值？",
+        "minutes": 14,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Site",
+          "TestLimit",
+          "采样"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_TestLimit重载全解析_50期2培训.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b5",
+    "num": 5,
+    "title": "量产数据分析实战",
+    "tagline": "用量产数据追查失效原因",
+    "chapters": [
+      {
+        "id": "5.1",
+        "num": "5.1",
+        "slug": "production-data",
+        "title": "一张测试数据表长什么样",
+        "question": "量产数据表怎么看行列含义、单位与 Bin 分选号？",
+        "minutes": 7,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Bin",
+          "Site",
+          "判限"
+        ],
+        "sources": [
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md",
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_EPA983_08B5_V50实测复现与口径勘误.md",
+          "10_资料蒸馏/STS8200标准参考库/03_软件_06_数据分析与处理.md"
+        ]
+      },
+      {
+        "id": "5.2",
+        "num": "5.2",
+        "slug": "yield-by-bin",
+        "title": "良率与 Bin：为什么 Fail 还要分类",
+        "question": "为什么要分不同 Bin 才能排查停测与工位异常？",
+        "minutes": 11,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Yield",
+          "Bin",
+          "停测"
+        ],
+        "sources": [
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md",
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_EPA983_08B5_V50实测复现与口径勘误.md",
+          "10_资料蒸馏/STS8200标准参考库/03_软件_06_数据分析与处理.md"
+        ]
+      },
+      {
+        "id": "5.3",
+        "num": "5.3",
+        "slug": "distribution-outliers",
+        "title": "分布、3σ 与异常点",
+        "question": "量产分布里，怎么识别 3σ 异常点与满刻度饱和而不误删？",
+        "minutes": 11,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "3σ",
+          "饱和",
+          "异常点"
+        ],
+        "sources": [
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md",
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_EPA983_08B5_V50实测复现与口径勘误.md",
+          "10_资料蒸馏/STS8200标准参考库/04_API_17_数据分析算法库.md"
+        ]
+      },
+      {
+        "id": "5.4",
+        "num": "5.4",
+        "slug": "process-capability",
+        "title": "Cpk 与规格限",
+        "question": "规格限内，怎么用 Cp 与 Cpk 揪出分布过宽或偏心？",
+        "minutes": 12,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "3σ",
+          "Cpk",
+          "规格限"
+        ],
+        "sources": [
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md",
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_EPA983_08B5_V50实测复现与口径勘误.md",
+          "10_资料蒸馏/STS8200标准参考库/03_软件_06_数据分析与处理.md",
+          "10_资料蒸馏/STS8200标准参考库/04_API_17_数据分析算法库.md"
+        ]
+      },
+      {
+        "id": "5.5",
+        "num": "5.5",
+        "slug": "measurement-quality",
+        "title": "GRR、Correlation 与 PAT",
+        "question": "怎么用 GRR、对标与 PAT 查机台误差、筛离群芯片？",
+        "minutes": 14,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "GRR",
+          "Correlation",
+          "PAT"
+        ],
+        "sources": [
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md",
+          "10_资料蒸馏/测试数据分析与MSA/README.md",
+          "10_资料蒸馏/STS8200标准参考库/03_软件_06_数据分析与处理.md",
+          "10_资料蒸馏/STS8200标准参考库/04_API_17_数据分析算法库.md"
+        ]
+      },
+      {
+        "id": "5.6",
+        "num": "5.6",
+        "slug": "failure-localization",
+        "title": "失效定位：从 Bin 与参数反推",
+        "question": "良率突然掉了，怎么倒推坏在器件、机台还是工位？",
+        "minutes": 13,
+        "lab": null,
+        "ready": false,
+        "keywords": [
+          "Bin",
+          "换位复测",
+          "Site"
+        ],
+        "sources": [
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md",
+          "10_资料蒸馏/测试数据分析与MSA/数据分析_EPA983_08B5_V50实测复现与口径勘误.md",
+          "10_资料蒸馏/STS8200标准参考库/03_软件_06_数据分析与处理.md"
+        ]
+      }
+    ]
+  }
+]

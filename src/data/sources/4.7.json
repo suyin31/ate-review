@@ -1,0 +1,76 @@
+{
+  "id": "4.7",
+  "title": "MS8000 硬件通路与继电器互斥",
+  "oneLine": "沿板卡接线检查哪些电源和测量支路不能同时接通。",
+  "facts": [
+    {
+      "text": "DCBU64S 提供用于数字功能测试的 PE 通道。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "text": "每脚 PPMU 可切换到引脚上执行直流测量。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "text": "PE 与 PPMU 共用继电器，同一引脚一次只能选择一路。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "text": "DPO16 子卡提供 DPS 资源，其中高八路可复用为 BPMU。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "text": "接通 BPMU 时需断开对应的 PE 和 PPMU 通路。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "text": "并联供电选同板相邻通道，以编号最低的通道为主。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "text": "并联组仅主通道的 Sense 接到负载，从通道的 Sense 悬空。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    }
+  ],
+  "numbers": [
+    {
+      "label": "每块 DCBU64S 的 PPMU",
+      "value": "64 路",
+      "note": "逐引脚直流测量资源",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "按测量任务选择通路",
+      "columns": [
+        "任务",
+        "资源"
+      ],
+      "rows": [
+        [
+          "数字向量",
+          "PE"
+        ],
+        [
+          "逐脚直流测量",
+          "PPMU"
+        ],
+        [
+          "较大电流引脚测量",
+          "BPMU"
+        ]
+      ]
+    }
+  ],
+  "code": [],
+  "pitfalls": [
+    "将复用的 DPS 同时作独立电源会造成通路冲突。",
+    "把从通道 Sense 也接到负载会干扰反馈。"
+  ],
+  "pending": [],
+  "sources": [
+    "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md",
+    "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+  ]
+}

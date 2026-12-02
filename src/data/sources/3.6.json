@@ -1,0 +1,72 @@
+{
+  "id": "3.6",
+  "title": "用 DIO 画 I²C 与单总线",
+  "oneLine": "把总线动作排进向量行，再选定每一拍的驱动和采样时刻。",
+  "facts": [
+    {
+      "text": "Pattern 按行指定各 DIO 通道的驱动或比较动作，标签标出要运行的向量区间。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
+    },
+    {
+      "text": "先按物理引脚分配通道，I²C 的 SDA、SCL 与参考件的 DQ 使用不同通道。",
+      "source": "/workspace/projects/ate-review-web/public/data/v2/module/b3-8200-pattern.json"
+    },
+    {
+      "text": "时序设置决定每行的周期、驱动边沿和采样位置，同一组逻辑位可据此展开为波形。",
+      "source": "/workspace/projects/ate-review-web/public/data/v2/module/b3-8200-pattern.json"
+    },
+    {
+      "text": "I²C 数据位在 SCL 低时改变，SCL 高时保持，ACK 行需要释放 SDA 供从机应答。",
+      "source": "/workspace/projects/ate-review-web/public/data/v2/module/b3-chip-i2c.json"
+    },
+    {
+      "text": "单总线写位用连续的低电平时间区分 0 和 1，读位则须从驱动切换为释放和采样。",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
+    },
+    {
+      "text": "DIO 初始化会断开继电器并使通道进入高阻，图形存储器仍保留上次的数据。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
+    }
+  ],
+  "numbers": [
+    {
+      "label": "读位采样位置",
+      "value": "约 15 µs",
+      "note": "课件示意，从主机拉低的起点计时",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "将回读动作展开成向量",
+      "columns": [
+        "总线",
+        "先驱动",
+        "再释放并比较"
+      ],
+      "rows": [
+        [
+          "I²C 应答",
+          "送完地址和方向位",
+          "第九个时钟高期间检查 SDA"
+        ],
+        [
+          "单总线读位",
+          "主机短暂拉低 DQ",
+          "在读时隙内检查 DQ"
+        ]
+      ]
+    }
+  ],
+  "code": [],
+  "pitfalls": [
+    "把采样点设在驱动边沿附近会读到过渡电平。",
+    "只做初始化就运行旧标签，可能执行上一次装入的向量。"
+  ],
+  "pending": [],
+  "sources": [
+    "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md",
+    "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md",
+    "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md"
+  ]
+}

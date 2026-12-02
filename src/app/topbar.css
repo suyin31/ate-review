@@ -1,0 +1,44 @@
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  height: 52px; padding: 0 20px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+  background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.topbar-back { font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.topbar-back:hover { color: var(--ink); }
+.topbar-sep { width: 1px; height: 16px; background: var(--line); flex: none; }
+.topbar-block { font-size: 13px; color: var(--ink-3); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-title {
+  font-size: 15px; font-weight: 600; color: var(--ink); max-width: 40vw;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.topbar-pill {
+  font: inherit; font-size: 13px; color: var(--ink); white-space: nowrap;
+  background: #F5F5F7; border: 1px solid var(--line); border-radius: 999px;
+  padding: 5px 12px; cursor: pointer;
+}
+.topbar-pill:hover { background: #EDEDF0; }
+.topbar-ring { position: relative; width: 24px; height: 24px; flex: none; margin-left: 4px; }
+.topbar-ring svg { display: block; }
+.topbar-ring span {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 9px; font-variant-numeric: tabular-nums; color: var(--ink-2);
+}
+.reading-progress { position: sticky; top: 52px; z-index: 49; height: 2px; background: var(--line-2); }
+.reading-progress > div { height: 100%; background: var(--primary); transition: width .1s linear; }
+
+@media (max-width: 820px) {
+  .topbar { height: 48px; padding: 0 12px; gap: 8px; }
+  .topbar-sep, .topbar-block { display: none; }
+  .reading-progress { top: 48px; }
+}
+@media (max-width: 560px) {
+  .topbar-pill { padding: 4px 9px; font-size: 12px; }
+  .topbar-title { display: none; }
+  .topbar { grid-template-columns: auto 1fr; }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "1.6",
+  "title": "测试程序长什么样",
+  "oneLine": "每个工位的读数按下标存好，再交给对应的测试项。",
+  "facts": [
+    {
+      "text": "工程中的测试函数从参数结构取得条件，并为每个测量结果分配变量。",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
+    },
+    {
+      "text": "sfloat 为每个工位保存独立读数，同一条测量指令可服务多个有效工位。",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
+    },
+    {
+      "text": "教学示例用外层循环选工位、内层循环选通道，以两个下标区分结果。",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+    },
+    {
+      "text": "逐站测试结束后恢复工位状态，后续测项才能按原工位集合执行。",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+    },
+    {
+      "text": "StsGetParam 用函数序号和参数名取得参数对象；参数被删除时可能返回空指针。",
+      "source": "10_资料蒸馏/STS8200软件与PGS.md"
+    },
+    {
+      "text": "SetTestResult 按工位和子单元提交结果，索引 0 对应第一工位或第一单元。",
+      "source": "10_资料蒸馏/STS8200软件与PGS.md"
+    }
+  ],
+  "numbers": [],
+  "tables": [],
+  "code": [
+    {
+      "lang": "c",
+      "caption": "培训片段：双层循环选工位、测通道并恢复工位状态",
+      "text": "void Demo_Nest_For(void)\n{\n    int max_site = 4;\n    int max_channel = 6;\n    int site_loop, ch_loop;      // 两层循环独立计数器\n    sfloat result[4][6];         // 二维定长数组\n\n    for(site_loop = 0; site_loop < max_site; site_loop++)   // 外层：遍历全部站点\n    {\n        activate_one_site(site_loop);      // ★ MSL 站点切换\n        dc_init(XVI_GROUP);\n\n        for(ch_loop = 0; ch_loop < max_channel; ch_loop++)   // 内层：当前站点全部通道\n        {\n            dc_force(XVI[ch_loop], 5e-3, 2.5f);\n            delay_us(150);\n            dc_measure(XVI[ch_loop], MEASURE_VOLTAGE, result[site_loop][ch_loop]);\n\n            if(result[site_loop][ch_loop] < 2.3f)       data_log(FUNC_XVI, ch_loop, result[site_loop], POWER_V, 99);\n            else if(result[site_loop][ch_loop] > 2.7f)  data_log(FUNC_XVI, ch_loop, result[site_loop], POWER_V, 98);\n            else                                        data_log(FUNC_XVI, ch_loop, result[site_loop], POWER_V, 1);\n        }\n    }\n    restore_site_status();            // ★ 循环结束恢复站点状态\n}",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+    }
+  ],
+  "pitfalls": [
+    "用通道号代替工位号，会把结果写进另一颗芯片的记录。",
+    "参数对象为空时仍提交结果，无法正确回填。"
+  ],
+  "pending": [
+    {
+      "text": "教学示例中 data_log 的结果维度",
+      "why": "采样写入双下标位置，上报却只取第一维；实际调用需按工程类型和手册核对。"
+    }
+  ],
+  "sources": [
+    "10_资料蒸馏/T861工程/基础C代码示例.md",
+    "10_资料蒸馏/T861工程/从零写测试程序.md",
+    "10_资料蒸馏/STS8200板卡与API.md"
+  ]
+}
