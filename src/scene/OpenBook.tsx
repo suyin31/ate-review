@@ -567,7 +567,14 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
         />
       </mesh>
       <mesh geometry={flip.geo} receiveShadow frustumCulled={false}>
-        <meshPhysicalMaterial map={leftTexMirror} color={PRINT_TINT} roughness={0.92} clearcoat={0.06} sheen={0.12} side={THREE.BackSide} />
+        <meshPhysicalMaterial color="#E8DEC8" roughness={0.92} clearcoat={0.06} sheen={0.12} side={THREE.BackSide} />
+      </mesh>
+      {/* 左印刷页：移出 spread 组，与右印刷页同级，不受缩放门控 */}
+      <mesh geometry={leftPage.geo} receiveShadow>
+        <meshPhysicalMaterial map={leftTex} color={PRINT_TINT} roughness={0.92} sheen={0.12} clearcoat={0.06} />
+      </mesh>
+      <mesh geometry={leftPage.geo} renderOrder={1}>
+        <meshBasicMaterial map={shadeLeft} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-1} />
       </mesh>
       {/* 封面转过 90° 之后：摊开的书 */}
       <group ref={spread}>
@@ -636,16 +643,6 @@ export function OpenBook({ direction, onOpened, onClosed }: OpenBookProps) {
             </mesh>
           )
           })}
-          {s < 0 ? (
-            <>
-              <mesh geometry={leftPage.geo} receiveShadow>
-                <meshPhysicalMaterial map={leftTex} color={PRINT_TINT} roughness={0.92} sheen={0.12} clearcoat={0.06} />
-              </mesh>
-              <mesh geometry={leftPage.geo} renderOrder={1}>
-                <meshBasicMaterial map={shadeLeft} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-1} />
-              </mesh>
-            </>
-          ) : null}
         </group>
       ))}
 
