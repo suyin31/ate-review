@@ -1,0 +1,23 @@
+/* 背景质感（W1 §1.2）。须在 global.css 之后引入，以覆盖其 body{background} */
+
+/* 点阵：全站底色一层极细工程点阵（方案 A） */
+body {
+  background-color: var(--bg-page);
+  background-image: radial-gradient(circle, var(--bg-dot-color) 1px, transparent 1px);
+  background-size: var(--bg-dot-size) var(--bg-dot-size);
+  background-attachment: local;
+}
+
+/* 首页 / 模块页加顶部环境光晕（方案 B） */
+body[data-bg="halo"] {
+  background-image: var(--bg-halo), radial-gradient(circle, var(--bg-dot-color) 1px, transparent 1px);
+  background-size: 100% 100%, var(--bg-dot-size) var(--bg-dot-size);
+}
+@media (max-width: 480px) {
+  body[data-bg="halo"] { background-image: radial-gradient(circle, var(--bg-dot-color) 1px, transparent 1px); background-size: var(--bg-dot-size) var(--bg-dot-size); }
+}
+
+/* 阅读卡片顶边内高光（方案 C 克制版，仅桌面） */
+@media (min-width: 721px) {
+  .param-card, .summary, .fig-card, .quiz-card, .deck-card, .note { box-shadow: var(--card-top-hl); }
+}

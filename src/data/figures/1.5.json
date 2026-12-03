@@ -1,0 +1,59 @@
+{
+  "chapterId": "1.5",
+  "figure": {
+    "id": "channel-to-pin",
+    "type": "chain",
+    "anchor": {
+      "pos": "before",
+      "h2": "沿走线找到芯片引脚"
+    },
+    "caption": "示意图 · 母板经 IDC64 进 DUT 板，再经芯片座落到引脚；继电器切换的只是电容支路，激励主线始终连通。",
+    "aria": "链路：机台通道 → 母板 IDC64 → DUT 板 → 插座 TAT24 → 芯片引脚；DUT 板下方经继电器接输入输出电容到地。",
+    "legend": [
+      {
+        "label": "Force 激励",
+        "style": "solid"
+      },
+      {
+        "label": "Sense 检测",
+        "style": "dashed"
+      }
+    ],
+    "links": [
+      {
+        "id": "chan",
+        "label": "机台通道",
+        "note": "DVI11 / OVI1"
+      },
+      {
+        "id": "mb",
+        "label": "母板",
+        "note": "IDC64"
+      },
+      {
+        "id": "dut",
+        "label": "DUT 板",
+        "note": "单工位板",
+        "noteSide": "left"
+      },
+      {
+        "id": "sock",
+        "label": "芯片座",
+        "note": "TAT24"
+      },
+      {
+        "id": "pin",
+        "label": "芯片引脚",
+        "note": "VIN / EN / VOUT"
+      }
+    ],
+    "branch": {
+      "from": "dut",
+      "nodes": [
+        "K1 / K2 继电器",
+        "C1 / C2 电容"
+      ],
+      "tail": "GND"
+    }
+  }
+}

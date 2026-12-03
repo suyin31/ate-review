@@ -1,0 +1,67 @@
+{
+  "chapterId": "1.7",
+  "figure": {
+    "id": "seven-actions",
+    "type": "steps",
+    "anchor": {
+      "pos": "before",
+      "h2": "启动计时的七步"
+    },
+    "caption": "示意图 · 七步的顺序决定读数含义：② 完成配置与武装后 ④ 才发出激励沿，⑤ 的采样才落在稳定段。",
+    "aria": "七步流程：归零与接入、设定、供电、激励、等待后采样、恢复、记录与判限；EN 在第四步跳变，VOUT 在其后上升，采样落在稳定段。",
+    "steps": [
+      {
+        "n": "①",
+        "label": "归零与接入"
+      },
+      {
+        "n": "②",
+        "label": "设定"
+      },
+      {
+        "n": "③",
+        "label": "供电"
+      },
+      {
+        "n": "④",
+        "label": "激励",
+        "accent": true
+      },
+      {
+        "n": "⑤",
+        "label": "等待后采样"
+      },
+      {
+        "n": "⑥",
+        "label": "恢复"
+      },
+      {
+        "n": "⑦",
+        "label": "记录与判限"
+      }
+    ],
+    "signals": [
+      {
+        "name": "EN",
+        "riseAt": "④"
+      },
+      {
+        "name": "VOUT",
+        "riseAt": "④",
+        "settleAt": "⑤"
+      }
+    ],
+    "markers": [
+      {
+        "at": "②",
+        "label": "② 武装",
+        "kind": "muted"
+      },
+      {
+        "at": "⑤",
+        "label": "⑤ 采样",
+        "kind": "accent"
+      }
+    ]
+  }
+}

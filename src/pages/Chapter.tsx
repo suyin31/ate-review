@@ -10,12 +10,13 @@ import { notifyStudyChange, useStudyVersion } from '../lib/useStudy.ts'
 import { CloseIcon, usePanels } from '../components/Panels.tsx'
 import { LabFallback, labs } from '../labs/registry.tsx'
 import { labMeta } from '../labs/meta.ts'
+import { loadFigure, type FigureSpec } from '../lib/figures.ts'
+import Figure from '../components/rich/Figure.tsx'
+import StudyBar, { type Grade } from '../components/rich/StudyBar.tsx'
+import Quiz from '../components/rich/Quiz.tsx'
+import FlashDeck from '../components/rich/FlashDeck.tsx'
 import './reader.css'
 
-type Grade = 'again' | 'hard' | 'good'
-const GRADES: { key: Grade; label: string }[] = [
-  { key: 'again', label: '忘了' }, { key: 'hard', label: '模糊' }, { key: 'good', label: '记得' },
-]
 
 function Check() {
   return (
@@ -23,13 +24,6 @@ function Check() {
       <path d="M2.5 6.2 5 8.6l4.5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
-}
-
-function fmtDue(d: Date) {
-  const days = Math.round((+d - Date.now()) / 86400000)
-  const date = `${d.getMonth() + 1} 月 ${d.getDate()} 日`
-  if (days <= 0) return `今天 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-  return `${date}（${days} 天后）`
 }
 
 /** 章节导航：当前模块展开，其余模块折叠。 */
@@ -134,6 +128,7 @@ export default function Chapter() {
   const [drawer, setDrawer] = useState(false)
   const [labSlots, setLabSlots] = useState<{ el: Element; id: string }[]>([])
   const [due, setDue] = useState<{ id: string; at: Date; grade: Grade } | null>(null)
+  const [figSlot, setFigSlot] = useState<{ el: Element; spec: FigureSpec } | null>(null)
 
   useEffect(() => {
     if (!info) return
@@ -153,6 +148,31 @@ export default function Chapter() {
     slots.forEach(s => s.el.classList.add('is-live'))
     setLabSlots(slots)
   }, [doc])
+
+  // 图解 → 挂到正文中 anchor.h2 指定的小节标题前/后。
+  // 用 layout effect：换章时旧 div 已随 innerHTML 重写被移除，需在绘制前先清空 portal。
+  useLayoutEffect(() => {
+    setFigSlot(null)
+    if (!doc) return
+    let cancelled = false
+    loadFigure(chapterId).then(file => {
+      const root = bodyRef.current
+      if (cancelled || !file || !root) return
+      const { anchor } = file.figure
+      const h2 = [...root.querySelectorAll('h2')].find(h => (h.textContent || '').trim() === anchor.h2)
+      const div = document.createElement('div')
+      div.className = 'fig-slot'
+      if (h2) {
+        if (anchor.pos === 'before') h2.before(div)
+        else h2.after(div)
+      } else {
+        console.warn('[figure] anchor missing', chapterId, anchor.h2)
+        root.append(div)
+      }
+      setFigSlot({ el: div, spec: file.figure })
+    })
+    return () => { cancelled = true }
+  }, [doc, chapterId])
 
   // 阅读进度 + 当前小节
   useEffect(() => {
@@ -276,6 +296,7 @@ export default function Chapter() {
             const Lab = labs[id]
             return createPortal(<Suspense fallback={<LabFallback />}><Lab /></Suspense>, el, id)
           })}
+          {doc && figSlot && createPortal(<Figure spec={figSlot.spec} />, figSlot.el)}
           {trailingLab && TrailingLab && (
             <section className="ch-lab">
               <h2 className="ch-lab-title">动手试试：{labMeta(trailingLab)?.name}</h2>
@@ -283,6 +304,9 @@ export default function Chapter() {
               <div className="lab-embed is-live"><Suspense fallback={<LabFallback />}><TrailingLab /></Suspense></div>
             </section>
           )}
+
+          <Quiz chapterId={info.id} />
+          <FlashDeck chapterId={info.id} />
 
           <nav className="pager" aria-label="上一章与下一章">
             {prev ? (
@@ -301,16 +325,7 @@ export default function Chapter() {
             ) : <span />}
           </nav>
 
-          <div className="review">
-            <span className="review-q">这一章记住了吗？</span>
-            <span className="review-btns">
-              {GRADES.map(g => (
-                <button type="button" key={g.key} className={'btn-text' + (shownDue?.grade === g.key ? ' is-on' : '')}
-                  onClick={() => rate(g.key)}>{g.label}</button>
-              ))}
-            </span>
-            {shownDue && <span className="review-due" role="status">下次复习：<span className="num">{fmtDue(shownDue.at)}</span></span>}
-          </div>
+          <StudyBar chapterId={info.id} due={shownDue} onRate={rate} />
         </article>
       </div>
 

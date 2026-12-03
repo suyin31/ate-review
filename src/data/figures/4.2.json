@@ -1,0 +1,42 @@
+{
+  "chapterId": "4.2",
+  "figure": {
+    "id": "ls138-logic",
+    "type": "logic",
+    "anchor": { "pos": "after", "h2": "三个使能同时成立" },
+    "caption": "示意图 · 三个使能同时有效才译码，选中的那一路输出低电平；点真值表任一行，对应的输出会在图上亮起。",
+    "aria": "74LS138 逻辑图：地址 C、B、A 与使能 G1、/G2A、/G2B 进入译码体，八路低有效输出 Y0 到 Y7；下方真值表八行可对照输出。",
+    "body": "74LS138",
+    "addresses": [
+      { "label": "C", "note": "高位" },
+      { "label": "B", "note": "" },
+      { "label": "A", "note": "低位" }
+    ],
+    "enables": [
+      { "label": "G1", "note": "高有效" },
+      { "label": "/G2A", "note": "低有效" },
+      { "label": "/G2B", "note": "低有效" }
+    ],
+    "outputs": [
+      { "label": "Y0", "pin": "15" },
+      { "label": "Y1", "pin": "14" },
+      { "label": "Y2", "pin": "13" },
+      { "label": "Y3", "pin": "12" },
+      { "label": "Y4", "pin": "11" },
+      { "label": "Y5", "pin": "10" },
+      { "label": "Y6", "pin": "9" },
+      { "label": "Y7", "pin": "7" }
+    ],
+    "truth": [
+      { "cba": "LLL", "out": 0 },
+      { "cba": "LLH", "out": 1 },
+      { "cba": "LHL", "out": 2 },
+      { "cba": "LHH", "out": 3 },
+      { "cba": "HLL", "out": 4 },
+      { "cba": "HLH", "out": 5 },
+      { "cba": "HHL", "out": 6 },
+      { "cba": "HHH", "out": 7 }
+    ],
+    "truthHead": ["CBA", "选中", "脚号"]
+  }
+}

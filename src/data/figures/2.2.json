@@ -1,0 +1,26 @@
+{
+  "chapterId": "2.2",
+  "figure": {
+    "id": "ldo-inside",
+    "type": "block",
+    "anchor": { "pos": "after", "h2": "反馈怎样稳住输出" },
+    "caption": "示意图 · 误差放大器比较输出反馈与带隙基准，驱动 PMOS 调整管维持输出；保护模块在异常时接管。",
+    "aria": "LDO 内部框图：VIN 经 PMOS 调整管到 VOUT；Bandgap 基准与输出反馈送进误差放大器，误差放大器控制调整管；LOGIC 接收 EN；UVLO、OTP 与限流在异常时接管；输出电容接在 VOUT 与地之间。",
+    "frameLabel": "TLV70233",
+    "pins": {
+      "vin": "VIN",
+      "vout": "VOUT",
+      "en": "EN",
+      "gnd": "GND"
+    },
+    "modules": [
+      { "id": "pmos", "label": "PMOS 调整管", "accent": true },
+      { "id": "bandgap", "label": "Bandgap 基准" },
+      { "id": "ea", "label": "误差放大器" },
+      { "id": "fb", "label": "输出反馈" },
+      { "id": "logic", "label": "LOGIC 使能" },
+      { "id": "protect", "label": "UVLO · OTP · 限流 ICL", "kind": "protect" },
+      { "id": "cout", "label": "输出电容", "sub": "COUT" }
+    ]
+  }
+}

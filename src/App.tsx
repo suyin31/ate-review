@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Nav from './app/Nav.tsx'
 import { PanelsProvider } from './components/Panels.tsx'
+import Background from './components/rich/Background.tsx'
 import Home from './pages/Home.tsx'
 
 const Chapter = lazy(() => import('./pages/Chapter.tsx'))
@@ -17,6 +18,7 @@ export default function App() {
   return (
     <HashRouter>
       <PanelsProvider>
+        <Background />
         <Nav />
         <Suspense fallback={PageFallback}>
         <Routes>

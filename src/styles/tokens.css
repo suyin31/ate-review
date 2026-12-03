@@ -85,6 +85,15 @@
   --t-page: 200ms;
 
   --nav-h: 56px;
+
+  /* 背景质感与动效（W1 §1.1） */
+  --bg-dot-color: rgba(26, 25, 23, .055);
+  --bg-dot-size: 20px;
+  --bg-halo: radial-gradient(ellipse 900px 480px at 50% -60px, rgba(47, 111, 237, .055) 0%, transparent 70%);
+  --card-top-hl: inset 0 1px 0 rgba(255, 255, 255, .72);
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+  --ease-out-soft: cubic-bezier(.25, .46, .45, .94);
+  --ease-in-out-sm: cubic-bezier(.4, 0, .2, 1);
 }
 
 @media (max-width: 720px) {
@@ -126,4 +135,9 @@
   --inner-hl-color: rgba(255, 255, 255, .03);
   --shadow-color: rgba(0, 0, 0, .3);
   --shadow-color-2: rgba(0, 0, 0, .5);
+
+  /* 背景质感（W1 §1.1 暗色） */
+  --bg-dot-color: rgba(242, 240, 236, .045);
+  --bg-halo: radial-gradient(ellipse 900px 480px at 50% -60px, rgba(91, 141, 245, .07) 0%, transparent 70%);
+  --card-top-hl: inset 0 1px 0 rgba(255, 255, 255, .035);
 }
