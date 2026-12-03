@@ -44,6 +44,11 @@
 | 章节 / 电路 / 面板 | 全在入口 | 各自 chunk（单章 3–18 kB） |
 | WebLLM | — | 独立懒加载 chunk `lib-*.js` 6.1 MB（gzip 2.2 MB），只在点「加载内置小模型」时下载 |
 
+## 三之补充：环境变化
+
+- `node_modules` 不再是软链到 `../ate-review-v3/node_modules`，改成 v4 自己的真实副本（`@mlc-ai/web-llm` 装进来不会污染 v3）；换机器仍需 `npm install`。
+- 新增脚本：`npm run test:tutor`（引擎回归）、`prebuild` 自动同步 `public/tutor/src`。
+
 ## 四、已知限制 / 待办
 
 1. **浏览器 AI 在国内的网络风险**：模型权重从 HuggingFace CDN 拉，中国大陆可能连不上；页面已有「加载失败」提示，但没做国内镜像。要不要换镜像或改 CDN 由老大定。
