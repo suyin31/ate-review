@@ -84,7 +84,7 @@ npx tsc -b --noEmit && npm run build  # 0 报错
 
 ## 六、还没做的 / 待老大定
 
-1. **没有 push、没有部署**：线上 `https://suyin31.github.io/ate-review/` 仍是旧版。
-2. `V4-NOTES.md` 里那批偏差仍在：Kelvin 实验（灰底折线版）与另外 7 张 AGY 纸色画布风格不统一；`pushpull` 走 iframe，字号不跟 v4 token；手机学习页顶栏没有搜索入口；74LS138 译码器 / T861 vs 8200 两张电路仍缺组件。
+1. **已 push、已部署**（2026-12-03 18:33）：源码 `v4` 分支 `17512f0`，gh-pages 部署提交 `af0984b`，线上 `https://suyin31.github.io/ate-review/` 已更新；Kelvin 的 AGY 画布统一就在这一版里。
+2. `V4-NOTES.md` 里剩下的偏差：`pushpull` 走 iframe，字号不跟 v4 token；手机学习页顶栏没有搜索入口；74LS138 译码器 / T861 vs 8200 两张电路仍缺组件。
 3. 3.6 还剩一段 94 字（手机约 3.6 行），要不要再拆由老大定。
 4. 术语表 `terms.json` 与 `sources/*.json` 未参与润色（本轮只动正文 `.md`），内容与润色前一致。

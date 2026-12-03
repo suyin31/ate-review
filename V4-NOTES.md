@@ -40,7 +40,7 @@ npm run preview -- --host 127.0.0.1
    | `i2c` | 3.2 | `labs/agy/I2cLab.tsx` | 同上 |
    | `onewire` | 3.3 | `labs/agy/OneWireLab.tsx` | 同上 |
    | `pushpull` | 3.4 | `labs/LabFrame.tsx` + `public/labs/push-pull.html` | 本地 AGY 原版单文件 HTML（文件未改） |
-   - AGY 组件取的是 `projects/ate-review-web-k2` 那份（纸色画布 `#EDE8DB` + 钢蓝 `#3D6E8A` + 深色示波器面板），也就是他 12-02 04:19 看过的那版截图；`ate-review-web` 里 11:00 之后的同名文件被改成了「白画布 + Apple 蓝 + 浅色示波器」，不是他认可的样子，没用。
+   - AGY 组件取的是 `projects/ate-review-web-k2` 那份（纸色画布 `#EDE8DB` + 钢蓝 `#3D6E8A` + 深色示波器面板），也就是他 12-02 04:19 看过的那版截图（12-03 Kelvin 也从这份原样复制进来）；`ate-review-web` 里 11:00 之后的同名文件被改成了「白画布 + Apple 蓝 + 浅色示波器」，不是他认可的样子，没用。
    - 适配层只有两处，都在 `labs/agy/labs.css` 顶部：① AGY 的变量名接到 v4 token；② 画布内文字/元件颜色钉在纸色上（暗色主题下 `fill="var(--ink)"` 不会变白）。
    - 画布高度按 v4 列宽放大：`clamp(220px, 40vw, 420px)`（原版固定 220px，在 720/840 宽的列里会挤成一条）。
    - `push-pull.html` 一个字没改：外层用 MutationObserver 把整站亮/暗同步到 iframe 的 `data-theme`，并在暗色下把站点底色填给 iframe（否则浏览器会给透明 iframe 铺白底）；iframe 里切 tab 会重新量高。
@@ -68,7 +68,7 @@ npm run build
 
 ## 已知偏差 / 待老大定
 
-1. **Kelvin 的风格和另外 7 张不统一**：`kelvin` 是 v4 样板里那个灰底折线版（已审过，没动），其余是 AGY 纸色画布 + 深色示波器。要统一只需把 `registry.tsx` 的 `kelvin` 换成 AGY 的 `agy/KelvinLab.tsx`（文件已在参考项目里，未复制进 v4）。
+1. ~~Kelvin 的风格和另外 7 张不统一~~（2026-12-03 已统一并上线）：`kelvin` 换成 `agy/KelvinLab.tsx`（AGY 原版纸色画布 + 钢蓝/赤陶 + 深色示波器，几何/配色/公式一字未改），旧灰底折线版 `labs/KelvinLab.tsx` 与其 `.kl` 样式已删。实拍见 `shots/v4-kelvin-deploy/`。
 2. `pushpull` 仍是 iframe：主题已跟随，但字号/间距不跟 v4 的 token 走。
 3. 没有 `:::lab` 占位的章节（1.3/2.7/2.8/2.11/3.2/3.3）把实验接在正文末尾「动手试试」一节；数据线重洗后若加了占位会以占位为准。
 4. 手机学习页顶栏没有搜索入口（原来就没有，只有 目录/助教/术语）。
