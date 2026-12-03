@@ -1,0 +1,48 @@
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  height: var(--nav-h);
+  background: var(--bg-nav);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-default);
+}
+.nav-inner {
+  height: 100%; max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-pad);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text-primary); }
+.nav-word { font-size: 15px; font-weight: 600; color: var(--text-primary); white-space: nowrap; letter-spacing: -.005em; }
+.nav-sep { width: 1px; height: 14px; background: var(--border-strong); }
+.nav-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.nav-actions { display: flex; align-items: center; gap: 6px; }
+.nav-search {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 14px; margin-right: 8px;
+  border-radius: var(--r-pill); background: var(--bg-sunken); color: var(--text-muted);
+  border: 1px solid transparent;
+  transition: border-color var(--t-hover) var(--ease), background var(--t-hover) var(--ease);
+}
+.nav-search:hover { border-color: var(--border-strong); background: var(--bg-card); }
+.nav-search-text { font-size: 13px; white-space: nowrap; padding-right: 16px; }
+.nav-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--text-secondary); transition: background var(--t-hover) var(--ease), color var(--t-hover) var(--ease); }
+.nav-icon:hover { background: var(--bg-sunken); color: var(--text-primary); }
+
+.nav-tutor {
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; margin-left: 4px;
+  border-radius: var(--r-pill); background: var(--accent-blue-bg); color: var(--accent-blue);
+  font-size: 13px; font-weight: 500;
+  transition: background var(--t-hover) var(--ease), color var(--t-hover) var(--ease);
+}
+.nav-tutor:hover { background: var(--accent-blue); color: #fff; }
+.nav-tutor-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+.menu-list .menu-theme { display: flex; align-items: center; justify-content: space-between; }
+
+@media (max-width: 900px) {
+  .nav-sep, .nav-sub { display: none; }
+}
+@media (max-width: 720px) {
+  .nav-inner { gap: 8px; }
+  .nav-actions { gap: 2px; }
+  .nav-search { width: 36px; padding: 0; justify-content: center; margin-right: 0; color: var(--text-secondary); background: none; }
+  .nav-search-text, .nav-search-kbd { display: none; }
+}

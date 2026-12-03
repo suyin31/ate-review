@@ -1,183 +1,209 @@
 {
   "id": "4.7",
   "title": "MS8000 硬件通路与继电器互斥",
-  "oneLine": "PE与PPMU共用开关二选一，BPMU独占后全断；先钳位再切模式防烧板。",
+  "oneLine": "引脚资源互斥切换，并联须同板相邻且只接主路反馈，切模式先下电。",
   "facts": [
     {
-      "text": "`DCBU64S` 主板跑高速数字，测芯片逻辑与 `ns` 级时序",
+      "text": "数字驱动由向量存储器经时序和驱动器送至芯片，接收则经接收器和时序再比较。",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+    },
+    {
+      "text": "高速数字通道负责驱动与比较，PPMU负责每引脚精密源测，DPS负责供电。",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+    },
+    {
+      "text": "数字测试要求高密度并行和快速激励，模拟测试强调同一通道的多功能切换。",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+    },
+    {
+      "text": "DCBU64S的PE引脚直接连向DUT，DPO16是随数字主板安装的子卡。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "text": "另带 `64` 路 `PPMU`，逐脚测直流与保护二极管",
+      "text": "DPS0~DPS7只用于独立供电，DPS8~DPS15可独立供电或借作BPMU。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "text": "`DPO16` 扣在主板上不占槽，集中供芯片电源",
+      "text": "PE与PPMU共用一个物理继电器，分别对应数字源和模拟源。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "text": "高压通道须配限流参数，防过压过流损毁器件",
+      "text": "接通BPMU会自动断开PE和PPMU，DGS与BPMU同步。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "text": "先认清板卡复用边界，才不会冲突烧板或漏筛坏片",
+      "text": "BPMU借用DPO16高位电源，借用期间对应通道不能同时供电。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "text": "`PE` 与 `PPMU` 同用一物理继电器，模式二选一",
+      "text": "数字通道每8路共用Sense和DGS补偿压降，单通道切换补偿线会引入PE输出阻抗不连续。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "text": "互斥未断即切换，源间冲突会烧毁板卡与芯片",
+      "text": "DPS并联要求同板相邻，最低通道号负责主控。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "text": "先断开冲突继电器再连目标通路，避免带电热切换",
+      "text": "主从Force并联接VCC，Guard并联后悬空，FRTN和DGS均接GND。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "text": "单路供电不足时，需并 `DPS` 测大电流供电特性",
+      "text": "只有主通道Sense接VCC，从通道Sense悬空。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "text": "须同板相邻通道并联，且最低通道号作主控制",
-      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
-    },
-    {
-      "text": "多路 `Sense` 若并联会互相打架，致电压失控烧片",
-      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
-    },
-    {
-      "text": "切模式须先设钳位再下电切，防过流冲烧器件",
+      "text": "DPS电流与电压模式互切前须下电，设好钳位再设模式，随后设电压。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md"
     },
     {
-      "text": "采样测引脚稳态直流量，反映芯片内部压降或漏电",
-      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md"
-    },
-    {
-      "text": "间隔过短未稳即采，会把过渡波动误判成不良",
+      "text": "DPS模式接口声明为void SetMode(dpsMode mode)，PinList为string类型。",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md"
     }
   ],
   "numbers": [
     {
-      "label": "DPO16 无独立槽位，DPS0~7 独立供电；",
-      "value": "`11 V`",
-      "note": "判据：核对 Channel Map 复用归属；BPMU 文档写 -2~+11 V/-2~",
+      "label": "数字板卡密度示例",
+      "value": "128 通道",
+      "note": "用于多引脚并行测试",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+    },
+    {
+      "label": "数字激励切换响应",
+      "value": "ns 级",
+      "note": "数字测试的激励切换要求",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md"
+    },
+    {
+      "label": "数字时钟",
+      "value": "200 Mhz",
+      "note": "DCBU64S板卡规格",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "label": "DCBU V2.0/V2.2 板载 8 路高压驱",
-      "value": "`13 V`",
-      "note": "判据：高压编程波形与电流限制符合器件耐压规格，禁止超出 +13 V/25 mA 能力",
+      "label": "数字数据速率",
+      "value": "266 Mbps",
+      "note": "DCBU64S板卡规格",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     },
     {
-      "label": "调 mtsHdw.PPMU.Pins(PinLi",
-      "value": "`20 ns`",
-      "note": "判据：sampleRate 须按 20 ns 周期倍数整定；手册声明栏 MeasureV",
-      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md"
+      "label": "主板数字通道",
+      "value": "64 个",
+      "note": "DCBU64S同时提供64个每引脚PPMU通道",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "label": "子卡电源通道",
+      "value": "16 路",
+      "note": "DPO16高8路可借作BPMU",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "label": "扩展模拟信号通道",
+      "value": "2 组",
+      "note": "DCBU64S装配DPO16与CTO",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "label": "电源并联上限",
+      "value": "8 个通道",
+      "note": "同板相邻，最低通道号主控",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
     }
   ],
   "tables": [
     {
-      "caption": "DCBU64S 与 DPO16 资源分配",
+      "caption": "引脚继电器状态",
       "columns": [
-        "施加什么",
-        "读什么",
-        "判什么",
-        "不合格的后果"
+        "继电器状态",
+        "接通的资源",
+        "同时被断开/锁定的资源",
+        "原因"
       ],
       "rows": [
         [
-          "`DCBU64`/`DCBU64S` 主板送出 `200 MHz` 时钟或 `266 Mbps` 数字信号（`64` 路 `PE` 直连 `DUT`）",
-          "`64` 路 `PE` 回读逻辑响应，或切 `64` 路每脚 `PPMU` 采直流",
-          "按 `Pin Level` 中 `VDriveHi`/`VDriveLo`、`VCompareHi`/`VCompareLo` 与 `DriverMode`（`Largeswing-HizC...` 后缀【待确认】）判逻辑与直流",
-          "驱动或比较门限错配，导致芯片功能真值表或直流坏片流到客户主板"
+          "rlyPE",
+          "数字源",
+          "PPMU 不通",
+          "与 PPMU 共用同一继电器"
         ],
         [
-          "`DPO16` 无独立槽位，`DPS0~7` 独立供电；`DPS8~15` 供电或每路切 `8` 个数字脚作 `BPMU`（如 `DPS8` 切 `Chn0-7`）",
-          "`DPS8` 还可切至 `CTO` 通道测 `FVMI`/`FIMV`；`DCBU64S` 配子卡扩 `16` 路 `DPS`、`8` 路 `BPMU`、`2` 组模拟",
-          "核对 `Channel Map` 复用归属；`BPMU` 文档写 `-2~+11 V`/`-2~+12.5 V`、`±200 mA`，规格表写 `PMU -2~+10 V`、`±500 mA`【待确认】",
-          "同一路 `DPS8~15` 兼作供电与 `BPMU` 互抢通道，引发电源跌落或通道烧毁"
+          "rlyPPMU",
+          "模拟源",
+          "PE 不通",
+          "与 PE 共用同一继电器"
         ],
         [
-          "`DCBU V2.0`/`V2.2` 板载 `8` 路高压驱动器，最高 `+13 V`/`25 mA`；在 `Pin Level` 设 `Vph`、`Vfph`、`Tpr`、`Iph`",
-          "`Vph`（示例 `5.000000`）、`Vfph`（`6.000000`）、上升时间 `Tpr`（`0.000016`）、限流 `Iph`（`0.000000`）配置",
-          "高压编程波形与电流限制符合器件耐压规格，禁止超出 `+13 V`/`25 mA` 能力",
-          "缺 `Iph` 限流或过压直接击穿高压编程脚，损毁器件与测试卡"
+          "rlyBPMU",
+          "BPMU，DGS 同步闭合",
+          "PE/PPMU 自动断开，对应 DPS 禁作电源",
+          "借用 DPO16 高 8 路"
+        ],
+        [
+          "rlyDisconnect",
+          "无",
+          "该引脚各路全断开",
+          "断开状态"
         ]
       ]
     },
     {
-      "caption": "继电器通路与互斥控制",
+      "caption": "电源并联接线",
       "columns": [
-        "施加什么",
-        "读什么",
-        "判什么",
-        "不合格的后果"
+        "线别",
+        "主控通道（最低号）",
+        "从通道",
+        "接到 DUT 哪里"
       ],
       "rows": [
         [
-          "调 `mtsHdw.Digital.Relays.Pins(PinList).Connect`，`RlyType` 选 `rlyPE`、`rlyPPMU` 或 `rlyDisconnect`",
-          "`Pin Electronics` 开关状态：`rlyPE` 为数字源，`rlyPPMU` 为模拟 `PMU` 源",
-          "`PE` 与 `PPMU` 共用同一物理继电器，功能严格二选一，不可兼得",
-          "误把数字功能当 `PMU` 激励或未切回 `rlyPE`，导致开短路与功能全盘误判"
+          "Force",
+          "在 Pogo Interface 内并联",
+          "与主路并联",
+          "VCC"
         ],
         [
-          "选 `rlyBPMU` 时同步闭合 `DGS`；通过 `mtsHdw.DPS.Pins(PinList).Connect(what)` 与 `HDVI` `Connect`/`Disconnect` 控通断（形参原型【待确认】）",
-          "`Pin`（`BPMU`）、`DGS`、`PE/PPMU` 及所借用 `DPS8~15` 继电器状态",
-          "连 `rlyBPMU` 须确保 `PE/PPMU` 自动断开且原独立 `DPS` 已断开",
-          "`BPMU` 与独立 `DPS` 继电器未互斥断开，造成电源总线冲突烧板"
+          "Guard",
+          "与从路并联",
+          "与主路并联",
+          "悬空"
         ],
         [
-          "大电流直测时 `BPMU` 经矩阵开关切入 `ch0~63`/`ch0~127`，每 `8` 通道共享 `Sense` 与 `DGS` 补偿线",
-          "引脚大电流压降及高速 `PE` 通道切换后的信号质量",
-          "评估线路阻抗压降与高速数字信号完整性（数字通道一般无法 `4` 线制输出）",
-          "忽略单通道切公用 `Sense/DGS` 引入的 `PE` 阻抗不连续，高速测试误判好片为坏片"
-        ]
-      ]
-    },
-    {
-      "caption": "DPS 并联接线与模式切换实操",
-      "columns": [
-        "施加什么",
-        "读什么",
-        "判什么",
-        "不合格的后果"
-      ],
-      "rows": [
-        [
-          "在 `Pin Level` 配电平与上下电顺序、`Channel Map` 配布线；同板相邻 `≤8` 路 `DPS` 并联（最低号为主），经 `Pogo Interface` 接 `DUT`",
-          "`Force` 并联接 `DUT VCC`、`Guard` 并联在 `DUT` 侧悬空、仅主路 `Sense` 接 `VCC`、主从 `FRTN`/`DGS` 接 `DUT GND`",
-          "从通道 `Sense` 必须严格悬空，并联通道须位于同板且编号连续",
-          "双路 `Sense` 并联打架引发闭环振荡，过压烧毁 `DUT` 或在客户板漏放供电隐患"
+          "Sense",
+          "接电源脚",
+          "悬空",
+          "仅主路接 VCC"
         ],
         [
-          "调 `mtsHdw.DPS.Pins(PinList).SetMode(mode)`，选 `dpsModeCurrent`、`dpsModeHighImpedance` 或 `dpsModeVoltage`",
-          "钳位设定、`SetVoltage` 调用顺序与通道上下电状态",
-          "必先设钳位（`FI` 设钳压、`FV` 设钳流）再调 `SetMode`，且在 `SetVoltage` 前调用；严禁不下电直接互切电流与电压模式",
-          "未设钳位导致 `SetMode` 不生效，或带电强切模式引起大电流冲击烧毁芯片与 `DPS`"
+          "FRTN",
+          "接回流地",
+          "接回流地",
+          "GND"
+        ],
+        [
+          "DGS",
+          "接地",
+          "接地",
+          "GND"
         ]
       ]
     }
   ],
-  "code": [],
+  "code": [
+    {
+      "lang": "cpp",
+      "caption": "将信号引脚切到精密源测并示例选择电源电压模式",
+      "text": "// 从 rlyPE 切到 rlyPPMU 时，数字源断开。\nmtsHdw.Digital.Relays.Pins(\"IO_PINS\").Connect(rlyPPMU);\n\n// 电流和电压模式互切前先下电。\n// SetMode 前先设钳位，FV 设钳位电流，FI 设钳位电压。\n// SetMode 在 SetVoltage 之前调用。\nmtsHdw.DPS.Pins(PinList).SetMode(dpsModeVoltage);",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md"
+    }
+  ],
   "pitfalls": [
-    "驱动或比较门限错配，导致芯片功能真值表或直流坏片流到客户主板",
-    "同一路 `DPS8~15` 兼作供电与 `BPMU` 互抢通道，引发电源跌落或通道烧毁",
-    "缺 `Iph` 限流或过压直接击穿高压编程脚，损毁器件与测试卡",
-    "误把数字功能当 `PMU` 激励或未切回 `rlyPE`，导致开短路与功能全盘误判",
-    "`BPMU` 与独立 `DPS` 继电器未互斥断开，造成电源总线冲突烧板",
-    "忽略单通道切公用 `Sense/DGS` 引入的 `PE` 阻抗不连续，高速测试误判好片为坏片"
+    "停在PPMU模式运行功能向量，引脚的数字驱动和比较通路处于断开状态。",
+    "把同一路高位DPS同时分配给电源和BPMU，切到源测就会失去该路供电。",
+    "跨板、隔号或选错主控都不符合并联规则，主从Sense同接会干扰反馈。",
+    "BPMU测大电流须评估线损，切换共用补偿线会影响同组PE输出阻抗。",
+    "漏设钳位会使模式设置不生效，带电互切电流和电压模式有烧板风险。"
   ],
-  "pending": [
-    "按 Pin Level 中 VDriveHi/VDriveLo、VCompareHi/VCompareLo 与 DriverMode（Largeswing-HizC... 后缀【待确认】）判逻辑与直流",
-    "规格表写 PMU -2~+10 V、±500 mA【待确认】",
-    "通过 mtsHdw.DPS.Pins(PinList).Connect(what) 与 HDVI Connect/Disconnect 控通断（形参原型【待确认】）",
-    "手册声明栏 MeasureVoltages/sampleRatse 拼写差异以本地头文件为准【待确认】"
-  ],
+  "pending": [],
   "sources": [
     "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md",
     "10_资料蒸馏/通信协议与测试基础/课件_数字测试机与模拟测试机异同.md",

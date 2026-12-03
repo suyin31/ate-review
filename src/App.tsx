@@ -1,22 +1,28 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
-import DeskPage from './pages/DeskPage.tsx'
-import BlockPage from './pages/BlockPage.tsx'
-import ChapterPage from './pages/ChapterPage.tsx'
-import LabPage from './pages/LabPage.tsx'
-import { SearchProvider } from './app/Panels.tsx'
+import Nav from './app/Nav.tsx'
+import { PanelsProvider } from './components/Panels.tsx'
+import Home from './pages/Home.tsx'
+import Chapter from './pages/Chapter.tsx'
+import Chapters from './pages/Chapters.tsx'
+import Block from './pages/Block.tsx'
+import Lab from './pages/Lab.tsx'
+import LabIndex from './pages/LabIndex.tsx'
 
 export default function App() {
   return (
     <HashRouter>
-      <SearchProvider>
-      <Routes>
-        <Route path="/" element={<DeskPage />} />
-        <Route path="/block/:blockId" element={<BlockPage />} />
-        <Route path="/c/:chapterId" element={<ChapterPage />} />
-        <Route path="/labs/:labId" element={<LabPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      </SearchProvider>
+      <PanelsProvider>
+        <Nav />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/chapters" element={<Chapters />} />
+          <Route path="/c/:chapterId" element={<Chapter />} />
+          <Route path="/block/:blockId" element={<Block />} />
+          <Route path="/labs" element={<LabIndex />} />
+          <Route path="/labs/:labId" element={<Lab />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </PanelsProvider>
     </HashRouter>
   )
 }

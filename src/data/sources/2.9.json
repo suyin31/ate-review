@@ -1,174 +1,182 @@
 {
   "id": "2.9",
   "title": "8200 的软件分层与 PGS",
-  "oneLine": "控编测分层，`PGS` 管条件和判限，逐项核限并验证失效分档。",
+  "oneLine": "控制台管权限，PGS 管限值，核对大小限并先检查再生成工程。",
   "facts": [
     {
-      "text": "控制台 control.exe 是系统控制中心。",
+      "text": "操作界面主要由八个程序或模块组成，另有相关库、配置文件和硬件模块驱动程序。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
     },
     {
-      "text": "Testui.exe 是运行测试的操作界面。",
-      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+      "text": "未指定用户名就打开 Authority Detail 时，设置作用于当前类别的缺省权限。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_02_控制台.md"
     },
     {
-      "text": "PGSEdit.dll 是程序编辑工具。",
-      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+      "text": "先启动 control.exe，授权用户登录后才能使用系统。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_02_控制台.md"
     },
     {
-      "text": "STSCAL.exe 负责校准，StsDebug.exe 用于调试。",
-      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+      "text": "新用户继承权限类别的缺省权限，可在 Authority Detail 逐项设置。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_02_控制台.md"
     },
     {
-      "text": "dataAnalyse.exe 用于数据转换、分析及处理。",
-      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+      "text": "Admin 拥有全部权限，只能改密码，不能删除。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_02_控制台.md"
     },
     {
-      "text": "PGS 的 Function、Param 和 Condition 分别管理函数、参数与条件。",
+      "text": "点 StationA 或 StationB 后，控制台自动调用 testui.exe。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_02_控制台.md"
+    },
+    {
+      "text": "自检通过显示 OK，出错显示 Fall。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_02_控制台.md"
+    },
+    {
+      "text": "勾选自动自检选项后，每次启动控制台登录界面都会自检。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_02_控制台.md"
+    },
+    {
+      "text": "PGS 保存注释、测试定义及单参数和多参数分档信息。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
     },
     {
-      "text": "Function 的排列决定执行顺序和 funcIndex。",
+      "text": "VC 工程通过函数从 PGS 读取条件值、参数大小限和分档信息。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
     },
     {
-      "text": "StsGetParam 以 Param 名称绑定，Symbol 用于显示。",
+      "text": "PGS 按函数、参数、条件组织。双击函数行或参数行的空白处可展开或折叠下属项。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
     },
     {
-      "text": "未配置分档时，系统生成默认 Pass Bin 和 Fail Bin。",
+      "text": "Site Setting 显示工位数定义，Bin Definition 显示分档定义。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
     },
     {
-      "text": "改限值保存后需 Check 和 Update，才能同步运行界面。",
+      "text": "没有任何分档设置时，系统会产生默认的 Pass Bin 和 Fail Bin。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
     },
     {
-      "text": "增删改函数或参数需生成代码并重编 DLL。",
-      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
-    },
-    {
-      "text": "Min 或 Max 留空可能启用宽限值窗，使超差器件通过。",
-      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
-    },
-    {
-      "text": "STSEnableCfgCheck() 用于配置检查。",
-      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
-    },
-    {
-      "text": "Measure() 触发量测，GetMeasResult() 返回读数。",
+      "text": "编辑器可按 PGS 函数定义生成 VC 工程框架。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
     }
   ],
   "numbers": [
     {
-      "label": "演示模式测试次数",
-      "value": "`100` 次",
-      "note": "未插软件狗进入 demo",
+      "label": "操作界面的主要程序或模块数",
+      "value": "8 个",
+      "note": "另有相关库、配置文件和硬件模块驱动程序。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
     },
     {
-      "label": "软硬分档号",
-      "value": "`1~32767`",
-      "note": "SWBin 与 HWBin 的范围",
+      "label": "编辑器主界面区域数",
+      "value": "4 个",
+      "note": "文件属性描述区、函数信息显示区、测试函数定义区和输出窗格。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
     },
     {
-      "label": "默认限值",
-      "value": "`10^-10` 与 `10^10`",
-      "note": "精确符号 `-10^10`【待确认】",
+      "label": "默认工程打开方式",
+      "value": "2 种",
+      "note": "可选 VC6 或 VC2005。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
     },
     {
-      "label": "os_ven 上限",
-      "value": "`-0.2`",
-      "note": "误录 `+0.2` 可放过 `0 V` 短路值",
-      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
-    },
-    {
-      "label": "结果换算系数",
-      "value": "`1`、`1e3`、`1e6`",
-      "note": "按目标单位选取后再上报",
+      "label": "报表打印纸型与方向",
+      "value": "A4 纵向",
+      "note": "报表打印须使用这一纸型和方向。",
       "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
     }
   ],
   "tables": [
     {
-      "caption": "配置修改与生效操作",
+      "caption": "软件分层与职责",
       "columns": [
-        "改动",
-        "生效操作",
-        "漏做的后果"
+        "层",
+        "模块",
+        "管什么",
+        "漏管的后果"
       ],
       "rows": [
         [
-          "限值、单位或条件",
-          "保存后 Check 和 Update",
-          "运行仍用旧限值"
+          "入口与权限",
+          "control.exe",
+          "登录、权限、测试界面、调度和维护调用",
+          "未授权的人也可能改参数"
         ],
         [
-          "函数或参数",
-          "关 TestUI 后生成代码并重编 DLL",
-          "运行可能加载旧 DLL"
+          "测试操作",
+          "Testui.exe",
+          "由控制台从 StationA 或 StationB 调起",
+          "无法从入口进入测试界面"
+        ],
+        [
+          "数据中心",
+          "PGSEdit.dll 编辑 PGS",
+          "函数、参数、条件、大小限、分档和工位数",
+          "工程可能读到未核对的配置"
+        ],
+        [
+          "测试代码",
+          "Generate Code 生成的 VC 工程",
+          "从 PGS 读取条件和大小限",
+          "写死的限值与配置脱节"
+        ],
+        [
+          "数据保存与分析",
+          "datalog.dll、dataAnalyse.exe",
+          "保存数据、转换分析及处理",
+          "测试数据无法按相应模块保存或处理"
+        ],
+        [
+          "维护工具",
+          "check.dll、STSCAL.exe、StsDebug.exe",
+          "分别负责自检、校准和调试",
+          "缺少对应维护入口"
         ]
       ]
     },
     {
-      "caption": "放行前核对",
+      "caption": "编辑器四区与菜单",
       "columns": [
-        "核对项",
-        "应见结果",
-        "漏查后果"
+        "区域",
+        "放什么",
+        "相关菜单"
       ],
       "rows": [
         [
-          "Min、Max 和极性",
-          "与量产规格一致",
-          "默认宽窗或反号造成漏判"
+          "文件属性描述区",
+          "适配器、器件等注释和文件属性",
+          "Add Row、Insert Row、Delete Row、Change Dll Name"
         ],
         [
-          "TestUI 各工位参数行",
-          "参测项目有实测值",
-          "参数漏测或结果缺失"
+          "函数信息显示区",
+          "函数信息",
+          "Function TreeList"
         ],
         [
-          "BinOutDut",
-          "超限结果进入预期失效档",
-          "不良器件误分为良品"
+          "测试函数定义区",
+          "函数、参数和条件",
+          "Create、Insert、Cut、Copy、Paste、Load Function"
+        ],
+        [
+          "输出窗格",
+          "数据有效性检查结果",
+          "Output、Check"
         ]
       ]
     }
   ],
-  "code": [
-    {
-      "lang": "cpp",
-      "caption": "按参数名查找并上报实测值的调用摘录",
-      "text": "StsGetParam(funcIndex, \"ParamName\") // 用 Param 名称查找绑定\nSetTestResult(site, 0, val) // 上报该工位的实测值",
-      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
-    },
-    {
-      "lang": "cpp",
-      "caption": "读取当前条件与判限配置的调用摘录",
-      "text": "GetConditionCurSelDouble() // 读当前条件\nGetMinLimit() // 查下限\nGetMaxLimit() // 查上限",
-      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
-    }
-  ],
+  "code": [],
   "pitfalls": [
-    "混用 Param 与 Symbol 会使参数绑定失败。",
-    "漏核换算系数可把微安漏电报成 0。",
-    "Check 后漏点 Update，运行可能沿用旧限值。",
-    "漏选参测或工位，参数行可能空白。",
-    "Overwrite 可能覆盖手写代码。"
+    "把大小限写死在 VC 代码里，改 PGS 后该段代码仍用旧值。",
+    "把能出分档结果当成配置齐全，漏看系统生成的默认档。",
+    "关闭高级条件或隐藏条件的显示，核对时容易漏掉相关条件。",
+    "跳过 Check 就生成工程，错过在输出窗格发现问题的机会。",
+    "关闭开机自检又跳过手动自检，可能直接使用自检出错的模块。"
   ],
-  "pending": [
-    "PAT 方向【待确认】",
-    "默认限值的精确符号 -10^10【待确认】",
-    "跨函数的 Param 重名规则【待确认】",
-    "TestUI 空白官方判据【待确认】"
-  ],
+  "pending": [],
   "sources": [
     "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md",
     "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md",
-    "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    "10_资料蒸馏/STS8200标准参考库/03_软件_02_控制台.md"
   ]
 }

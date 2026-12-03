@@ -1,79 +1,58 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import blocks from '../data/blocks.json'
-import terms from '../data/terms.json'
-import { markLast } from '../lib/study.ts'
-import Sheet from './Sheet.tsx'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import termsJson from '../data/terms.json'
+import { CloseIcon, useIsMobile } from './Panels.tsx'
 
-type Props = { open: boolean, onClose: () => void, initial?: string }
-type Term = (typeof terms)[number]
+type Term = (typeof termsJson)[number]
+const terms: Term[] = termsJson
+const norm = (s: string) => s.normalize('NFKC').toLowerCase()
 
-const norm = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
-const blockOf = new Map<string, string>()
-for (const b of blocks) for (const c of b.chapters) blockOf.set(c.id, b.id)
+export default function TermsSheet({ onClose }: { onClose: () => void }) {
+  const mobile = useIsMobile()
+  const [query, setQuery] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
 
-function matches(t: Term, q: string) {
-  if (!q) return true
-  return [t.term, t.en, t.zh, ...(t.aliases as string[])].some(s => norm(s ?? '').includes(q))
-}
-
-export default function TermsSheet({ open, onClose, initial }: Props) {
-  const navigate = useNavigate()
-  const [q, setQ] = useState('')
-  const [expanded, setExpanded] = useState<string | null>(null)
-
+  useEffect(() => { if (!mobile) inputRef.current?.focus() }, [mobile])
   useEffect(() => {
-    if (!open) return
-    setQ(initial ?? '')
-    const hit = initial ? terms.find(t => norm(t.term) === norm(initial)) : undefined
-    setExpanded(hit ? hit.term : null)
-  }, [open, initial])
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
-  const groups = useMemo(() => {
-    const nq = norm(q)
-    return blocks.map(b => ({
-      block: b,
-      items: terms.filter(t => blockOf.get(t.chapter) === b.id && matches(t, nq)),
-    })).filter(g => g.items.length)
-  }, [q])
-
-  const goChapter = (id: string) => {
-    markLast(id)
-    navigate('/c/' + id)
-    onClose()
-  }
+  const list = useMemo(() => {
+    const q = norm(query.trim())
+    if (!q) return terms
+    return terms.filter(t => [t.term, t.en, t.zh, t.def, ...t.aliases].some(s => norm(s).includes(q)))
+  }, [query])
 
   return (
-    <Sheet open={open} onClose={onClose} title="名词速查" aside={`${terms.length} 条`}>
-      <div className="terms-search">
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="搜中文、英文或缩写" aria-label="搜索名词" spellCheck={false} />
-      </div>
-      {groups.length === 0 && <p className="terms-empty">没有找到，换个词试试</p>}
-      {groups.map(g => (
-        <section key={g.block.id} className="terms-group">
-          <h3 className="terms-group-head">第 {g.block.num} 部分 · {g.block.title.replace(/与.*$/, '')}</h3>
-          <ul>
-            {g.items.map(t => {
-              const on = expanded === t.term
-              return (
-                <li key={t.term} className={'terms-row' + (on ? ' is-open' : '')}>
-                  <button type="button" className="terms-row-head" aria-expanded={on}
-                    onClick={() => setExpanded(on ? null : t.term)}>
-                    <span className="terms-term">{t.term}</span>
-                    <span className="terms-zh">{t.zh}</span>
-                  </button>
-                  {on && (
-                    <div className="terms-def">
-                      <p>{t.def}</p>
-                      <button type="button" className="terms-link" onClick={() => goChapter(t.chapter)}>出现在 {t.chapter} ›</button>
-                    </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ))}
-    </Sheet>
+    <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
+      <aside className={`sheet terms-sheet ${mobile ? 'sheet-bottom' : 'sheet-right'}`} role="dialog" aria-modal="true" aria-label="术语速查">
+        <div className="sheet-head">
+          <h2>术语速查</h2>
+          <button className="sheet-close" onClick={onClose} aria-label="关闭"><CloseIcon /></button>
+        </div>
+        <input
+          ref={inputRef}
+          className="sheet-search"
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+          placeholder={`搜索 ${terms.length} 个术语`}
+          aria-label="搜索术语"
+        />
+        <div className="sheet-body">
+          {list.length === 0 && <p className="term-empty">没有匹配的术语</p>}
+          {list.map(t => (
+            <div className="term" key={t.term + t.chapter}>
+              <div className="term-head">
+                <span className="term-name">{t.term}</span>
+                {t.zh && t.zh !== t.term && <span className="term-zh">{t.zh}</span>}
+                {t.en && t.en !== t.term && <span className="term-zh">{t.en}</span>}
+              </div>
+              <p className="term-def">{t.def}</p>
+            </div>
+          ))}
+        </div>
+      </aside>
+    </div>
   )
 }

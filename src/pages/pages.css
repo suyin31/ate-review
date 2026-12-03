@@ -1,0 +1,30 @@
+/* 模块页 / 实验室页 */
+.sub-page { padding-top: 56px; padding-bottom: 72px; max-width: 880px; }
+.sub-title { margin-top: 12px; font-size: var(--fs-h1); line-height: 1.3; }
+.sub-desc { margin-top: 10px; font-size: 15px; line-height: 1.8; color: var(--text-secondary); }
+
+.blk-meta { margin-top: 24px; display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); }
+.blk-bar { margin-top: 10px; }
+.blk-list { list-style: none; margin: 32px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.blk-ch { display: flex; align-items: flex-start; gap: 16px; padding: 18px 20px; }
+.blk-num { flex: 0 0 40px; font-size: 13px; font-weight: 600; line-height: 1.6; color: var(--accent-blue); }
+.blk-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.blk-title { font-size: 15.5px; font-weight: 600; line-height: 1.5; color: var(--text-primary); }
+.blk-q { font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.blk-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 12.5px; color: var(--text-muted); }
+.blk-state { padding: 1px 8px; border-radius: var(--r-pill); background: var(--bg-sunken); color: var(--text-muted); }
+.blk-state.is-done { background: var(--ok-bg); color: var(--ok); }
+
+.lab-box { margin-top: 28px; padding: 20px; background: var(--bg-card); border: 1px solid var(--border-default); border-radius: 18px; }
+/* 实验组件自带内边距时不要在卡片上再垫一层 */
+.lab-box.has-lab { padding: 0; overflow: hidden; }
+.lab-iframe { display: block; width: 100%; border: 0; background: transparent; }
+.lab-empty { padding: 48px 0; text-align: center; font-size: 14px; color: var(--text-muted); }
+
+@media (max-width: 720px) {
+  .sub-page { padding-top: 32px; }
+  .blk-ch { flex-wrap: wrap; gap: 6px 12px; padding: 16px; }
+  .blk-num { flex-basis: auto; }
+  .blk-body { flex-basis: 100%; order: 3; }
+  .blk-side { margin-left: auto; flex-direction: row; align-items: center; gap: 10px; }
+}

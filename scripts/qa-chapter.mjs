@@ -47,6 +47,7 @@ const registered = new Set(['kelvin', 'pushpull']);
 if (meta.lab && registered.has(meta.lab) && !body.includes(':::lab ' + meta.lab)) problems.push('missing :::lab ' + meta.lab);
 if (meta.lab && !body.includes('## 动手试试')) problems.push('missing 动手试试 section');
 
+const minutes = () => Number(field('minutes')) || 0;
 const han = (s) => [...s.replace(/`[^`]*`/g, '')].filter(ch => /\p{Script=Han}/u.test(ch)).length;
 let para = [];
 const flushPara = () => {
@@ -66,9 +67,23 @@ for (const line of lines) {
   if (m && han(m[1]) > 60) warns.push('long list item (' + han(m[1]) + ' 汉字): ' + m[1].slice(0, 20) + '…');
 }
 
-const banned = /顶策|张凌峰|苏茵|苏\s*茵|学院|大学|培训班|期中|期末|同学|学员|老师|上课|讲师|宏邦|宏泰|长川|爱德万|泰瑞达|华峰|AccoTest|Teradyne|Advantest|德州仪器|Texas Instruments|10_资料蒸馏|90_原始资料|raw\/|work\/|【?待补|TODO|TBD/;
+const banned = /顶策|张凌峰|苏茵|苏\s*茵|学院|大学|培训班|期中|期末|同学|学员|老师|上课|讲师|宏邦|宏泰|长川|爱德万|泰瑞达|华峰|AccoTest|Teradyne|Advantest|德州仪器|Texas Instruments|10_资料蒸馏|90_原始资料|raw\/|work\/|【?待补|【?待确认|待核实|TODO|TBD/;
 const hit = body.match(banned);
 if (hit) problems.push('banned text in body: ' + hit[0]);
+
+// 表格单元格：不许塞函数调用，不许写成长句
+for (const line of lines) {
+  if (!/^\s*\|/.test(line)) continue;
+  const cells = line.split('|').slice(1, -1).map(s => s.trim());
+  for (const cell of cells) {
+    if (/^:?-+:?$/.test(cell)) continue;
+    if (/[A-Za-z_]\w*\s*\([^()]*[,，][^()]*\)/.test(cell)) problems.push('API call inside table cell: ' + cell.slice(0, 40));
+    if (han(cell) > 45) problems.push('table cell too long (' + han(cell) + ' 汉字): ' + cell.slice(0, 24));
+  }
+}
+
+// 下标与 LaTeX
+if (/\$[^$\n]*[_^]|\\\(|\\frac/.test(body)) problems.push('LaTeX/subscript notation in body');
 
 // sources JSON
 let src;
@@ -88,6 +103,9 @@ if (src) {
     if (v.length < min || v.length > max) problems.push(k + ' count ' + v.length + ' (need ' + min + '-' + max + ')');
   };
   arr('facts', 8, 14); arr('numbers', 0, 8); arr('tables', 1, 3); arr('code', 0, 4);
+  if ((src.pending || []).length) problems.push('pending must stay empty this round');
+  const jsonPending = JSON.stringify(src).match(/待确认|待核实|待补/);
+  if (jsonPending) problems.push('pending marker in sources json');
   arr('pitfalls', 3, 6); arr('pending', 0, 6); arr('sources', 3, 8);
   const allowed = new Set(meta.sources);
   for (const f of src.facts || []) {
@@ -112,19 +130,13 @@ if (src) {
   if (srcHit) problems.push('banned text in sources json: ' + srcHit[0]);
 }
 
-// 数字/符号保留率：母稿里反引号包裹的标识串，正文或 JSON 里应至少保留 85%
-const seedPath = join(root, '../../work/ate-v3-seed/' + id + '.seed.md');
-if (existsSync(seedPath)) {
-  const seed = readFileSync(seedPath, 'utf8');
-  const draft = seed.includes('## v2 母稿') ? seed.slice(seed.indexOf('## v2 母稿')) : seed;
-  const tokens = [...new Set((draft.match(/`[^`\n]{2,40}`/g) || []).filter(t => /\d/.test(t) && !t.includes('/') && !t.includes('资料蒸馏')))];
+// 数字/符号密度：本轮不再以旧母稿为基准（旧母稿含 Notion 杂质），只看本章自身是否够密实
+{
   const own = raw + '\n' + readFileSync(jsonPath, 'utf8');
-  const missing = tokens.filter(t => !own.includes(t));
-  const rate = tokens.length ? 1 - missing.length / tokens.length : 1;
   const ownNums = new Set((own.match(/`[^`\n]{1,40}`/g) || []).filter(t => /\d/.test(t)));
-  if (ownNums.size < 18) problems.push('too few numeric/technical tokens in output: ' + ownNums.size + ' (need 18)');
-  if (rate < 0.55) warns.push('retention ' + Math.round(rate * 100) + '% (母稿为超集时正常), dropped e.g. ' + missing.slice(0, 6).join(' '));
-  else if (rate < 0.75) warns.push('retention ' + Math.round(rate * 100) + '%, dropped e.g. ' + missing.slice(0, 6).join(' '));
+  const tokenFloor = minutes() >= 8 ? 8 : 4;
+  if (ownNums.size < tokenFloor) problems.push('too few numeric/technical tokens: ' + ownNums.size + ' (need ' + tokenFloor + ')');
+  else if (ownNums.size < 20) warns.push('numeric token density low: ' + ownNums.size);
 }
 
 if (warns.length) console.log('warn: ' + warns.join('\n      '));

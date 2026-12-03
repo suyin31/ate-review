@@ -1,0 +1,90 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import SearchOverlay from './SearchOverlay.tsx'
+import TermsSheet from './TermsSheet.tsx'
+import TutorSheet from './TutorSheet.tsx'
+
+type Panel = 'search' | 'terms' | 'tutor' | null
+type PanelsApi = { openSearch: () => void, openTerms: () => void, openTutor: () => void, close: () => void }
+
+const PanelsContext = createContext<PanelsApi | null>(null)
+
+export function usePanels(): PanelsApi {
+  const api = useContext(PanelsContext)
+  if (!api) throw new Error('usePanels 必须在 PanelsProvider 内使用')
+  return api
+}
+
+function isTyping(target: EventTarget | null) {
+  const el = target as HTMLElement | null
+  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)
+}
+
+export function PanelsProvider({ children }: { children: ReactNode }) {
+  const [panel, setPanel] = useState<Panel>(null)
+  const openSearch = useCallback(() => setPanel('search'), [])
+  const openTerms = useCallback(() => setPanel('terms'), [])
+  const openTutor = useCallback(() => setPanel('tutor'), [])
+  const close = useCallback(() => setPanel(null), [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPanel(p => (p === 'search' ? null : 'search'))
+      } else if (e.key === '/' && !isTyping(e.target) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault()
+        setPanel('search')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // 面板打开时锁定页面滚动
+  useEffect(() => {
+    if (!panel) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [panel])
+
+  const api = useMemo(() => ({ openSearch, openTerms, openTutor, close }), [openSearch, openTerms, openTutor, close])
+
+  return (
+    <PanelsContext.Provider value={api}>
+      {children}
+      {panel === 'search' && <SearchOverlay onClose={close} />}
+      {panel === 'terms' && <TermsSheet onClose={close} />}
+      {panel === 'tutor' && <TutorSheet onClose={close} />}
+    </PanelsContext.Provider>
+  )
+}
+
+/** 小屏判断（≤720px），用于切换抽屉方向。 */
+export function useIsMobile(query = '(max-width: 720px)') {
+  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const on = () => setMobile(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [query])
+  return mobile
+}
+
+export function SearchIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="7" cy="7" r="5" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function CloseIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  )
+}

@@ -3,8 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1B1A18" />
-    <title>ATE 复习台</title>
+    <meta name="theme-color" content="#F5F4F1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)" />
+    <script>
+      try {
+        var t = localStorage.getItem('ate.v4.theme')
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+    <title>ATE Lab · 芯片测试学习平台</title>
+    <meta name="description" content="面向学员与培训机构的 ATE 芯片测试交互学习平台：5 个模块 44 章，从芯片原理到机台实现。" />
   </head>
   <body>
     <div id="root"></div>

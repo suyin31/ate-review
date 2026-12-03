@@ -1,0 +1,60 @@
+/* AI 助教面板：暖米白 + 工程蓝，和术语/搜索面板同一套壳 */
+.tutor-sheet { width: min(460px, 100vw); }
+.tutor-sheet.sheet-bottom { height: 90dvh; width: 100%; }
+
+.tutor-head-actions { display: flex; align-items: center; gap: 2px; }
+.tutor-head-btn {
+  padding: 5px 10px; border-radius: 8px; font-size: 12.5px; color: var(--text-secondary);
+  transition: background var(--t-hover) var(--ease), color var(--t-hover) var(--ease);
+}
+.tutor-head-btn:hover { background: var(--bg-sunken); color: var(--text-primary); }
+.tutor-head-btn:disabled { color: var(--border-strong); cursor: default; background: none; }
+
+.tutor-form { display: flex; flex-direction: column; gap: 14px; padding: 4px 24px 24px; overflow-y: auto; }
+.tutor-intro { font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
+.tutor-form label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.tutor-form input {
+  height: 38px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--r-md);
+  background: var(--bg-card); font-size: 13.5px; color: var(--text-primary); outline: none;
+  transition: border-color var(--t-hover) var(--ease), box-shadow var(--t-hover) var(--ease);
+}
+.tutor-form input:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--accent-blue-bg); }
+.tutor-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.tutor-btn-sm { height: 36px; padding: 0 18px; font-size: 13.5px; }
+.tutor-btn-sm:disabled { opacity: .45; cursor: default; }
+.tutor-note { font-size: 12px; color: var(--text-muted); }
+
+.tutor-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 8px 20px 16px; }
+.tutor-empty { margin: auto; text-align: center; font-size: 13px; color: var(--text-muted); }
+.tutor-empty-hint { margin-top: 6px; font-size: 12.5px; color: var(--border-strong); }
+.tutor-msg {
+  max-width: 86%; padding: 10px 14px; border-radius: 14px;
+  font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.tutor-user { align-self: flex-end; background: var(--accent-blue); color: #fff; border-bottom-right-radius: 5px; }
+.tutor-assistant { align-self: flex-start; background: var(--bg-sunken); color: var(--text-primary); border-bottom-left-radius: 5px; }
+.tutor-assistant.is-error { background: var(--warn-bg); color: var(--danger); }
+.tutor-typing { display: inline-flex; gap: 4px; padding: 14px; }
+.tutor-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); animation: tutor-dot 1s infinite ease-in-out; }
+.tutor-typing i:nth-child(2) { animation-delay: .15s; }
+.tutor-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes tutor-dot { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+
+.tutor-compose { position: relative; flex: none; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border-default); }
+.tutor-compose textarea {
+  display: block; width: 100%; min-height: 64px; max-height: 160px; padding: 11px 48px 11px 14px;
+  border: 1px solid var(--border-default); border-radius: 14px; background: var(--bg-page);
+  font: inherit; font-size: 14px; line-height: 1.6; color: var(--text-primary); resize: none; outline: none;
+  transition: border-color var(--t-hover) var(--ease), background var(--t-hover) var(--ease);
+}
+.tutor-compose textarea:focus { border-color: var(--accent-blue); background: var(--bg-card); }
+.tutor-send {
+  position: absolute; right: 30px; bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--accent-blue); color: #fff;
+  transition: background var(--t-hover) var(--ease), opacity var(--t-hover) var(--ease);
+}
+.tutor-send:hover { background: var(--accent-blue-hover); }
+.tutor-send:disabled { background: var(--border-strong); cursor: default; }
+
+@media (prefers-reduced-motion: reduce) { .tutor-typing i { animation: none; opacity: .6; } }

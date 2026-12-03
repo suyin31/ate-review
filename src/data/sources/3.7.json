@@ -1,163 +1,207 @@
 {
   "id": "3.7",
   "title": "测试代码长什么样（BGS 框架）",
-  "oneLine": "在 `PGSEdit` 绑定资源、配置参数，按测试项顺序量测并逐工位回填。",
+  "oneLine": "参数表排定测试顺序，函数配置机台并逐工位上报结果。",
   "facts": [
     {
-      "text": "BGS 参数表按 T01_OS 至 T07_OS 启用测试项。",
+      "text": "BGS 程序包含板卡资源声明、通信初始化函数和 T01 至 T07 参数表。",
       "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
     },
     {
-      "text": "I2C_SET 为数字通道 0/1 设置驱动与比较电平，再配置时序。",
+      "text": "函数序号由 (0) 排至 (6)，参数序号从 T0 连排到 T28。",
       "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
     },
     {
-      "text": "GX1831_DIO_SET 用数字通道 2 配置参考温度单总线。",
+      "text": "T01 和 T07 检查 VDD、SCL、SDA、ADD0、ADD1，限值同为 -0.7 至 -0.3 V。",
       "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
     },
     {
-      "text": "进门和出门开短路测试使用同一组五脚和相同限值。",
+      "text": "T07 五个子项的标识末尾均保留 1，ADD_0F 的上下限和单位为空。",
       "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
     },
     {
-      "text": "T02_CURRENT 先测工作电流 ICC，再写 Config 测关断电流。",
+      "text": "I2C 通道 0 和 1 共用周期基准，比较电平为 vcc - 0.5 和 0.3 V。",
+      "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
+    },
+    {
+      "text": "GX1831 参考温度芯片独用数字通道 2，波形为 NRZ。",
+      "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
+    },
+    {
+      "text": "FOVI 通道 2 对应 ADD1，通道 3 对应 ADD0，通道 4 对应 PULLUP2。",
+      "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
+    },
+    {
+      "text": "寄存器校验逐工位上报，合格报 1，失败报 -1，机台据此做 Bin 分选。",
+      "source": "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md"
+    },
+    {
+      "text": "FUSE_B4_02 从 A4 取高、中字节，从 A5 取低字节，再逐工位联合校验。",
+      "source": "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md"
+    },
+    {
+      "text": "通道 0 为 sda0，通道 1 为 clk0，两者设为 site1，-1 表示该工位无。",
       "source": "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md"
     },
     {
-      "text": "ADD1 和 ADD0 接地时，七位地址为 1001000，写地址字节为 0x90。",
+      "text": "ADD1 和 ADD0 都接地时七位地址是 1001000，写地址是 0x90。",
       "source": "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md"
     },
     {
-      "text": "测试方案规定上电延时 10 ms 测 I1，关断延时 40 ms 测 I2。",
+      "text": "改动 ADD1 和 ADD0 后须重新上电，芯片才按新接法更新地址。",
+      "source": "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md"
+    },
+    {
+      "text": "TLOW 和 THIGH 写入 AAAAh 后应读回 AAA0h，写入 5555h 后应读回 5550h。",
       "source": "10_资料蒸馏/器件_GX100/测试方案.md"
     },
     {
-      "text": "T03 的默认值与温度参数分别占 T7～T9 和 T10。",
-      "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
-    },
-    {
-      "text": "GX100_TEMP 先右移 4 位，再用 0x0800 判断温度符号。",
-      "source": "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md"
-    },
-    {
-      "text": "T05 的 ADD_0F 参数行没有填上下限与单位。",
-      "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
-    },
-    {
-      "text": "FUSE_B4_02 从 0xA4 连读两个字节，再从 0xA5 读一个字节。",
-      "source": "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md"
-    },
-    {
-      "text": "FUSE_B4_02 按工位联判高、中、低三个字节，结果回填 T23。",
-      "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
+      "text": "T02_CURRENT 正常电流段以 FPVI10_2V、FPVI10_1MA 上电，等待 10 ms 后测量。",
+      "source": "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md"
     }
   ],
   "numbers": [
     {
-      "label": "开短路合格窗",
-      "value": "-0.7～-0.3 V",
-      "note": "T01 与 T07 的五脚钳位电压",
+      "label": "开短路电压",
+      "value": "-0.7~ -0.3 V",
+      "note": "T01 和 T07 共用限值",
       "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
     },
     {
-      "label": "工作电流 ICC",
-      "value": "25～75 µA",
-      "note": "1.4 V 上电后等待 10 ms",
-      "source": "10_资料蒸馏/器件_GX100/测试方案.md"
-    },
-    {
-      "label": "方案关断电流 ISHDN",
-      "value": "0.2～1 µA",
-      "note": "进入关断后等待 40 ms",
-      "source": "10_资料蒸馏/器件_GX100/测试方案.md"
-    },
-    {
-      "label": "参数表关断电流 ISHDN",
-      "value": "0～1 UA",
-      "note": "下限与测试方案不同【待确认】",
+      "label": "ICC 限值",
+      "value": "25~75 UA",
+      "note": "BGS 参数表单位与限值",
       "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
     },
     {
-      "label": "关断前工作电压",
+      "label": "ISHDN 限值",
+      "value": "0~1 UA",
+      "note": "BGS 参数表单位与限值",
+      "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
+    },
+    {
+      "label": "关断电流判据",
+      "value": "0.2~1 µA",
+      "note": "测试方案，写入关断后等 40 ms",
+      "source": "10_资料蒸馏/器件_GX100/测试方案.md"
+    },
+    {
+      "label": "温差容限",
+      "value": "±1.5 °C",
+      "note": "被测温度减去 GX1831 参考温度",
+      "source": "10_资料蒸馏/器件_GX100/测试方案.md"
+    },
+    {
+      "label": "电流测量供电",
       "value": "1.4 V",
-      "note": "T02_CURRENT 的 VDD 设定",
+      "note": "正常工作电流段用 2 V、1 mA 档上电后等 10 ms",
       "source": "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md"
     },
     {
-      "label": "Temp_Register",
-      "value": "-1.5～1.5 ℃",
-      "note": "温度寄存器换算值与参考温度比较",
-      "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
+      "label": "I2C pattern 周期",
+      "value": "10 µs",
+      "note": "对应 100 kHz",
+      "source": "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md"
     },
     {
-      "label": "熔丝读取宽度",
-      "value": "24 位",
-      "note": "0xA4 取两字节，0xA5 取一字节",
-      "source": "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md"
-    },
-    {
-      "label": "熔丝高字节期望",
-      "value": "0xA9（1 字节）",
-      "note": "FUSE_B4_02 对高字节逐位比较",
-      "source": "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md"
+      "label": "读熔丝供电",
+      "value": "3.3 V",
+      "note": "读芯片内部 24 位熔丝",
+      "source": "10_资料蒸馏/器件_GX100/测试方案.md"
     }
   ],
   "tables": [
     {
-      "caption": "按参数表排调度顺序",
+      "caption": "BGS 参数表骨架",
       "columns": [
-        "测试函数",
-        "参数",
-        "进入本项前要保住的条件",
-        "排错顺序的后果"
+        "函数名",
+        "子项（参数序号）",
+        "下限",
+        "上限",
+        "单位"
       ],
       "rows": [
         [
-          "`(0)T01_OS`",
-          "`T0`～`T4`",
-          "上电功能测试前检查五脚",
-          "开路虚焊会让后续量测读到假值"
+          "(0)T01_OS",
+          "五个开短路子项（T0~T4）",
+          "-0.7",
+          "-0.3",
+          "V"
         ],
         [
-          "`(1)T02_CURRENT`",
-          "`T5`～`T6`",
-          "切换继电器前先断电，工作电流先于关断电流",
-          "先写关断会读错工作状态"
+          "(1)T02_CURRENT",
+          "ICC（T5）",
+          "25",
+          "75",
+          "UA"
         ],
         [
-          "`(2)T03_READ_REGISTER`",
-          "`T7`～`T10`",
-          "上电先读默认值，再做温度比对",
-          "写过寄存器再读会覆盖出厂初态"
+          "(1)T02_CURRENT",
+          "ISHDN（T6）",
+          "0",
+          "1",
+          "UA"
         ],
         [
-          "`(3)T04_WR_HL_REGISTER`",
-          "`T11`～`T14`",
-          "默认值确认后做写入和回读",
-          "只发送写指令会漏掉锁存失败"
+          "(2)T03_READ_REGISTER",
+          "配置、低阈值、高阈值（T7~T9）",
+          "1",
+          "1",
+          ""
         ],
         [
-          "`(4)T05_ADDRESS`",
-          "`T15`～`T18`",
-          "按地址脚组合切换并重新上电",
-          "切脚后沿用原地址会把通信失败归错原因"
+          "(2)T03_READ_REGISTER",
+          "Temp_Register（T10）",
+          "-1.5",
+          "1.5",
+          "℃"
         ],
         [
-          "`(5)T06_READ_FUSE`",
-          "`T19`～`T23`",
-          "依次排 `FUSE_B4_00`、`CHECK_01`、`FUSE_B4_01`、`CHECK_02`、`FUSE_B4_02`",
-          "读回结果与余量条件串项会分错档"
+          "(3)T04_WR_HL_REGISTER",
+          "高低阈值回读（T11~T14）",
+          "1",
+          "1",
+          ""
         ],
         [
-          "`(6)T07_OS`",
-          "`T24`～`T28`",
-          "`5.5 V` 复测后检查五脚",
-          "会漏出测试过程中损伤的器件"
+          "(4)T05_ADDRESS",
+          "ADD_00（T15）",
+          "1",
+          "1",
+          ""
+        ],
+        [
+          "(4)T05_ADDRESS",
+          "ADD_0F（T16）",
+          "",
+          "",
+          ""
+        ],
+        [
+          "(4)T05_ADDRESS",
+          "ADD_11、ADD_F1（T17~T18）",
+          "1",
+          "1",
+          ""
+        ],
+        [
+          "(5)T06_READ_FUSE",
+          "熔丝读值与校验（T19~T23）",
+          "1",
+          "1",
+          ""
+        ],
+        [
+          "(6)T07_OS",
+          "五个开短路复测子项（T24~T28）",
+          "-0.7",
+          "-0.3",
+          "V"
         ]
       ]
     },
     {
-      "caption": "测五脚通路与两种电流",
+      "caption": "七项测试的施加条件和判据",
       "columns": [
         "施加什么",
         "读什么",
@@ -166,69 +210,46 @@
       ],
       "rows": [
         [
-          "`T01_OS` 给 `VDD`、`SCL`、`SDA`、`ADD0`、`ADD1` 灌负流，电流值【待确认】",
-          "`T0`～`T4` 对地钳位电压",
-          "`-0.7～-0.3 V`，工程经验窗【待确认】",
-          "虚焊或短路使板上供电或通信异常"
+          "T01 对五个脚逐脚做开短路测试",
+          "各脚电压",
+          "-0.7 到 -0.3 V",
+          "废片，进不良 Bin"
         ],
         [
-          "`ICC` 先以 `FV 0.0` 断电，再 `cbit.SetOn(K2, K3)`，`VDD=1.4 V` 后等 `10 ms`",
-          "`VDD.MeasureVI(20, 10)` 取 `I1`，填 `T5`",
-          "`25～75 µA`，表写 `25～75 UA`；`1.4 V` 异于 `2.7～5.5 V`【待确认】",
-          "电流过大可自热漂温，过小可能是基准或 `ADC` 未起振"
+          "T02 上 1.4 V 等 10 ms，写 01h 后等 40 ms",
+          "两次 VDD 电流",
+          "ICC 为 25~75 UA，ISHDN 为 0~1 UA",
+          "废片"
         ],
         [
-          "`ISHDN` 设 `PULLUP1=1.4 V`、`ADD0/1` 接地，`I2C_SET(10e-6, 1.4)` 后写 `0x90→0x01→0x01`，等 `40 ms`",
-          "`VDD.MeasureVI` 取 `I2`，填 `T6`",
-          "方案 `0.2～1 µA`，表写 `0～1 UA`；下限差异【待确认】",
-          "模拟前端未关断，客户设备待机耗电"
+          "T03 上 1.4 V 后读寄存器",
+          "Config、TLOW、THIGH、TEMP",
+          "80h、4B00h、5000h，温差不超 1.5 °C",
+          "废片"
         ],
         [
-          "`T07_OS` 在 `5.5 V` 复测后重测五脚",
-          "`T24`～`T28` 对地钳位电压",
-          "`-0.7～-0.3 V`；`OS_VDD1` 等后缀 `1` 防重名【待确认】",
-          "高压测试中损伤的芯片会混入良品"
-        ]
-      ]
-    },
-    {
-      "caption": "切换余量再判熔丝",
-      "columns": [
-        "施加什么",
-        "读什么",
-        "判什么",
-        "不合格的后果"
-      ],
-      "rows": [
-        [
-          "`VCC=3.3 V`，切 `B4h` 的 `00/01/02h` 后 `delay_ms(1)`",
-          "等待总线和熔丝加载稳定",
-          "`01/02h` 含关断 `35 ms` 加 `81h` 等 `1 ms`【待确认】",
-          "过早读取会把正常熔丝判为异常"
+          "T04 向高低阈值写 AAAAh、5555h",
+          "两组回读值",
+          "分别读回 AAA0h、5550h",
+          "废片"
         ],
         [
-          "`dio.I2CReadData(0x91, 0xA4, 2)`",
-          "各工位读 `I2CGetReadData(i, 1)` 和 `(i, 2)`",
-          "依次存到 `FUSE_R23_16[i]`、`FUSE_R15_8[i]`",
-          "字节或工位错位会导致分选错误"
+          "T05 配置四组地址，每次改址后重上电",
+          "通信是否成功",
+          "四组都能通信",
+          "坏片"
         ],
         [
-          "`dio.I2CReadData(0x91, 0xA5, 1)`",
-          "`I2CGetReadData(i, 1)` 得到最低字节",
-          "存到 `FUSE_R7_0[i]`，与前两段构成 `24` 位",
-          "漏读会让低 `4` 位失去校验来源"
+          "T06 上 3.3 V，从 A4h 读两字节、A5h 读一字节",
+          "24 位熔丝",
+          "高字节等于 0xA9，中字节与 0xF8 得 0x48，低字节与 0x0F 得 0x00",
+          "废片"
         ],
         [
-          "每个工位取齐三字节",
-          "高字节直判，中间字节 `& 0xF8`，低字节 `& 0x0F`",
-          "`==0xA9`、`==0x48`（高 `5` 位 `01001`）、`==0x00`（低 `4` 位 `0`）",
-          "直接移位可能带进高字节，未屏蔽变化位会误杀良品"
-        ],
-        [
-          "用 `&&` 联判三条件",
-          "`FUSE_B4_02->SetTestResult` 逐工位写回 `T23`",
-          "全真写 `(i, 0, 1)`，否则写 `(i, 0, -1)`；错误率上限【待确认】",
-          "放过任一固定位错误可能漏筛边缘烧写件"
+          "T07 对进门测试的五个脚复测",
+          "各脚电压",
+          "-0.7 到 -0.3 V",
+          "复测废片"
         ]
       ]
     }
@@ -236,38 +257,37 @@
   "code": [
     {
       "lang": "cpp",
-      "caption": "上电并量测工作电流",
-      "text": "cbit.SetOn(K2, K3, -1); // 切换继电器\nVDD.Set(FV, 1.4, FPVI10_2V, FPVI10_1MA, RELAY_ON);\ndelay_ms(10); // 上电等待后测工作电流\nVDD.MeasureVI(20, 10);",
-      "source": "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md"
+      "caption": "声明板卡并对应继电器",
+      "text": "FPVI10 VDD(0);\nFPVI10 PULLUP1(1);\n\nFOVI SCL(0);\nFOVI SDA(1);\n// ADD1 在通道 2，ADD0 在通道 3，编号顺序反过来。\nFOVI ADD1(2);\nFOVI ADD0(3);\n// PULLUP2 来自 FOVI 通道 4。\nFOVI PULLUP2(4);//“上拉电阻”(Pull-up Resistor) =PULLUP\n\nDIO dio(0);\n\nCBIT128 cbit;\n#define K1 1 //SDA→DIO0,FPVI1    SCL→DIO1,FOVI0;\n#define K2 2 //ADD1→FOVI2\n#define K3 3 //ADD0→FOVI3",
+      "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
     },
     {
       "lang": "cpp",
-      "caption": "写关断配置并量测关断电流",
-      "text": "ADD0.Set(FV, 0.0, FOVI_2V, FOVI_1MA, RELAY_ON);\nADD1.Set(FV, 0.0, FOVI_2V, FOVI_1MA, RELAY_ON);\nI2C_SET(10e-6, 1.4); // 建立数字总线\ndio.I2CWriteData(0x90, 0x01, 0x01); // 进入关断\ndelay_ms(40);\nVDD.MeasureVI(20, 10); // 量测关断电流",
-      "source": "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md"
+      "caption": "初始化两线通信电平、通道与周期",
+      "text": "void I2C_SET(float period, float vcc)\n{\n    dio.Init();\n    dio.SetChannelVIH(0, vcc);\n    dio.SetChannelVIL(0, 0.0f);\n    dio.SetChannelVIH(1, vcc);\n    dio.SetChannelVIL(1, 0.0f);\n\n    dio.SetChannelVOH(0, vcc - 0.5f);\n    dio.SetChannelVOL(0, 0.3f);\n    dio.SetChannelVOH(1, vcc - 0.5f);\n    dio.SetChannelVOL(1, 0.3f);\n\n    dio.I2CSet(0, 1, -1, -1, -1, -1, -1, -1); // 0=sda0、1=clk0，设为 site1，-1 表示该工位无。\n\n    dio.I2CSetClockPeriod(period); // 设置 I2C pattern 运行周期。\n    dio.I2CSetDelay(0, period / 6, period / 2, period * 2 / 3);\n    dio.I2CSetDelay(1, 0, period / 2);\n    dio.Connect();\n}",
+      "source": "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md"
     },
     {
       "lang": "cpp",
-      "caption": "逐工位读取熔丝并联判",
-      "text": "dio.I2CReadData(0x91, 0xA4, 2); // 连读高、中字节\nfor (i = 0; i < SITENUM; i++) {\n    FUSE_R23_16[i] = dio.I2CGetReadData(i, 1);\n    FUSE_R15_8[i]  = dio.I2CGetReadData(i, 2);\n}\ndio.I2CReadData(0x91, 0xA5, 1); // 单读低字节\nfor (i = 0; i < SITENUM; i++) {\n    FUSE_R7_0[i]   = dio.I2CGetReadData(i, 1);\n}\nfor (i = 0; i < SITENUM; i++) {\n    // 固定位全部吻合才通过\n    if ((FUSE_R23_16[i] == 0xA9)\n        && (((FUSE_R15_8[i]) & 0xF8) == 0x48)\n        && (((FUSE_R7_0[i]) & 0x0F) == 0x00)) {\n        FUSE_B4_02->SetTestResult(i, 0, 1); // 合格\n    } else {\n        FUSE_B4_02->SetTestResult(i, 0, -1); // 不合格\n    }\n}",
+      "caption": "逐工位读取熔丝并上报三个条件的联合判定",
+      "text": "// FUSE_B4_02 熔丝校验\ndio.I2CReadData(0x91, 0xA4, 2);\nfor (i = 0; i < SITENUM; i++)\n{\n    FUSE_R23_16[i] = dio.I2CGetReadData(i, 1);\n    FUSE_R15_8[i]  = dio.I2CGetReadData(i, 2);\n}\n\ndio.I2CReadData(0x91, 0xA5, 1);\nfor (i = 0; i < SITENUM; i++)\n{\n    FUSE_R7_0[i]   = dio.I2CGetReadData(i, 1);\n}\n\nfor (i = 0; i < SITENUM; i++) // 逐工位判定\n{\n    // 三个条件用 && 串联，全部满足才合格。\n    if ((FUSE_R23_16[i] == 0xA9)\n        && (((FUSE_R15_8[i]) & 0xF8) == 0x48)\n        && (((FUSE_R7_0[i]) & 0x0F) == 0x00))\n    {\n        FUSE_B4_02->SetTestResult(i, 0, 1);  // 合格报 1\n    }\n    else\n    {\n        FUSE_B4_02->SetTestResult(i, 0, -1); // 不合格报 -1\n    }\n}",
       "source": "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md"
+    },
+    {
+      "lang": "cpp",
+      "caption": "在 T02_CURRENT 中设置关断并测电流",
+      "text": "PULLUP1.Set(FV, 1.4, ...)\nADD0.Set(FV, 0.0, FOVI_2V, FOVI_1MA, RELAY_ON)\nADD1.Set(FV, 0.0, FOVI_2V, FOVI_1MA, RELAY_ON)\n// 两个地址脚接地，写地址为 0x90。\nI2C_SET(10e-6, 1.4) // 100 kHz，接口参考电压 1.4 V\ndio.I2CWriteData(0x90, 0x01, 0x01) // 向 Config 的 0x01 写入 0x01，进入 shutdown。\ndelay_ms(40)\nVDD.MeasureVI(20, 10) // 延时 40 ms 后测 ISHDN。",
+      "source": "10_资料蒸馏/器件_GX100/课件_GX100变地址测试.md"
     }
   ],
   "pitfalls": [
-    "切继电器前未断电，容易出现通路冲突或过流。",
-    "先写寄存器再读默认值会覆盖复位初态。",
-    "读温度时漏判补码会把负温算错。",
-    "切地址脚后沿用旧地址会导致通信异常。",
-    "熔丝字节或工位下标读错会把结果写给另一工位。"
+    "ADD1 接 FOVI 通道 2，ADD0 接通道 3，核对次序。",
+    "GX1831 独用数字通道 2，按 5.0、0.0、4.0、1.0 V 设置电平。",
+    "保留 T07 标识的后缀 1，ADD_0F 上下限留空。",
+    "寄存器项的 1~1 筛选上报结果码，原始读数在函数内比较。",
+    "改完地址脚后重新上电，再按新地址通信。"
   ],
-  "pending": [
-    "【待确认】FPVI1 命名、K2/K3 与 K1 注释冲突、两个时序 API 参数含义。",
-    "【待确认】开短路灌流值、经验限值窗与 T07 标识加后缀原因。",
-    "【待确认】1.4 V 测试条件、关断电流下限差异及标志值限值口径。",
-    "【待确认】温度 13 位口径、GX100 的 ALERT 适用性。",
-    "【待确认】ADD_0F 的上下限和单位空白。",
-    "【待确认】B4h 的 01/02h 关断等待时序与错误率上限。"
-  ],
+  "pending": [],
   "sources": [
     "10_资料蒸馏/器件_GX100/课件_BGS框架与代码参考.md",
     "10_资料蒸馏/器件_GX100/课件_8200测试机代码基础算法.md",

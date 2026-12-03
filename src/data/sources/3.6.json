@@ -1,168 +1,209 @@
 {
   "id": "3.6",
   "title": "用 DIO 画 I²C 与单总线",
-  "oneLine": "用向量行安排驱动和释放，用时序表把比较点放进总线稳定窗。",
+  "oneLine": "按周期铺向量，用时序表定驱动边沿，把回读落在数据稳定窗内。",
   "facts": [
     {
-      "text": "每行 Pattern 含 8 个通道码，CH7 居左，CH0 居右。",
-      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
-    },
-    {
-      "text": "0 和 1 是驱动值，L 和 H 是比较期望，X 表示不关心。",
-      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
-    },
-    {
-      "text": "Z 表示期望高阻，需外部电阻将电压拉到 VOH 与 VOL 之间。",
-      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
-    },
-    {
-      "text": "Pattern 首尾行必须带标签，重复标签会使后续无标签行也加载失败。",
-      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
-    },
-    {
-      "text": "DIO 时序中 T1 对应向量生效时刻，T2 对应波形格式生效时刻。",
+      "text": "一行向量覆盖一个 DIO 周期，通道 7 在左，通道 0 在右。",
       "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/DIO板卡精讲.md"
     },
     {
-      "text": "运行结束标签要比串行比较结束标签多留 2 行。",
+      "text": "向量字符 0 和 1 用于驱动，L 和 H 在比较时刻检验期望电平。",
       "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/DIO板卡精讲.md"
     },
     {
-      "text": "I²C 封装时钟使用 RTO，数据使用 NRZ。",
+      "text": "首末向量行必须带标签，标签名称不能重复。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
+    },
+    {
+      "text": "读取串行比较结果或错误行数时，运行终点须较待比较位置多两行。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
+    },
+    {
+      "text": "I²C 封装将 SCL 固定为 RTO，将 SDA 固定为 NRZ。",
       "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/I2C封装函数精讲.md"
     },
     {
-      "text": "I²C 通道 0 的比较时刻设为 period*2/3，需对应时钟高稳态。",
-      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/DIO板卡精讲.md"
+      "text": "SCL 写全 0 时，RTO 在半周期回高，SDA 在时钟高电平内采样。",
+      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/I2C封装函数精讲.md"
     },
     {
-      "text": "单总线写位时，从机按主机拉低的时长区分 0 和 1。",
-      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
+      "text": "SDA 的 NRZ 驱动后沿无效，驱动前沿把数据波形整体延后六分之一周期。",
+      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/I2C封装函数精讲.md"
     },
     {
-      "text": "单总线读位由主机先拉低触发，从机随后送出数据。",
-      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
+      "text": "四行画法让时钟高电平处于组内中间两行，数据边沿落在时钟低电平。",
+      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/I2C封装函数精讲.md"
     },
     {
-      "text": "GX1831 的读位代码按 READ1 至 READ2 的比较结果拼接温度。",
-      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
+      "text": "起始条件是时钟线仍为高时数据线先由高变低。",
+      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/I2C封装函数精讲.md"
     },
     {
-      "text": "单总线转换等待 10 ms，再按 LSB 顺序回读参考温度 Ta。",
-      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
-    },
-    {
-      "text": "初始化用 dio.Init()，闭合继电器用 dio.Connect()。",
+      "text": "单工位比较的正值是错误位数，零为一致，负一为异常。四工位结果按位标记不一致的工位。",
       "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
+    },
+    {
+      "text": "时钟线与数据线各需外接上拉，I2CSet 只在首次调用时生效。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
+    },
+    {
+      "text": "单总线读时隙由主机先拉低再释放，采样后还要满足时隙及恢复时间。",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
+    },
+    {
+      "text": "GX1831 写位先发最低位，代码给写一和写零分配相同的时隙长度。",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
+    },
+    {
+      "text": "GX1831 用 READ1 到 READ2 标识读位采样窗并读取十六位结果。",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
     }
   ],
   "numbers": [
     {
-      "label": "DIO 周期",
-      "value": "200 ns～1 s",
-      "note": "频率为 1 Hz～5 MHz",
+      "label": "四工位比较返回值",
+      "value": "0～15",
+      "note": "最低位对应 SITE1，置位表示比较不一致",
       "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
     },
     {
-      "label": "双线位周期",
-      "value": "10 µs/bit",
-      "note": "母稿使用 100 kHz",
-      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/DIO板卡精讲.md"
+      "label": "比较时刻缺省值",
+      "value": "20 ns",
+      "note": "纯输出通道可省略比较时刻",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
     },
     {
-      "label": "单线复位",
+      "label": "一次运行上限",
+      "value": "65536 行",
+      "note": "含起始与结束标签所在行",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
+    },
+    {
+      "label": "时钟高电平起点",
+      "value": "5 ms",
+      "note": "周期 10 ms 的封装画法",
+      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/I2C封装函数精讲.md"
+    },
+    {
+      "label": "数据比较时刻",
+      "value": "约 6.6 ms",
+      "note": "周期 10 ms 的封装画法",
+      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/I2C封装函数精讲.md"
+    },
+    {
+      "label": "单总线读时隙",
+      "value": "≥60 µs",
+      "note": "时隙结束后再留恢复时间",
+      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
+    },
+    {
+      "label": "GX1831 复位拉低与释放",
       "value": "490 µs / 300 µs",
-      "note": "代码先拉低再释放",
+      "note": "分别为拉低和等待存在脉冲的时长",
       "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
     },
     {
-      "label": "写 1",
-      "value": "5 µs + 65 µs",
-      "note": "代码低段加释放段",
-      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
-    },
-    {
-      "label": "写 0",
-      "value": "60 µs + 10 µs",
-      "note": "代码低段加释放段",
-      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
-    },
-    {
-      "label": "读比较窗",
-      "value": "4 µs",
-      "note": "代码使用 READ1 至 READ2",
-      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
-    },
-    {
-      "label": "转换等待",
-      "value": "10 ms",
-      "note": "发出 0x44 后等待",
-      "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
-    },
-    {
-      "label": "温度比较",
-      "value": "|T-Ta|>1.5 ℃",
-      "note": "读旧值可能导致误判",
+      "label": "GX1831 写位总时长",
+      "value": "70 µs",
+      "note": "写一和写零的代码取值相同",
       "source": "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md"
     }
   ],
   "tables": [
     {
-      "caption": "双线应答行",
+      "caption": "三种时钟画法",
       "columns": [
-        "阶段",
-        "CH1",
-        "CH0",
-        "比较"
+        "画法",
+        "SCL 写法",
+        "SDA 写 1010",
+        "DIO 周期（总线 10 ms）",
+        "代价"
       ],
       "rows": [
         [
-          "应答低半周期",
-          "驱动低",
-          "释放",
-          "给从机接管时间"
+          "封装（RTO 与 NRZ）",
+          "0000",
+          "1010",
+          "10 ms",
+          "配合波形格式画"
         ],
         [
-          "应答高半周期",
-          "高",
-          "L",
-          "在高稳态比较从机拉低"
+          "两行代一行",
+          "0101…",
+          "11 00 11 00",
+          "5 ms",
+          "两线下降沿重合"
         ],
         [
-          "读数据高半周期",
-          "高",
-          "H 或 L",
-          "按期望位比较"
+          "四行代一行",
+          "0110…",
+          "1111 0000 1111 0000",
+          "2.5 ms",
+          "向量增至 16 行"
         ]
       ]
     },
     {
-      "caption": "单线通道 2 的行预算",
+      "caption": "两种回读判定",
       "columns": [
-        "操作",
-        "低段",
-        "释放或比较段"
+        "施加什么",
+        "读什么",
+        "判什么",
+        "不合格的后果"
       ],
       "rows": [
         [
-          "复位",
-          "490 µs",
-          "释放 300 µs"
+          "写数据，再发读时序",
+          "时钟为高时的 SDA，样例约 6.6 ms",
+          "单工位逐位比对，0 为一致",
+          "正值为错误位数，-1 为异常"
         ],
         [
-          "写 1",
-          "5 µs",
-          "释放 65 µs"
+          "跑期望高低的向量，多跑 2 行",
+          "比较时刻的通道电平",
+          "高于 VOH 算 H，低于 VOL 算 L",
+          "该行计为错误行"
+        ]
+      ]
+    },
+    {
+      "caption": "单总线课件与代码时序",
+      "columns": [
+        "项",
+        "课件规格",
+        "GX1831 代码取值"
+      ],
+      "rows": [
+        [
+          "写 1 低电平",
+          "1～15 µs",
+          "5 µs，再释放 65 µs"
         ],
         [
-          "写 0",
-          "60 µs",
-          "释放 10 µs"
+          "写 0 低电平",
+          "60～120 µs",
+          "60 µs，再释放 10 µs"
         ],
         [
-          "读位",
-          "约 1 µs",
-          "READ1～READ2 比较 4 µs"
+          "写时隙总长",
+          "写 0 最少 61 µs，写 1 最少 2 µs",
+          "70 µs"
+        ],
+        [
+          "读发起拉低",
+          "≥1 µs",
+          "约 1 µs"
+        ],
+        [
+          "读采样",
+          "拉低后约 15 µs",
+          "READ1 到 READ2 约 4 µs，随后等待 60 µs"
+        ],
+        [
+          "t_REC",
+          "≥1 µs",
+          "—"
         ]
       ]
     }
@@ -170,26 +211,26 @@
   "code": [
     {
       "lang": "cpp",
-      "caption": "把双线驱动沿与比较时刻放进同一位周期",
-      "text": "dio.I2CSetDelay(0, period / 6, period / 2, period * 2 / 3); // 配数据线驱动沿和比较时刻\ndio.I2CSetDelay(1, 0, period / 2); // 配时钟线前后沿",
-      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/DIO板卡精讲.md"
+      "caption": "加载向量并读取指定通道的串行比较结果",
+      "text": "dio.LoadPatternWithLabel(\"L1111111\", \"a1\"); // 通道 7 在最左\ndio.LoadPatternWithLabel(\"L0000000\");\ndio.LoadPatternWithLabel(\"H1111111\");\ndio.LoadPatternWithLabel(\"H1111111\");\ndio.LoadPatternWithLabel(\"H1111111\");\ndio.LoadPatternWithLabel(\"H0000000\");\ndio.LoadPatternWithLabel(\"H1111111\");\ndio.LoadPatternWithLabel(\"L0000000\");\ndio.LoadPatternWithLabel(\"H1111111\");\ndio.LoadPatternWithLabel(\"L0000000\");\ndio.LoadPatternWithLabel(\"H1111111\");\ndio.LoadPatternWithLabel(\"L0000000\");\ndio.LoadPatternWithLabel(\"H1111111\");\ndio.LoadPatternWithLabel(\"L0000000\", \"a2\");\ndio.LoadPatternWithLabel(\"xxxxxxxx\");\ndio.LoadPatternWithLabel(\"xxxxxxxx\", \"a3\"); // 运行终点比取结果的终点多两行\nDWORD pattern = 0;\ndio.RunPatternWithLabel(\"a1\", \"a3\");\ndelay_ms(5); // 延时须大于行周期乘运行行数\npattern = dio.GetSerialPatternResultWithLabel(7, \"a1\", \"a2\", MSB);",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
+    },
+    {
+      "lang": "cpp",
+      "caption": "四工位总线写入与回读比较",
+      "text": "double Period=100e-6;\ndio.Init();\ndio.Connect(); // 先给两根总线分别接外部上拉\ndelay_ms(1);\ndio.SetVIH(5.0f);\ndio.SetVIL(0.0f);\ndio.SetVOH(4.0f);\ndio.SetVOL(0.4f);\ndio.I2CSetClockPeriod(Period); // 格式已固定，无需调用 SetWaveFormat\ndio.I2CSetDelay(0, Period / 6, Period / 2, Period * 2 / 3);\ndio.I2CSetDelay(1, 0, Period / 2);\ndio.I2CSetDelay(2, Period / 6, Period / 2, Period * 2 / 3);\ndio.I2CSetDelay(3, 0, Period / 2);\ndio.I2CSetDelay(4, Period / 6, Period / 2, Period * 2 / 3);\ndio.I2CSetDelay(5, 0, Period / 2);\ndio.I2CSetDelay(6, Period / 6, Period / 2, Period * 2 / 3);\ndio.I2CSetDelay(7, 0, Period / 2);\ndio.I2CSet(0,1,2,3,4,5,6,7);\ndio.I2CWriteData(0xA0, 0x1, 3, 7, 350, 2, DIO::I2CByte2);\nint nResult =dio.I2CCompareData(0xA0, 0x1, 3, 7, 350, 2, DIO::I2CByte2); // 单工位重载才以正值计错位，零为一致，负一为异常",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md"
     }
   ],
   "pitfalls": [
-    "通道 2 与双线通道混用会造成电平冲突。",
-    "外部上拉漏接，释放后的线路无法建立高电平。",
-    "时钟虽已拉高，数据未越过比较门限时仍会读错。",
-    "运行结束标签若少留 2 行，会丢末尾比较结果。",
-    "跳过 10 ms 转换等待会读出旧温度。"
+    "把 SCL 完整周期直接套作多行画法的行周期，会使时钟变慢。",
+    "RTO 时钟行写一会一直为高，失去时钟边沿。",
+    "两行画法下降沿重合，在边沿采样可能读错。",
+    "回读少跑两行或沿用缺省比较时刻，都可能造成误判。",
+    "总线漏接外部上拉，释放后就缺少拉高通路。",
+    "把 GX1831 的写位代码取值当作课件规格，会混淆时隙要求。"
   ],
-  "pending": [
-    "【待确认】SetDelay(2,0,1e-6f,50e-9f) 的细部对齐。",
-    "【待确认】Stop 边沿条件。",
-    "【待确认】Restart 是否不释放总线。",
-    "【待确认】通用向量模拟 I²C 的极限速率与开销。",
-    "【待确认】复位交流表 ≥1 ms 及 490/300 µs 对应关系。",
-    "【待确认】约 15 µs 采样点与代码 4 µs 窗是否等价。"
-  ],
+  "pending": [],
   "sources": [
     "10_资料蒸馏/STS8200标准参考库/04_API_08_DIO.md",
     "10_资料蒸馏/通信协议与测试基础/课件_单总线通信协议.md",
