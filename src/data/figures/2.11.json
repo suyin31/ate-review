@@ -1,0 +1,25 @@
+{
+  "chapterId": "2.11",
+  "figure": {
+    "id": "relay-settle-timeline",
+    "type": "wave",
+    "anchor": { "pos": "after", "h2": "切共享资源时保存工位状态" },
+    "caption": "示意图 · 换通路后要等触点与设定建立再采样，测完把工位状态恢复回去。",
+    "aria": "时序：保存工位状态、切通路、等状态建立、采样、恢复状态；继电器在切通路时动作，读数在建立后才稳定。",
+    "actions": [
+      { "n": "①", "label": "保存状态" },
+      { "n": "②", "label": "切通路" },
+      { "n": "③", "label": "等状态建立", "accent": true },
+      { "n": "④", "label": "采样" },
+      { "n": "⑤", "label": "恢复状态" }
+    ],
+    "signals": [
+      { "name": "继电器", "kind": "digital", "riseAt": "②", "fallAt": "⑤" },
+      { "name": "读数", "kind": "ramp", "riseAt": "③", "settleAt": "④" }
+    ],
+    "markers": [
+      { "at": "③", "label": "建立", "kind": "muted" },
+      { "at": "④", "label": "采样", "kind": "accent" }
+    ]
+  }
+}

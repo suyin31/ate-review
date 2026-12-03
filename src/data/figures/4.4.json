@@ -1,0 +1,42 @@
+{
+  "chapterId": "4.4",
+  "figure": {
+    "id": "vector-row-anatomy",
+    "type": "matrix",
+    "anchor": {
+      "pos": "after",
+      "h2": "按引脚顺序写使能态"
+    },
+    "caption": "示意图 · 一行十四位里前六位是机台驱动的输入，后八位是等着比较的输出。",
+    "aria": "对比矩阵：驱动位是 G1、G2A、G2B、C、B、A 写 0 和 1，比较位是 Y0 到 Y7 写 L 和 H，不关心的位写 X。",
+    "head": [
+      "",
+      "引脚头顺序",
+      "字符"
+    ],
+    "rows": [
+      {
+        "label": "驱动",
+        "cells": [
+          "G1,G2A,G2B,C,B,A",
+          "0、1"
+        ]
+      },
+      {
+        "label": "比较",
+        "cells": [
+          "Y0…Y7",
+          "L、H"
+        ],
+        "warn": true
+      },
+      {
+        "label": "不关心的位",
+        "cells": [
+          "X",
+          "X"
+        ]
+      }
+    ]
+  }
+}

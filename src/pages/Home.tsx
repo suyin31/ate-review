@@ -4,6 +4,7 @@ import {
   splitTitle, totalChapters, totalHours, type Block,
 } from '../lib/catalog.ts'
 import { blockStats, lastChapter } from '../lib/study.ts'
+import { dueItemCount } from '../lib/quiz.ts'
 import { useStudyVersion } from '../lib/useStudy.ts'
 import { SearchIcon, usePanels } from '../components/Panels.tsx'
 import './home.css'
@@ -72,6 +73,7 @@ export default function Home() {
   const lastId = lastChapter()
   const resume = findChapter(lastId ?? DEFAULT_CHAPTER) ?? findChapter(DEFAULT_CHAPTER) ?? chapters[0]
   const done = doneCount()
+  const due = dueItemCount()
   const pct = totalChapters ? Math.round((100 * done) / totalChapters) : 0
 
   return (
@@ -107,6 +109,7 @@ export default function Home() {
             <span className="link-accent">继续 →</span>
             <span className="resume-done num">已完成 {done} / {totalChapters}</span>
           </div>
+          {due > 0 && <p className="resume-due">今日待复习 <span className="num">{due}</span> 张闪卡</p>}
         </Link>
       </section>
 

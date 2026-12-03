@@ -1,0 +1,19 @@
+{
+  "chapterId": "3.8",
+  "figure": {
+    "id": "relay-branch-tree",
+    "type": "tree",
+    "anchor": { "pos": "after", "h2": "机台怎样切换支路" },
+    "caption": "示意图 · 同一组继电器把时钟和数据两条信号在模拟一路与数字一路之间切换。",
+    "aria": "决策树：K1B 触点下 SCL 接 FOVI_0 或 DIO1，SDA 接 FOVI_1 或 DIO0。",
+    "root": { "id": "k1", "label": "K1B" },
+    "nodes": [
+      { "id": "scl", "parent": "k1", "label": "SCL", "kind": "cond" },
+      { "id": "sda", "parent": "k1", "label": "SDA", "kind": "cond" },
+      { "id": "scl1", "parent": "scl", "label": "FOVI_0", "kind": "action" },
+      { "id": "scl2", "parent": "scl", "label": "DIO1", "kind": "action" },
+      { "id": "sda1", "parent": "sda", "label": "FOVI_1", "kind": "action" },
+      { "id": "sda2", "parent": "sda", "label": "DIO0", "kind": "action" }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 /* 学习页（OJO 终稿覆盖项 §4） */
 
 /* 顶部 2px 阅读进度条 */
-.read-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; pointer-events: none; }
+.read-progress { position: fixed; top: 0; left: 0; width: 100%; box-sizing: border-box; height: 2px; overflow: hidden; z-index: 60; pointer-events: none; }
 .read-progress > span { display: block; height: 100%; background: var(--accent-blue); transition: width 80ms linear; }
 
 /* 布局：240px 目录 + 720px 正文 */

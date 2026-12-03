@@ -1,0 +1,19 @@
+{
+  "chapterId": "1.1",
+  "figure": {
+    "id": "yield-gate-flow",
+    "type": "flow",
+    "anchor": { "pos": "after", "h2": "试产良率决定能否量产" },
+    "caption": "示意图 · 验证不通过就回头改设计，试产良率达到要求才允许转入正式量产。",
+    "aria": "流程：验证 fail、设计改、验证 OK、小批量试产、良率 OK、正式量产；良率 OK 是转量产的闸门。",
+    "steps": [
+      { "id": "vfail", "label": "验证 fail" },
+      { "id": "redesign", "label": "设计改" },
+      { "id": "vok", "label": "验证 OK" },
+      { "id": "pilot", "label": "小批量试产" },
+      { "id": "yield", "label": "良率 OK" },
+      { "id": "mp", "label": "正式量产" }
+    ],
+    "accent": ["pilot", "yield"]
+  }
+}

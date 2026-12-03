@@ -1,0 +1,19 @@
+{
+  "chapterId": "4.7",
+  "figure": {
+    "id": "ms8000-resource-switch",
+    "type": "tree",
+    "anchor": { "pos": "after", "h2": "三种资源各做什么" },
+    "caption": "示意图 · 一个物理出口被继电器共用，同一时刻只接通驱动比较、精密源测或供电其中一种。",
+    "aria": "决策树：共用物理出口下分高速数字通道、PPMU 与 DPS 三条资源，各自负责驱动比较、精密源测和供电。",
+    "root": { "id": "pin", "label": "共用物理出口" },
+    "nodes": [
+      { "id": "dig", "parent": "pin", "label": "高速数字通道", "kind": "action" },
+      { "id": "ppmu", "parent": "pin", "label": "PPMU", "kind": "action" },
+      { "id": "dps", "parent": "pin", "label": "DPS", "kind": "action" },
+      { "id": "drive", "parent": "dig", "label": "按向量驱动和比较", "kind": "cond" },
+      { "id": "prec", "parent": "ppmu", "label": "精密源测", "kind": "cond" },
+      { "id": "power", "parent": "dps", "label": "给芯片供电", "kind": "cond" }
+    ]
+  }
+}

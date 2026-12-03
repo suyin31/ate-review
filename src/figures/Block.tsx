@@ -3,7 +3,7 @@ import { useNarrow } from '../lib/figures'
 
 type Module = { id: string; label: string; accent?: boolean; kind?: string; sub?: string }
 type Pins = { vin: string; vout: string; en: string; gnd: string }
-type Data = { frameLabel: string; pins: Pins; mod: (id: string) => Module }
+type Data = { frameLabel: string; pins: Pins; mod: (id: string) => Module; has: (id: string) => boolean }
 
 function isModule(v: unknown): v is Module {
   if (!v || typeof v !== 'object') return false
@@ -27,6 +27,7 @@ function parse(spec: FigureSpec): Data {
     frameLabel: str(spec.frameLabel),
     pins: { vin: str(p.vin), vout: str(p.vout), en: str(p.en), gnd: str(p.gnd) },
     mod: (id) => map.get(id) ?? { id, label: '' },
+    has: (id) => map.has(id),
   }
 }
 
@@ -124,10 +125,14 @@ function Cap({ m, x, y, w, h, fs = 12.5 }: { m: Module; x: number; y: number; w:
 }
 
 function Desktop({ d }: { d: Data }) {
-  const { pins, mod } = d
+  const { pins, mod, has } = d
+  const en = pins.en !== ''
+  /* 外框底边：有保护行时固定 330；否则收到最下一行模块底部 + 16。 */
+  const lastBottom = has('logic') ? 234 : has('bandgap') || has('ea') || has('fb') ? 166 : 98
+  const frameB = has('protect') ? 330 : lastBottom + 16
   return (
     <svg viewBox="0 0 720 350" role="img" aria-hidden="true">
-      <rect className="bx-p" x={96} y={24} width={436} height={306} rx={10} />
+      <rect className="bx-p" x={96} y={24} width={436} height={frameB - 24} rx={10} />
       <text className="mono" x={96} y={14} fontSize={10} dominantBaseline="central"
         style={{ fill: 'var(--text-muted)' }}>
         {d.frameLabel}
@@ -135,40 +140,47 @@ function Desktop({ d }: { d: Data }) {
 
       <Pin label={pins.vin} x={8} y={58} w={76} h={38} />
       <Pin label={pins.vout} x={620} y={58} w={76} h={38} />
-      <Pin label={pins.en} x={8} y={194} w={76} h={38} />
-      <Cap m={mod('cout')} x={620} y={150} w={76} h={44} />
+      {en && <Pin label={pins.en} x={8} y={194} w={76} h={38} />}
+      {has('cout') && <Cap m={mod('cout')} x={620} y={150} w={76} h={44} />}
 
-      <Box m={mod('pmos')} x={252} y={56} w={264} h={42} />
-      <Box m={mod('bandgap')} x={112} y={124} w={124} h={42} />
-      <Box m={mod('ea')} x={252} y={124} w={124} h={42} />
-      <Box m={mod('fb')} x={392} y={124} w={124} h={42} />
-      <Box m={mod('logic')} x={112} y={192} w={124} h={42} />
-      <Box m={mod('protect')} x={252} y={262} w={264} h={40} fs={11} />
+      {has('pmos') && <Box m={mod('pmos')} x={252} y={56} w={264} h={42} />}
+      {has('bandgap') && <Box m={mod('bandgap')} x={112} y={124} w={124} h={42} />}
+      {has('ea') && <Box m={mod('ea')} x={252} y={124} w={124} h={42} />}
+      {has('fb') && <Box m={mod('fb')} x={392} y={124} w={124} h={42} />}
+      {has('logic') && <Box m={mod('logic')} x={112} y={192} w={124} h={42} />}
+      {has('protect') && <Box m={mod('protect')} x={252} y={262} w={264} h={40} fs={11} />}
 
       {/* 1 VIN → PMOS */}
-      <ArrowH from={84} to={252} y={77} />
+      {has('pmos') && <ArrowH from={84} to={252} y={77} />}
       {/* 2 PMOS → VOUT（主功率路径） */}
-      <ArrowH from={516} to={620} y={77} line="ln-a" head="ah-a" />
-      {/* 3 VOUT → 输出电容 */}
-      <ArrowV from={96} to={150} x={658} />
+      {has('pmos') && <ArrowH from={516} to={620} y={77} line="ln-a" head="ah-a" />}
+      {/* 3 VOUT → 输出电容；无电容时仅保留 VOUT 到输出节点的引线 */}
+      {has('cout') && <ArrowV from={96} to={150} x={658} />}
+      {!has('cout') && has('fb') && <line className="ln" x1={658} y1={96 + LINE_START} x2={658} y2={145} />}
       {/* 4 输出节点 → 输出反馈 */}
-      <ArrowH from={658} to={516} y={145} startGap={false} />
-      <circle className="ah" cx={658} cy={145} r={3} />
+      {has('fb') && <ArrowH from={658} to={516} y={145} startGap={false} />}
+      {has('fb') && <circle className="ah" cx={658} cy={145} r={3} />}
       {/* 5 输出反馈 → 误差放大器 */}
-      <ArrowH from={392} to={376} y={145} />
+      {has('fb') && has('ea') && <ArrowH from={392} to={376} y={145} />}
       {/* 6 Bandgap → 误差放大器 */}
-      <ArrowH from={236} to={252} y={145} />
+      {has('bandgap') && has('ea') && <ArrowH from={236} to={252} y={145} />}
       {/* 7 误差放大器 → PMOS 栅极 */}
-      <ArrowV from={124} to={98} x={314} line="ln-m" />
+      {has('ea') && has('pmos') && <ArrowV from={124} to={98} x={314} line="ln-m" />}
       {/* 8 LOGIC → 误差放大器 */}
-      <path className="ln-m" d={`M${236 + LINE_START},213 H244 V178 H314 V${166 + LINE_END}`} />
-      <Head x={314} y={166} dir="u" />
+      {has('logic') && has('ea') && (
+        <>
+          <path className="ln-m" d={`M${236 + LINE_START},213 H244 V178 H314 V${166 + LINE_END}`} />
+          <Head x={314} y={166} dir="u" />
+        </>
+      )}
       {/* 9 保护组 → PMOS（穿过 376–392 空隙） */}
-      <ArrowV from={262} to={98} x={384} line="ln-m" />
+      {has('protect') && has('pmos') && <ArrowV from={262} to={98} x={384} line="ln-m" />}
       {/* 10 EN → LOGIC */}
-      <ArrowH from={84} to={112} y={213} />
+      {en && has('logic') && <ArrowH from={84} to={112} y={213} />}
 
-      {/* 接地 */}
+      {/* 接地（经输出电容） */}
+      {has('cout') && (
+      <>
       <line className="ln" x1={658} y1={194} x2={658} y2={292} />
       <line className="ln" x1={652} y1={292} x2={664} y2={292} />
       <line className="ln" x1={654.5} y1={294} x2={661.5} y2={294} />
@@ -177,6 +189,8 @@ function Desktop({ d }: { d: Data }) {
         style={{ fill: 'var(--text-muted)' }}>
         {pins.gnd}
       </text>
+      </>
+      )}
     </svg>
   )
 }
@@ -213,7 +227,9 @@ function MArrow({ x1, y1, x2, y2, line = 'ln' }: {
 }
 
 function Mobile({ d }: { d: Data }) {
-  const { pins, mod } = d
+  const { pins, mod, has } = d
+  const en = pins.en !== ''
+  const group = has('fb') || has('ea') || has('bandgap')
   const warnText = `⚠ ${mod('protect').label}`
   const warnY = 456
   const warnEnd = Math.round(16 + textWidth(warnText, 10.5) + 6)
@@ -222,12 +238,18 @@ function Mobile({ d }: { d: Data }) {
     <svg viewBox="0 0 360 500" role="img" aria-hidden="true">
       {/* 主功率路径：VIN → PMOS → VOUT */}
       <Pin label={pins.vin} x={110} y={6} w={140} h={36} />
-      <MArrow x1={180} y1={42} x2={180} y2={62} />
-      <Box m={mod('pmos')} x={20} y={64} w={320} h={44} fs={13} />
-      <MArrow x1={180} y1={108} x2={180} y2={128} />
+      {has('pmos') && (
+        <>
+          <MArrow x1={180} y1={42} x2={180} y2={62} />
+          <Box m={mod('pmos')} x={20} y={64} w={320} h={44} fs={13} />
+          <MArrow x1={180} y1={108} x2={180} y2={128} />
+        </>
+      )}
       <Pin label={pins.vout} x={110} y={130} w={140} h={36} />
 
       {/* 输出电容 + 接地 */}
+      {has('cout') && (
+      <>
       <MArrow x1={230} y1={166} x2={230} y2={190} />
       <Cap m={mod('cout')} x={210} y={192} w={130} h={44} fs={12.5} />
       <line className="ln" x1={275} y1={236} x2={275} y2={254} />
@@ -238,40 +260,60 @@ function Mobile({ d }: { d: Data }) {
         style={{ fill: 'var(--text-muted)' }}>
         {pins.gnd}
       </text>
+      </>
+      )}
 
       {/* 反馈与基准组 */}
-      <rect className="bx-p" x={8} y={272} width={344} height={116} rx={10} />
-      <text className="mono" x={16} y={286} fontSize={10} dominantBaseline="central"
-        style={{ fill: 'var(--text-muted)' }}>
-        反馈与基准
-      </text>
-      <Box m={mod('fb')} x={16} y={300} w={100} h={40} fs={12} />
-      <Box m={mod('ea')} x={130} y={300} w={100} h={40} fs={12} />
-      <Box m={mod('bandgap')} x={244} y={300} w={100} h={40} fs={12} />
-      <MArrow x1={116} y1={320} x2={128} y2={320} />
-      <MArrow x1={244} y1={320} x2={232} y2={320} />
+      {group && (
+        <>
+          <rect className="bx-p" x={8} y={272} width={344} height={116} rx={10} />
+          <text className="mono" x={16} y={286} fontSize={10} dominantBaseline="central"
+            style={{ fill: 'var(--text-muted)' }}>
+            反馈与基准
+          </text>
+        </>
+      )}
+      {has('fb') && <Box m={mod('fb')} x={16} y={300} w={100} h={40} fs={12} />}
+      {has('ea') && <Box m={mod('ea')} x={130} y={300} w={100} h={40} fs={12} />}
+      {has('bandgap') && <Box m={mod('bandgap')} x={244} y={300} w={100} h={40} fs={12} />}
+      {has('fb') && has('ea') && <MArrow x1={116} y1={320} x2={128} y2={320} />}
+      {has('bandgap') && has('ea') && <MArrow x1={244} y1={320} x2={232} y2={320} />}
       {/* 反馈取自输出：VOUT 左缘 → 输出反馈顶边 */}
-      <path className="ln-m" d="M110,148 H76 V298" />
-      <MHead x={76} y={298} dir="d" short={false} />
+      {has('fb') && (
+        <>
+          <path className="ln-m" d="M110,148 H76 V298" />
+          <MHead x={76} y={298} dir="d" short={false} />
+        </>
+      )}
 
       {/* EN → LOGIC → 误差放大器 */}
-      <Pin label={pins.en} x={16} y={404} w={100} h={36} />
-      <Box m={mod('logic')} x={130} y={404} w={100} h={40} fs={12} />
-      <MArrow x1={116} y1={422} x2={128} y2={422} />
-      <MArrow x1={180} y1={402} x2={180} y2={342} line="ln-m" />
+      {en && <Pin label={pins.en} x={16} y={404} w={100} h={36} />}
+      {has('logic') && <Box m={mod('logic')} x={130} y={404} w={100} h={40} fs={12} />}
+      {en && has('logic') && <MArrow x1={116} y1={422} x2={128} y2={422} />}
+      {has('logic') && has('ea') && <MArrow x1={180} y1={402} x2={180} y2={342} line="ln-m" />}
 
       {/* 保护 */}
-      <text className="mono" x={16} y={warnY} fontSize={10.5} dominantBaseline="central"
-        style={{ fill: 'var(--warn)' }}>
-        {warnText}
-      </text>
+      {has('protect') && (
+        <text className="mono" x={16} y={warnY} fontSize={10.5} dominantBaseline="central"
+          style={{ fill: 'var(--warn)' }}>
+          {warnText}
+        </text>
+      )}
 
       {/* 左轨：误差放大器 → PMOS 栅极（从底部出线，绕开输出反馈框与组框边） */}
-      <path className="ln-m" style={rail} d="M150,340 V356 H4 V86 H13" />
-      <MHead x={19} y={86} dir="r" short={false} />
+      {has('ea') && has('pmos') && (
+        <>
+          <path className="ln-m" style={rail} d="M150,340 V356 H4 V86 H13" />
+          <MHead x={19} y={86} dir="r" short={false} />
+        </>
+      )}
       {/* 右轨：保护 → PMOS 右缘 */}
-      <path className="ln-m" style={rail} d={`M${warnEnd},${warnY} H356 V86 H347`} />
-      <MHead x={341} y={86} dir="l" short={false} />
+      {has('protect') && has('pmos') && (
+        <>
+          <path className="ln-m" style={rail} d={`M${warnEnd},${warnY} H356 V86 H347`} />
+          <MHead x={341} y={86} dir="l" short={false} />
+        </>
+      )}
     </svg>
   )
 }

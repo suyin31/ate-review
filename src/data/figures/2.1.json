@@ -1,0 +1,18 @@
+{
+  "chapterId": "2.1",
+  "figure": {
+    "id": "ldo-feedback-loop",
+    "type": "block",
+    "anchor": { "pos": "after", "h2": "输出怎样回到设定值" },
+    "caption": "示意图 · 分压把输出送回误差放大器，与基准比较后由调整管修正，方向始终与偏离相反。",
+    "aria": "模块框图：VIN 经调整管到 VOUT，输出经分压送回误差放大器，Bandgap 提供基准，误差放大器驱动调整管。",
+    "frameLabel": "LDO",
+    "pins": { "vin": "VIN", "vout": "VOUT", "en": "", "gnd": "" },
+    "modules": [
+      { "id": "pmos", "label": "调整管（PMOS）", "accent": true },
+      { "id": "bandgap", "label": "Bandgap" },
+      { "id": "ea", "label": "误差放大器" },
+      { "id": "fb", "label": "分压 Rs/Rf" }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "chapterId": "4.8",
+  "questions": [
+    {
+      "id": "4.8-q1",
+      "difficulty": 1,
+      "stem": "SetCurrentRange(dps512mA) 设置了什么？",
+      "options": [
+        "输入脚电表的电流量程",
+        "输入脚的采样率",
+        "输出脚的设定电流",
+        "工具引脚的状态"
+      ],
+      "answer": 0,
+      "why": "调用沿 DPS 选 IN，再进入 Meter 设置电流量程。采样率在采样调用中指定，输出脚设定电流和工具引脚状态各由其他调用设置。",
+      "anchor": "## 沿调用链找到动作"
+    },
+    {
+      "id": "4.8-q2",
+      "difficulty": 2,
+      "stem": "从输入和输出的读数算 Iq_load，应该怎么算？",
+      "options": [
+        "两路先取绝对值再相加",
+        "同一工位的带符号电流先求和再取绝对值",
+        "取两路容器直接相加",
+        "取不同工位的带符号电流相加"
+      ],
+      "answer": 1,
+      "why": "先从各自容器取同一工位的数值，保留符号求和，再用 fabs。先取绝对值会把负载电流算进自身耗流，容器不能直接相加，不同工位的电流也无法配对。",
+      "anchor": "## 从两路电流算耗流"
+    },
+    {
+      "id": "4.8-q3",
+      "difficulty": 2,
+      "stem": "断电若安排在失败停工位的 TestLimit 之后，有什么风险？",
+      "options": [
+        "通过 Bin 与通过分类对调",
+        "Flow 表改用同名限值",
+        "失败工位跳过关断，源值可能留在引脚上",
+        "记录结果后当前工位仍继续普通测试"
+      ],
+      "answer": 2,
+      "why": "失败停工位会清掉当前工位的 Active/Selected 状态，普通关断语句可能被跳过。分选字段管去向，限值名称管窗口来源；只记录结果对应 ResultVarNone。",
+      "anchor": "## 判限也会改变工位状态"
+    },
+    {
+      "id": "4.8-q4",
+      "difficulty": 2,
+      "stem": "site0 被屏蔽后，逐工位读 check 电压该用哪个下标？",
+      "options": [
+        "固定用 Value[0]",
+        "用 SelectFirst() 返回的状态",
+        "用 SelectNext(loopTop) 返回的状态",
+        "用 SelectedSite() 返回的物理编号"
+      ],
+      "answer": 3,
+      "why": "Value[site] 按合法物理编号取数，编号来自 SelectedSite()。SelectFirst() 和 SelectNext(loopTop) 返回迭代状态，Value[0] 会读到被屏蔽工位的数据。",
+      "anchor": "## 灌流采样后按工位取值"
+    }
+  ],
+  "cards": [
+    {
+      "id": "4.8-c1",
+      "term": "dpsNoStrobe",
+      "def": "读取调用中的选项，用于取回前一步 Strobe 已启动采样的结果。"
+    },
+    {
+      "id": "4.8-c2",
+      "term": "mtsPinListData",
+      "def": "与物理引脚绑定的读数容器，管理多个引脚在各工位的采样结果并负责释放条目。"
+    },
+    {
+      "id": "4.8-c3",
+      "term": "DCBU64S",
+      "def": "提供逐引脚资源的板卡，64 个数字通道各有一路 PPMU。"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "chapterId": "4.5",
+  "questions": [
+    {
+      "id": "4.5-q1",
+      "difficulty": 2,
+      "stem": "比较单元的期望向量直接来自哪里？",
+      "options": [
+        "Driver",
+        "Receiver",
+        "Pattern Memory",
+        "DUT"
+      ],
+      "answer": 2,
+      "why": "Pattern Memory 有一路直达 Compare，提供期望。Driver 施加激励，DUT 的实际响应经 Receiver 送来。",
+      "anchor": "## 激励和期望怎样汇合"
+    },
+    {
+      "id": "4.5-q2",
+      "difficulty": 1,
+      "stem": "运行主向量前，哪条调用把指定引脚组接到数字通道？",
+      "options": [
+        "LOGIC_CLOSE_PE_RELAY(ALLPINS)",
+        "LOGIC_CLOSE_PE_RELAY(NULL)",
+        "LOGIC_SET_DRV_LEVEL",
+        "LOGIC_SET_CMP_LEVEL"
+      ],
+      "answer": 0,
+      "why": "传 ALLPINS 闭合该引脚组的 PE 继电器，传 NULL 则释放。另两项分别设置驱动电平和比较阈值。",
+      "anchor": "## 机台怎样执行一拍"
+    },
+    {
+      "id": "4.5-q3",
+      "difficulty": 2,
+      "stem": "输出向量填了 H，时序却漏配 STB_RS，会怎样？",
+      "options": [
+        "按 VIH 驱动高电平",
+        "在 DRV_FL 时取样",
+        "直接判 Fail",
+        "硬件默认判 Pass"
+      ],
+      "answer": 3,
+      "why": "输出比较靠 STB_RS 选通，漏配会默认通过。VIH 用于驱动，DRV_FL 是驱动下降沿，H 本身不会触发取样。",
+      "anchor": "## 时序表规定何时动作"
+    },
+    {
+      "id": "4.5-q4",
+      "difficulty": 1,
+      "stem": "主向量结束行全填什么字符来排空流水线？",
+      "options": [
+        "Z",
+        "X",
+        "L",
+        "0"
+      ],
+      "answer": 1,
+      "why": "结束行全填 X，不驱动也不比较。Z 比较中间电平，L 比较低电平，0 驱动低电平。",
+      "anchor": "## 向量表规定每脚做什么"
+    }
+  ],
+  "cards": [
+    {
+      "id": "4.5-c1",
+      "term": "PE",
+      "def": "每个通道的驱动器与接收器合称，负责在引脚上施加激励和接收响应。"
+    },
+    {
+      "id": "4.5-c2",
+      "term": "AC_SET",
+      "def": "S100 的时序设定集，定义周期、驱动沿、比较选通和波形格式。"
+    },
+    {
+      "id": "4.5-c3",
+      "term": ".hed",
+      "def": "声明向量各列所对应引脚的文件，用于按工程映射找到机台通道。"
+    }
+  ]
+}

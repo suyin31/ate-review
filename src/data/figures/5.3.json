@@ -1,0 +1,19 @@
+{
+  "chapterId": "5.3",
+  "figure": {
+    "id": "six-step-clean",
+    "type": "flow",
+    "anchor": { "pos": "after", "h2": "按六步清洗数据" },
+    "caption": "示意图 · 标记和剔除分两步走，只有查实是测试引入的点才从分析样本里剔掉，最后还要重算。",
+    "aria": "流程：取基线、定边界、做标记、找聚集、确认后剔除、再计算六步，标记保留原值，剔除要有证据。",
+    "steps": [
+      { "id": "base", "label": "取基线", "branch": "只用 PASS 样本" },
+      { "id": "bound", "label": "定边界", "branch": "μ ± 3σ 两端都查" },
+      { "id": "mark", "label": "做标记", "branch": "保留原值" },
+      { "id": "group", "label": "找聚集", "branch": "参数、Site、时间段" },
+      { "id": "drop", "label": "确认后剔除", "branch": "有测试干扰证据" },
+      { "id": "recalc", "label": "再计算", "branch": "重算 Cpk" }
+    ],
+    "accent": ["mark", "drop"]
+  }
+}

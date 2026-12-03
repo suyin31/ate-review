@@ -21,6 +21,8 @@ const TERM_MAX = 20
 const SKIP_KEYS = new Set([
   'id', 'type', 'anchor', 'caption', 'aria', 'accent', 'style', 'kind', 'key',
   'noteSide', 'from', 'at', 'riseAt', 'settleAt', 'pos', 'cba',
+  // 引用别的节点 id，不是显示文字。
+  'parent', 'root',
 ])
 
 const fails = []

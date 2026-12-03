@@ -1,0 +1,61 @@
+{
+  "chapterId": "5.6",
+  "figure": {
+    "id": "yield-trace-tree",
+    "type": "tree",
+    "anchor": {
+      "pos": "after",
+      "h2": "把批次良率拆到工位"
+    },
+    "caption": "示意图 · 先拆到工位看落差，再按失效是集中还是飘动决定查机台条件还是芯片本身。",
+    "aria": "决策树：批次良率先按 Site 看良率，某工位显著偏低查该工位的硬件或探针，系统性失效走换位复测，偶然失效先查测量条件。",
+    "root": {
+      "id": "r",
+      "label": "批次良率"
+    },
+    "nodes": [
+      {
+        "id": "site",
+        "parent": "r",
+        "label": "按 Site 看良率",
+        "kind": "cond"
+      },
+      {
+        "id": "low",
+        "parent": "site",
+        "label": "单站偏低",
+        "kind": "cond"
+      },
+      {
+        "id": "sys",
+        "parent": "site",
+        "label": "系统性失效",
+        "kind": "cond"
+      },
+      {
+        "id": "rnd",
+        "parent": "site",
+        "label": "偶然失效",
+        "kind": "cond"
+      },
+      {
+        "id": "hw",
+        "parent": "low",
+        "label": "查该工位的硬件或探针",
+        "kind": "action"
+      },
+      {
+        "id": "swap",
+        "parent": "sys",
+        "label": "换位复测",
+        "kind": "action"
+      },
+      {
+        "id": "cond",
+        "parent": "rnd",
+        "label": "先查测量条件",
+        "kind": "warn"
+      }
+    ]
+  }
+}

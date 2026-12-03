@@ -1,0 +1,78 @@
+{
+  "chapterId": "4.6",
+  "questions": [
+    {
+      "id": "4.6-q1",
+      "difficulty": 1,
+      "stem": "查第一工位引脚所用的机台通道，应看哪一列？",
+      "options": [
+        "device_no",
+        "pin_name",
+        "type",
+        "site1_ch_no"
+      ],
+      "answer": 3,
+      "why": "site1_ch_no 给出第一工位的数字通道号或电源源名。device_no 标脚位，pin_name 标名称，type 标类型。",
+      "anchor": "## 把引脚接到机台资源"
+    },
+    {
+      "id": "4.6-q2",
+      "difficulty": 2,
+      "stem": "测项写入 REJECT_BIN 后，到哪里查分选设备收到的档号？",
+      "options": [
+        "@@PIN_DEFINE_TABLE",
+        "@@BIN_MAP",
+        "@@START_UP_TABLE",
+        "@@SOFTWARE_BIN_GOOD_DVC"
+      ],
+      "answer": 1,
+      "why": "@@BIN_MAP 按软件档号查硬件档号。管脚表映通道，启动表选择编码模式，良品声明指定良品的软件档。",
+      "anchor": "## 把程序分档映到硬件"
+    },
+    {
+      "id": "4.6-q3",
+      "difficulty": 2,
+      "stem": "两个时序引脚组有交集时，交集引脚用哪组配置？",
+      "options": [
+        "文本排在后面的组",
+        "文本排在前面的组",
+        "向量头里先出现的组",
+        "预约里先出现的组"
+      ],
+      "answer": 0,
+      "why": "交集引脚采用时序文本中排在后面的组。向量头定义列序，预约规定测项执行顺序，两者都不决定边沿配置。",
+      "anchor": "## 在周期内安排驱动和采样"
+    },
+    {
+      "id": "4.6-q4",
+      "difficulty": 2,
+      "stem": "工程二的记录只给出软件 Bin 13，怎样确认失败测项？",
+      "options": [
+        "直接判定 ICC 失败",
+        "直接判定 FUNCTION 失败",
+        "查看具体失败记录",
+        "按测项在文件中的定义位置判断"
+      ],
+      "answer": 2,
+      "why": "工程二的 ICC 与 FUNCTION 共用软件 Bin 13，须查看具体失败记录。测项定义位置也不决定预约顺序。",
+      "anchor": "## 看预约和失败出口"
+    }
+  ],
+  "cards": [
+    {
+      "id": "4.6-c1",
+      "term": "@@BOOKING",
+      "def": "按自上而下的顺序安排测项执行的主程序预约表。"
+    },
+    {
+      "id": "4.6-c2",
+      "term": "@@BIN_MAP",
+      "def": "把程序的软件 Bin 映射成分选设备所收硬件 Bin 的工程表。"
+    },
+    {
+      "id": "4.6-c3",
+      "term": "RUN_PATTERN",
+      "def": "按起止标号直接执行主向量文件中指定范围的调用。"
+    }
+  ]
+}

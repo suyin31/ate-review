@@ -1,0 +1,22 @@
+{
+  "chapterId": "1.3",
+  "figure": {
+    "id": "card-tree",
+    "type": "tree",
+    "anchor": { "pos": "after", "h2": "桌面仪器落在哪些板卡" },
+    "caption": "示意图 · 测试机里就四类板卡，每类在 T861 与 STS8200 上都有对应的型号。",
+    "aria": "决策树：测试机分 VI 源、数字通道、交流源与采集、时间测量四类板卡，各给出 DVI1、OVI、DDD、ACS、TMU 等实例。",
+    "root": { "id": "ate", "label": "测试机" },
+    "nodes": [
+      { "id": "vi", "parent": "ate", "label": "VI 源", "kind": "cond" },
+      { "id": "dig", "parent": "ate", "label": "数字通道", "kind": "cond" },
+      { "id": "ac", "parent": "ate", "label": "交流源与采集", "kind": "cond" },
+      { "id": "tm", "parent": "ate", "label": "时间测量", "kind": "cond" },
+      { "id": "dvi", "parent": "vi", "label": "DVI1", "kind": "action" },
+      { "id": "ovi", "parent": "vi", "label": "OVI", "kind": "action" },
+      { "id": "ddd", "parent": "dig", "label": "DDD", "kind": "action" },
+      { "id": "acs", "parent": "ac", "label": "ACS", "kind": "action" },
+      { "id": "tmu", "parent": "tm", "label": "TMU", "kind": "action" }
+    ]
+  }
+}

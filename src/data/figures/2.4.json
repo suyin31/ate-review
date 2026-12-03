@@ -1,0 +1,18 @@
+{
+  "chapterId": "2.4",
+  "figure": {
+    "id": "test-order-flow",
+    "type": "flow",
+    "anchor": { "pos": "after", "h2": "先看整条测试顺序" },
+    "caption": "示意图 · 首测守接触边界、尾测查测试中损伤，中间先确认稳态再看动态响应。",
+    "aria": "流程：OS 首测、静态耗电、稳态输出、动态、OS 尾测；首测守接触边界，动态前先准备计时，尾测查中途损伤。",
+    "steps": [
+      { "id": "os1", "label": "OS 首测", "branch": "守住接触边界" },
+      { "id": "iq", "label": "静态耗电" },
+      { "id": "vout", "label": "稳态输出" },
+      { "id": "dyn", "label": "动态", "branch": "先准备计时" },
+      { "id": "os2", "label": "OS 尾测", "branch": "尾测查中途损伤" }
+    ],
+    "accent": ["os1", "os2"]
+  }
+}

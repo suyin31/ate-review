@@ -1,0 +1,59 @@
+{
+  "chapterId": "2.10",
+  "figure": {
+    "id": "vi-source-loop",
+    "type": "chain",
+    "anchor": {
+      "pos": "after",
+      "h2": "激励怎样送出和读回"
+    },
+    "caption": "示意图 · 设定信号经驱动与量程送到器件端，器件端的响应再经检测与 ADC 读回。",
+    "aria": "链路：DAC、Force Amplifier、I_range、Force_HI 把激励送到 DUT；DUT 下方经 Sense_HI、Voltage Sense INA 到 ADC，电流检测另走 Current Sense INA。",
+    "legend": [
+      {
+        "label": "Force 激励",
+        "style": "solid"
+      },
+      {
+        "label": "Sense 检测",
+        "style": "dashed"
+      }
+    ],
+    "links": [
+      {
+        "id": "dac",
+        "label": "DAC",
+        "note": "设定信号"
+      },
+      {
+        "id": "amp",
+        "label": "Force Amplifier",
+        "note": "驱动输出"
+      },
+      {
+        "id": "range",
+        "label": "I_range",
+        "note": "电流量程"
+      },
+      {
+        "id": "hi",
+        "label": "Force_HI",
+        "note": "送到 DUT"
+      },
+      {
+        "id": "dut",
+        "label": "DUT",
+        "note": "器件端",
+        "noteSide": "left"
+      }
+    ],
+    "branch": {
+      "from": "dut",
+      "nodes": [
+        "Sense_HI",
+        "Voltage Sense INA",
+        "ADC"
+      ]
+    }
+  }
+}

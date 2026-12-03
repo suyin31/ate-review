@@ -269,3 +269,34 @@
 @media (max-width: 720px) {
   .quiz-option { font-size: 14.5px; padding: 12px; }
 }
+
+/* ── matrix 对比矩阵 ── */
+.fig-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.fig-table-wrap[data-fade="right"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+.fig-matrix {
+  width: 100%; min-width: 520px; border-collapse: collapse;
+  font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--text-primary);
+}
+.fig-matrix th, .fig-matrix td {
+  height: 36px; padding: 8px 12px; text-align: left; vertical-align: middle;
+  border-bottom: 1px solid var(--border-default);
+}
+.fig-matrix thead th {
+  font: 500 10.5px/1.4 var(--font-mono); letter-spacing: .06em; color: var(--text-muted);
+}
+.fig-matrix tbody th { font-weight: 500; white-space: nowrap; }
+.fig-matrix tbody tr:last-child > * { border-bottom: 0; }
+.fig-matrix th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-card); }
+.fig-matrix tr.is-warn > th, .fig-matrix tr.is-warn > td { color: var(--warn); }
+
+/* ── grid 映射网格（W2 §2.4）：手机 340 定宽横滚，不缩放 ── */
+.fig-card .grid-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.fig-card .grid-scroll > svg { width: 340px; min-width: 340px; max-width: none; }
+
+/* ── wave 时序图（W2 §2.3）：信号线统一 2px；手机波形 320 定宽横滚，不缩放 ── */
+.fig-card .wave-sig { stroke-width: 2; stroke-linejoin: round; }
+.fig-card .wave-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.fig-card .wave-scroll > svg { width: 320px; min-width: 320px; max-width: none; }

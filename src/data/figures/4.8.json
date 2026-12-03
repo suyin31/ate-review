@@ -1,0 +1,39 @@
+{
+  "chapterId": "4.8",
+  "figure": {
+    "id": "mtshdw-call-chain",
+    "type": "stack",
+    "anchor": {
+      "pos": "after",
+      "h2": "沿调用链找到动作"
+    },
+    "caption": "示意图 · 点号逐层读：硬件对象选子系统，再选引脚集合，最后一层才决定动作。",
+    "aria": "分层图：mtsHdw 硬件对象、子系统、Pins 引脚集合、动作与参数四层，选择引脚集合决定动作范围。",
+    "layers": [
+      {
+        "id": "hdw",
+        "label": "mtsHdw",
+        "note": "硬件对象"
+      },
+      {
+        "id": "sub",
+        "label": "子系统",
+        "note": "先选子系统"
+      },
+      {
+        "id": "pins",
+        "label": "引脚集合",
+        "note": "决定动作的范围",
+        "warn": true
+      },
+      {
+        "id": "act",
+        "label": "动作",
+        "note": "设置电流量程"
+      }
+    ],
+    "accent": [
+      "pins"
+    ]
+  }
+}

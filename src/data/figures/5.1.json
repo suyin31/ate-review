@@ -1,0 +1,19 @@
+{
+  "chapterId": "5.1",
+  "figure": {
+    "id": "datasheet-columns",
+    "type": "matrix",
+    "anchor": { "pos": "before", "h2": "按项号读单位和判限" },
+    "caption": "示意图 · 单位跟着项号走，同一批数据里 KHz 与 MHz 并排，比数之前先对准单位和上下限。",
+    "aria": "对比矩阵：第 1~30 项 OS 电压、31~35 项电源短路电流、36~46 项各参数的单位与上下限。",
+    "head": ["", "参数列", "下限 ~ 上限"],
+    "rows": [
+      { "label": "1~30", "cells": ["OS_*", "-0.9 V 至 -0.3 V 或 -0.2 V"] },
+      { "label": "31~35", "cells": ["POWER_SHORT_*", "-100 ~ 100 UA"] },
+      { "label": "36", "cells": ["VDD_DIG(V)", "1.08~1.32"] },
+      { "label": "39", "cells": ["GPIO2(KHz)", "20~45"] },
+      { "label": "41", "cells": ["GPIO5(MHz)", "19.5~20.5"], "warn": true },
+      { "label": "44", "cells": ["DCDC_read_group()", "0/0，未设上下限"] }
+    ]
+  }
+}

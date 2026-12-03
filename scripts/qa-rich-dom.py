@@ -19,7 +19,17 @@ ROOT = '/workspace/projects/ate-review-v4'
 PORT = 4199
 BASE = f'http://127.0.0.1:{PORT}/ate-review/'
 OUT = os.path.join(ROOT, 'shots/v4-rich-w1')
+# --all：全站铺开后的实拍统一落到 shots/v4-rich-w2/，不盖掉 W1 的六章实拍。
+if '--all' in sys.argv[1:]:
+    OUT = os.path.join(ROOT, 'shots/v4-rich-w2')
 CHAPTERS = ['1.2', '1.5', '1.7', '2.2', '4.2', '5.4']
+# --all：把 src/data/figures/ 下每一章都跑一遍（W2 铺开全站后用）。
+if '--all' in sys.argv[1:]:
+    _fig_dir = os.path.join(ROOT, 'src/data/figures')
+    CHAPTERS = sorted(
+        (f[:-5] for f in os.listdir(_fig_dir) if f.endswith('.json')),
+        key=lambda s: tuple(int(x) for x in s.split('.')),
+    )
 QUIZ_DECK_CHAPTER = '1.2'
 # 站点实际读的主题键是 ate.v4.theme；ate.theme 一并写上。
 THEME_KEYS = ['ate.theme', 'ate.v4.theme']
@@ -249,7 +259,9 @@ async def pass_one(browser, run, vp, theme):
         res = await fig.evaluate(GEOM_JS)
         for k in run.geom:
             run.geom[k] += res['stats'][k]
-        if res['stats']['lines'] == 0:
+        fig_type = await fig.get_attribute('data-fig-type')
+        # matrix（HTML 表格）/ stack（只堆层）/ grid（只有格）本来就没有连线，不算错。
+        if res['stats']['lines'] == 0 and fig_type not in ('matrix', 'stack', 'grid'):
             run.add(tag, 'NO-LINES 图卡里没找到可检查的线段')
         seen = set()
         for it in res['issues']:

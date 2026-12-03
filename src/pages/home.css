@@ -38,6 +38,7 @@
 }
 .resume-foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border-default); display: flex; align-items: center; justify-content: space-between; }
 .resume-done { font-size: 13px; color: var(--text-muted); }
+.resume-due { margin-top: 10px; font-size: 12px; color: var(--text-muted); }
 
 /* Modules */
 .modules { padding-top: 96px; }

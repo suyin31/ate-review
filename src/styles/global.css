@@ -156,3 +156,10 @@ kbd, .kbd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
+
+/* 正文行内 code：长串（如 Read(dpsNoStrobe, 100e3, pinList...)）允许断行，避免手机端横向溢出；不影响 pre 代码块 */
+.prose :not(pre) > code.ic:not(.ic-wrap) {
+  white-space: normal; display: inline; max-width: 100%;
+  overflow-wrap: anywhere; word-break: break-word;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}

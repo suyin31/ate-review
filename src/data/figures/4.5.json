@@ -1,0 +1,19 @@
+{
+  "chapterId": "4.5",
+  "figure": {
+    "id": "s100-pathtrace",
+    "type": "stack",
+    "anchor": { "pos": "after", "h2": "激励和期望怎样汇合" },
+    "caption": "示意图 · 激励从向量存储器经时序与驱动器到引脚，响应再经接收器回来跟期望比对。",
+    "aria": "分层图：Pattern Memory 提供激励向量，Timing 安排动作时间，Driver 对应 VIH 与 VIL 送到 DUT，Receiver 对应 VOH 与 VOL，Compare 核对实际响应。",
+    "layers": [
+      { "id": "pm", "label": "Pattern Memory", "note": "提供激励向量" },
+      { "id": "timing", "label": "Timing", "note": "安排驱动动作发生的时间" },
+      { "id": "driver", "label": "Driver", "note": "对应 VIH 和 VIL" },
+      { "id": "dut", "label": "DUT", "note": "引脚上的电压", "warn": true },
+      { "id": "rx", "label": "Receiver", "note": "对应 VOH、VOL" },
+      { "id": "cmp", "label": "Compare", "note": "核对实际响应" }
+    ],
+    "accent": ["dut"]
+  }
+}
