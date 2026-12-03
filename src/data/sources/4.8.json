@@ -1,64 +1,158 @@
 {
   "id": "4.8",
   "title": "MS8000 的代码：多工位与限值",
-  "oneLine": "按工位取回读数，逐项核对传给判限函数的参数。",
+  "oneLine": "容器放堆配对释放，迭代器取有效工位，按测项与限值选 `TestLimit`。",
   "facts": [
     {
-      "text": "引脚列表容器按引脚组织读数，单脚元素内再按工位取值。",
+      "text": "单位与小数少零会让激励或判限放大千倍",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
     },
     {
-      "text": "SelectFirst 定位首个有效工位，全被屏蔽时返回 loopDone。",
+      "text": "不变参数须用 `const` 锁死防中途被改",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
     },
     {
-      "text": "SelectedSite 返回当前选中的物理工位号。",
+      "text": "枚举右值是常量，不代表左侧变量不可改",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
     },
     {
-      "text": "容器释放后，指向其内部元素的指针随即失效。",
+      "text": "挡位选错会削顶烧脚或淹没微安级漏电",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
     },
     {
-      "text": "TestLimit 重载可按单值、多脚数据、文本或向量结果选择。",
+      "text": "先试出合适固定档再切自动档，免得失真",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
+    },
+    {
+      "text": "量程错配会把漏电坏片放进客户省电板",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
+    },
+    {
+      "text": "硬件指令按控制器、模块、引脚、动作链式执行",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
+    },
+    {
+      "text": "容器不能直接相减，测 `Iq_load` 须取单值",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
+    },
+    {
+      "text": "符号算反会漏放高功耗芯片，耗干客户电池",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
+    },
+    {
+      "text": "默认栈仅 `8KB~16KB`，禁开大数组防爆栈",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
+    },
+    {
+      "text": "采样点数未知的容器必须用 `new` 放进堆区",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
+    },
+    {
+      "text": "测试机无垃圾回收，漏 `delete` 量产必崩",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_TestLimit重载全解析_50期2培训.md"
     },
     {
-      "text": "数值判限可使用代码给出的界限，也可引用流程表的限值。",
-      "source": "10_资料蒸馏/宏泰MS8000/MS8000_TestLimit重载全解析_50期2培训.md"
+      "text": "子指针 `Value1` 借指内部元素，禁止单删",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
     },
     {
-      "text": "文本记录重载用于输出说明，不能代替数值判限。",
-      "source": "10_资料蒸馏/宏泰MS8000/MS8000_TestLimit重载全解析_50期2培训.md"
+      "text": "先完成全工位读取，再 `delete` 容器并置空",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
     }
   ],
   "numbers": [
     {
-      "label": "示例电流",
-      "value": "1 mA",
-      "note": "以 A 为单位传入时写作 1e-3",
+      "label": "用科学计数法写参数",
+      "value": "`20 ns`",
+      "note": "判据：默认时间写 ns，例程写 50e-9（s）与 500*20 ns 间隔，API 时",
       "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
     }
   ],
   "tables": [
     {
-      "caption": "多工位取数顺序",
+      "caption": "默认单位、常量与量程实操",
       "columns": [
-        "动作",
-        "目的"
+        "施加什么",
+        "读什么",
+        "判什么",
+        "不合格的后果"
       ],
       "rows": [
         [
-          "SelectFirst",
-          "定位首个有效工位"
+          "用科学计数法写参数：`1e-3`（`1 mA`）、`2.5e-6`（`2.5 uV`）、`100e3`（`100 kHz`）",
+          "测试机默认单位：`A`、`V`、`ns`、`Hz`；`Delay(1, ms)` 带显式时间单位",
+          "默认时间写 `ns`，例程写 `50e-9`（`s`）与 `500*20 ns` 间隔，API 时间基数【待确认】",
+          "错把 `s` 当 `ns` 填延时，导致未稳采样或量产耗时暴涨"
         ],
         [
-          "SelectedSite",
-          "获得当前读数下标"
+          "用 `const` 锁死配置：`const int sampleRate = 100e3`、`const double currentValue = -200e-6`",
+          "变量声明顺序与 `PpmuIRange IRangeType = PpmuIRange::ppmu200uA` 左值可变性",
+          "变量须先声明后使用；左侧不加 `const` 仍可被改写，加 `const` 才成只读常量",
+          "运行中误改全局量程或采样率，同批芯片判限条件前后漂移"
         ],
         [
-          "SelectNext",
-          "前进到下一有效工位"
+          "配 `PpmuIRange` 固定 `5` 档（`ppmu2uA`/`20uA`/`200uA`/`2mA`/`50mA`）或自动 `2` 档",
+          "`ppmuSmartRange` 按上下限选档，`ppmuAutoRange` 多次测量找最佳档",
+          "固定档覆盖目标电流且留足裕量；已知上下限选 `ppmuSmartRange` 省时间",
+          "小档位测大电流削顶烧保护，大档位测微安漏电分辨率不足放走坏片"
+        ]
+      ]
+    },
+    {
+      "caption": "链式调用、容器提取与派生计算",
+      "columns": [
+        "施加什么",
+        "读什么",
+        "判什么",
+        "不合格的后果"
+      ],
+      "rows": [
+        [
+          "链式设继电器：`mtsHdw.Utility.Pins(\"K0,K1\").SetState(UtilBitState::utilBitState0)`",
+          "控制链路：`mtsHdw` → `Utility` → `Pins(\"K0,K1\")` → `SetState`（`UtilBitState`）",
+          "引脚须绑定物理硬件，不得构造非物理引脚列表；C++ 类封装替代易越界纯 C `struct`",
+          "引脚未绑定或继电器错位，激励未送到 `DUT` 导致测试全盘失效"
+        ],
+        [
+          "配 `DPS` `Pins(\"IN\")` 与 `\"OUT\"` 的 `SetMode(meterCurrent)`、`SetCurrentRange(dps512mA)`、`Strobe(100e3, true, 800)`",
+          "调 `Read(dpsNoStrobe, 100e3, pinListData1/2, dpsReadingFormatAverage, 800)` 后 `SetCurrentAndRange(dps512mA, 0)`",
+          "先对 `pinListData1`（`0~350e-3 A`）与 `pinListData2`（`-350e-3~0 A`）判限防过流",
+          "未先判单路过流直接算差值，短路或虚焊坏片污染派生结果"
+        ],
+        [
+          "用 `Value1 = pinListData1->Item(\"IN\")` 与 `Value2 = pinListData2->Item(\"OUT\")` 取单脚元素",
+          "读 `Value1->Value[0].siteValue` 存 `Iin[0]`、`Value2->Value[0].siteValue` 存 `Iout[0]`",
+          "按 `Iq_load[0] = fabs(Iin[0] + Iout[0])` 算单值，调 `TestLimit` 判 `0~2e-3 A`（`unitAmp`）",
+          "直接拿容器相减编译报错，或 `Iin` 减 `Iout` 漏负号导致高功耗坏片流出"
+        ]
+      ]
+    },
+    {
+      "caption": "堆栈内存边界与容器生命周期",
+      "columns": [
+        "施加什么",
+        "读什么",
+        "判什么",
+        "不合格的后果"
+      ],
+      "rows": [
+        [
+          "在栈上定义局部变量（`int revalue`、`string instanceName`、`double Iin[] = { 0.0 }`）与 `8` 字节指针变量",
+          "编译器自动在栈区分配并随函数退出回收；禁开 `char buf[1024*1024]` 类大数组",
+          "`Iin[]` 自动推断长度为 `1` 并预留多工位下标扩展；大缓存一律迁出栈区",
+          "局部大数组撑爆 `8KB~16KB` 栈空间，量产测试程序异常崩溃"
+        ],
+        [
+          "在堆上创建容器：`mtsPinListData *pinListData1 = new mtsPinListData();`",
+          "显式 `()` 调用无参构造清空引脚列表与计数，跨 `MeasureVoltages` 与 `TestLimit` 传递",
+          "动态采 `20~100` 点且跨 API 传递的对象放堆区，栈区仅留 `8` 字节指针变量",
+          "误用栈对象跨接口传址或未清零计数，引发堆区数据错乱"
+        ],
+        [
+          "测完执行 `delete pinListData1; pinListData1 = NULL;`，管控 `Value1` 与 `pCheckPin`",
+          "检查子指针释放来源与容器置 `NULL` 后是否仍有解引用操作",
+          "严禁单独 `delete Value1`；容器释放后内部元素已销毁，原 `pCheckPin` 严禁再读",
+          "漏 `delete` 跑量产内存泄漏至卡死；重复 `delete` 或读野指针直接崩溃"
         ]
       ]
     }
@@ -66,20 +160,26 @@
   "code": [
     {
       "lang": "cpp",
-      "caption": "有效工位循环内取物理编号",
-      "text": "int site = mtsExec.Sites.SelectedSite();",
-      "source": "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md"
+      "caption": "TestLimit 按工位给限值的函数签名",
+      "text": "int TestLimit\n(\n    long site,                 // 测试站点号\n    double ResultVal,          // 测量值\n    double lowLimit,           // 下限值\n    double hiLimit,            // 上限值\n    const char* formatstring,  // 结果格式化字符串\n    const char* TestName,      // 测试名称\n    const char* testItemName,  // 测试项名称\n    double ForceValue,         // 强制值（如测试电压）\n    UnitType Units = unitNone  // 测量值单位\n);",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_TestLimit重载全解析_50期2培训.md"
     }
   ],
   "pitfalls": [
-    "直接遍历连续下标会把屏蔽工位也算进去。",
-    "单独释放借用的内部元素指针会破坏容器。"
+    "错把 `s` 当 `ns` 填延时，导致未稳采样或量产耗时暴涨",
+    "运行中误改全局量程或采样率，同批芯片判限条件前后漂移",
+    "小档位测大电流削顶烧保护，大档位测微安漏电分辨率不足放走坏片",
+    "引脚未绑定或继电器错位，激励未送到 `DUT` 导致测试全盘失效",
+    "未先判单路过流直接算差值，短路或虚焊坏片污染派生结果",
+    "直接拿容器相减编译报错，或 `Iin` 减 `Iout` 漏负号导致高功耗坏片流出"
   ],
   "pending": [
-    {
-      "text": "【待确认】TestLimit 重载总数",
-      "why": "讲义总述为 14 个，逐项编号到 15。"
-    }
+    "API 时间基数【待确认】",
+    "重载总数 14 vs 15【待确认】",
+    "函数 2 原型 18 参（含 site）与例程 14 参无 site【待确认】",
+    "1/3/5/6/7/8/10/11/12/13/14/15 完整形参原型【待确认】",
+    "文档另列 ResultFail/ResultPass/ResultAll（命名差异【待确认】）",
+    "ForceValue 是否同步驱动硬件源与例程先显式 Force 存在差异【待确认】"
   ],
   "sources": [
     "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md",

@@ -3,11 +3,11 @@ import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import BookModel from './BookModel.tsx'
-import OpenBook, { preloadOpenBookTextures, CLOSED_BASE_YAW, CLOSED_OFFSET, MOBILE_BREAKPOINT, cameraPoses, closedPose } from './OpenBook.tsx'
-import { makeCottonPaper } from './bookTextures.ts'
+import OpenBook, { preloadOpenBookTextures, CLOSED_BASE_YAW, CLOSED_OFFSET, MOBILE_BREAKPOINT, cameraPoses, closedPose, openBookProgress } from './OpenBook.tsx'
+import { makeBookSilhouetteShadow, makeCottonPaper } from './bookTextures.ts'
 
 const BASE_ROT_Y = CLOSED_BASE_YAW
-const DESK = '#191714'
+const DESK = '#38322B'
 
 /** settling：3D 已落定、DOM 目录正在交叉溶解进来，canvas 仍在渲染 */
 export type BookStageState = 'closed' | 'opening' | 'settling' | 'open' | 'closing'
@@ -48,7 +48,7 @@ function ClosedCamera({ active }: { active: boolean }) {
   return null
 }
 
-/** 桌面：#191714，roughness 0.90 / metalness 0.012，极弱棉纸颗粒 bump（repeat 8×8, 0.004） */
+/** 桌面：#38322B，roughness 0.90 / metalness 0.02，极细棉纸颗粒 bump（repeat 8×8, 0.008） */
 function Desk() {
   const bump = useMemo(() => {
     const t = makeCottonPaper(8, 8)
@@ -59,59 +59,90 @@ function Desk() {
   return (
     <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]} receiveShadow>
       <planeGeometry args={[20, 20]} />
-      <meshStandardMaterial color={DESK} roughness={0.9} metalness={0.012} bumpMap={bump} bumpScale={0.004} />
+      <meshStandardMaterial color={DESK} roughness={0.9} metalness={0.02} bumpMap={bump} bumpScale={0.008} />
     </mesh>
   )
 }
 
 type GroupRef = { current: THREE.Group | null }
 
-/** 接地暗影贴图：256² 径向渐变，中心 rgba(0,0,0,.42) → 边缘 0 */
-function makeGroundShadowTexture() {
-  const S = 256
-  const c = document.createElement('canvas')
-  c.width = S
-  c.height = S
-  const ctx = c.getContext('2d')!
-  const g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
-  g.addColorStop(0, 'rgba(0,0,0,.42)')
-  g.addColorStop(0.45, 'rgba(0,0,0,.3)')
-  g.addColorStop(0.75, 'rgba(0,0,0,.105)')
-  g.addColorStop(1, 'rgba(0,0,0,0)')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, S, S)
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  return t
-}
-
 const _aoQuat = new THREE.Quaternion()
 const _aoEuler = new THREE.Euler()
+const _aoPos = new THREE.Vector3()
+
+/** 剪影影相对书心的世界偏移：主光在左后上方 [-1.2,2.8,2.6]，影子落在右前 */
+const SHADOW_DX = 0.006
+const SHADOW_DZ = -0.002
 
 /**
- * 书下接地暗影（替代实时阴影，合上 / 摊开全程显示）：1.0×1.2 m 径向渐变。
- * 每帧读书本根节点（ParallaxBook 组下的 BookModel / OpenBook 根组）的世界 yaw，跟着书转。
+ * 书下剪影接地影（替代实时 shadowMap，SwiftShader 下 shadowMap 会整屏黑）：
+ * closed 层 1.4×1.4 m / open 层 1.9×1.5 m，贴图按书本俯视轮廓模糊生成，白底 + MultiplyBlending 只压暗。
+ * 每帧读书本根节点（ParallaxBook 组下的 BookModel / OpenBook 根组）的世界 yaw 与位置，跟着书转、跟着书心走。
+ * 合上静止：closed 层 1、open 层 0；翻开 / 合上动画中按 camP 交叉溶解，open 层随 coverP 放大 ×1.0→×1.06。
  */
-function GroundAO({ bookRef }: { bookRef: GroupRef }) {
-  const tex = useMemo(() => makeGroundShadowTexture(), [])
-  useEffect(() => () => tex.dispose(), [tex])
-  const mesh = useRef<THREE.Mesh>(null)
+function GroundShadow({ bookRef, closed }: { bookRef: GroupRef; closed: boolean }) {
+  const texClosed = useMemo(() => makeBookSilhouetteShadow('closed'), [])
+  const texOpen = useMemo(() => makeBookSilhouetteShadow('open'), [])
+  useEffect(
+    () => () => {
+      texClosed.dispose()
+      texOpen.dispose()
+    },
+    [texClosed, texOpen],
+  )
+  const closedMesh = useRef<THREE.Mesh>(null)
+  const openMesh = useRef<THREE.Mesh>(null)
   useFrame(() => {
     const book = bookRef.current?.children[0]
-    if (!book || !mesh.current) return
+    const cm = closedMesh.current
+    const om = openMesh.current
+    if (!book || !cm || !om) return
     book.getWorldQuaternion(_aoQuat)
-    mesh.current.rotation.z = _aoEuler.setFromQuaternion(_aoQuat, 'YXZ').y
+    const yaw = _aoEuler.setFromQuaternion(_aoQuat, 'YXZ').y
+    book.getWorldPosition(_aoPos)
+    for (const m of [cm, om]) {
+      m.rotation.z = yaw
+      m.position.x = _aoPos.x + SHADOW_DX
+      m.position.z = _aoPos.z + SHADOW_DZ
+    }
+    const camP = closed ? 0 : openBookProgress.camP
+    const coverP = closed ? 0 : openBookProgress.coverP
+    om.scale.setScalar(1 + 0.06 * coverP)
+    const oc = 1 - camP
+    const oo = camP
+    cm.visible = oc > 0.001
+    om.visible = oo > 0.001
+    ;(cm.material as THREE.MeshBasicMaterial).opacity = oc
+    ;(om.material as THREE.MeshBasicMaterial).opacity = oo
   })
+  const x0 = CLOSED_OFFSET[0] + SHADOW_DX
+  const z0 = CLOSED_OFFSET[2] + SHADOW_DZ
   return (
-    <mesh
-      ref={mesh}
-      rotation={[-Math.PI / 2, 0, BASE_ROT_Y]}
-      position={[CLOSED_OFFSET[0] + 0.01, 0.0008, CLOSED_OFFSET[2] + 0.01]}
-      renderOrder={-1}
-    >
-      <planeGeometry args={[1.0, 1.2]} />
-      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
-    </mesh>
+    <>
+      <mesh ref={closedMesh} name="ground-shadow-closed" rotation={[-Math.PI / 2, 0, BASE_ROT_Y]} position={[x0, 0.0006, z0]} renderOrder={-1}>
+        <planeGeometry args={[1.4, 1.4]} />
+        <meshBasicMaterial
+          map={texClosed}
+          blending={THREE.MultiplyBlending}
+          premultipliedAlpha
+          transparent
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh ref={openMesh} name="ground-shadow-open" rotation={[-Math.PI / 2, 0, BASE_ROT_Y]} position={[x0, 0.0009, z0]} renderOrder={-1} visible={false}>
+        <planeGeometry args={[1.9, 1.5]} />
+        <meshBasicMaterial
+          map={texOpen}
+          blending={THREE.MultiplyBlending}
+          premultipliedAlpha
+          transparent
+          opacity={0}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+    </>
   )
 }
 
@@ -160,7 +191,7 @@ export function BookStage(props: BookStageProps) {
   )
   const mobile = typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT
   const closed = props.stage === 'closed'
-  // 书本外层组：GroundAO 每帧读它子节点的世界 yaw
+  // 书本外层组：GroundShadow 每帧读它子节点的世界 yaw
   const bookRef = useRef<THREE.Group>(null)
   return (
     <Canvas
@@ -172,21 +203,21 @@ export function BookStage(props: BookStageProps) {
       camera={{ position: initial.pos, fov: initial.fov, near: 0.05, far: 20 }}
       onCreated={({ gl, camera }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping
-        gl.toneMappingExposure = 1.08
+        gl.toneMappingExposure = 1.16
         camera.lookAt(...initial.look)
       }}
     >
       <color attach="background" args={[DESK]} />
-      <fog attach="fog" args={[DESK, 3.2, 9]} />
+      <fog attach="fog" args={[DESK, 4.5, 12]} />
       <ClosedCamera active={props.stage === 'closed'} />
 
       <Desk />
-      <GroundAO bookRef={bookRef} />
+      <GroundShadow bookRef={bookRef} closed={closed} />
 
-      {/* 主光：暖白，左后上方 */}
+      {/* 主光：暖白，镜头左后方（侧向明暗过渡，非正上方） */}
       <directionalLight
-        position={[-1.8, 3.6, 1.6]}
-        intensity={2.4}
+        position={[-1.2, 2.8, 2.6]}
+        intensity={1.5}
         color="#FFF3E2"
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
@@ -203,7 +234,9 @@ export function BookStage(props: BookStageProps) {
       <directionalLight position={[2.4, 2.0, -1.6]} intensity={0.35} color="#CFD8E8" />
       {/* 正后偏低的暖光，打亮纸口下缘 */}
       <directionalLight position={[0.3, 0.8, -3]} intensity={0.5} color="#FFE9CF" />
-      <ambientLight intensity={0.16} />
+      {/* 右侧暖补光：把右页从暗部拉回来，左右页亮度接近 */}
+      <directionalLight position={[2.2, 2.4, 1.6]} intensity={0.45} color="#FFF1DE" />
+      <ambientLight intensity={0.34} />
 
       {/* 本地环境光（不加载网络 HDR），强度压低避免纸面发塑料光 */}
       <Environment resolution={256}>

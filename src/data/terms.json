@@ -744,5 +744,183 @@
     "def": "用一组器件的测量分布设置筛查界限，挑出规格内仍显异常的芯片。",
     "chapter": "5.5",
     "aliases": []
+  },
+  {
+    "term": "七段式",
+    "en": "Seven-step Sequence",
+    "zh": "测试项七步",
+    "def": "设条件、加激励、等稳、采样、判限、记录、清理的固定顺序。",
+    "chapter": "1.7",
+    "aliases": [
+      "七动作"
+    ]
+  },
+  {
+    "term": "条件抄录",
+    "en": "Condition Logging",
+    "zh": "测试条件记录",
+    "def": "判限前把量程、延时、上下限一并记下，复测才对得上。",
+    "chapter": "1.7",
+    "aliases": []
+  },
+  {
+    "term": "工位循环",
+    "en": "Site Loop",
+    "zh": "多工位遍历",
+    "def": "按工位逐个加激励、读数并把结果写进数组的循环结构。",
+    "chapter": "2.6",
+    "aliases": [
+      "Site 循环"
+    ]
+  },
+  {
+    "term": "结果表",
+    "en": "Datalog",
+    "zh": "数据记录",
+    "def": "每颗芯片每个测试项的读数与判定汇总成的记录表。",
+    "chapter": "2.6",
+    "aliases": [
+      "Datalog"
+    ]
+  },
+  {
+    "term": "PGSEditor",
+    "en": "PGS Editor",
+    "zh": "图形化编辑",
+    "def": "按测试项顺序编排流程并填限值的图形化编辑环境。",
+    "chapter": "2.9",
+    "aliases": [
+      "PGS 编辑器"
+    ]
+  },
+  {
+    "term": "源测闭环",
+    "en": "Force-Measure Loop",
+    "zh": "激励回读闭环",
+    "def": "加激励、等建立、回读、判限再隔离的完整量测回路。",
+    "chapter": "2.10",
+    "aliases": []
+  },
+  {
+    "term": "积分型VI源",
+    "en": "Integrating VI Source",
+    "zh": "等效开路源",
+    "def": "开路等效、带偏置电压的源，量程与建立时间决定读数。",
+    "chapter": "2.10",
+    "aliases": [
+      "IVI"
+    ]
+  },
+  {
+    "term": "BGS 框架",
+    "en": "BGS Framework",
+    "zh": "测试代码框架",
+    "def": "把测试项按顺序编排、统一加源采样与判限的代码骨架。",
+    "chapter": "3.7",
+    "aliases": [
+      "BGS"
+    ]
+  },
+  {
+    "term": "1SITE 板",
+    "en": "1SITE Board",
+    "zh": "单工位测试板",
+    "def": "只服务一个工位的负载板，数字与模拟支路靠继电器切换。",
+    "chapter": "3.8",
+    "aliases": [
+      "单工位板"
+    ]
+  },
+  {
+    "term": "比较型向量",
+    "en": "Compare Vector",
+    "zh": "带期望向量",
+    "def": "每拍同时给驱动码与期望码，采样沿逐脚比对的向量行。",
+    "chapter": "4.4",
+    "aliases": [
+      "功能向量"
+    ]
+  },
+  {
+    "term": "禁止态",
+    "en": "Inhibit State",
+    "zh": "使能封锁态",
+    "def": "使能组合让全部输出为高的状态，必须单独测一段向量。",
+    "chapter": "4.4",
+    "aliases": [
+      "封锁态"
+    ]
+  },
+  {
+    "term": "RlyType",
+    "en": "Relay Type",
+    "zh": "继电器类型互斥",
+    "def": "PE、PPMU、BPMU、DPS 四类资源共用继电器时的互斥声明。",
+    "chapter": "4.7",
+    "aliases": [
+      "继电器互斥"
+    ]
+  },
+  {
+    "term": "DPS 并联",
+    "en": "DPS Parallel",
+    "zh": "电源并联",
+    "def": "多路电源并接供大电流，最多八路且 Sense 只接一根。",
+    "chapter": "4.7",
+    "aliases": []
+  },
+  {
+    "term": "STDF",
+    "en": "Standard Test Data Format",
+    "zh": "标准测试数据格式",
+    "def": "行业通用的原始测试数据格式，字段全、可被专业软件解析。",
+    "chapter": "5.1",
+    "aliases": []
+  },
+  {
+    "term": "硬件 Bin",
+    "en": "Hardware Bin",
+    "zh": "分选号",
+    "def": "机台当场给出、决定芯片进哪个料道的分选编号。",
+    "chapter": "5.1",
+    "aliases": [
+      "HW Bin"
+    ]
+  },
+  {
+    "term": "首超项",
+    "en": "First Failing Test",
+    "zh": "首个超限项",
+    "def": "按测试顺序第一个超出限值的测试项，停测点就在它这里。",
+    "chapter": "5.6",
+    "aliases": []
+  },
+  {
+    "term": "换站复测",
+    "en": "Site Swap Retest",
+    "zh": "换位复测",
+    "def": "把可疑芯片换到正常工位重测，用来区分工位与器件问题。",
+    "chapter": "5.6",
+    "aliases": [
+      "换位复测"
+    ]
+  },
+  {
+    "term": "RUN_PATTERN",
+    "en": "RUN_PATTERN",
+    "zh": "跑向量指令",
+    "def": "按起止标号执行一段向量并回写比对结果的机台指令。",
+    "chapter": "4.6",
+    "aliases": []
+  },
+  {
+    "term": "压差",
+    "en": "Dropout Voltage",
+    "zh": "压差",
+    "def": "输入贴近输出时调节管失去余量的临界点，压差越小越省电。",
+    "chapter": "2.8",
+    "aliases": [
+      "Dropout"
+    ]
   }
 ]

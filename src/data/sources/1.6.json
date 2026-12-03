@@ -1,52 +1,189 @@
 {
   "id": "1.6",
   "title": "测试程序长什么样",
-  "oneLine": "每个工位的读数按下标存好，再交给对应的测试项。",
+  "oneLine": "先并行采样，再按工位下标存读数并回填同一工位。",
   "facts": [
     {
-      "text": "工程中的测试函数从参数结构取得条件，并为每个测量结果分配变量。",
-      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
-    },
-    {
-      "text": "sfloat 为每个工位保存独立读数，同一条测量指令可服务多个有效工位。",
-      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
-    },
-    {
-      "text": "教学示例用外层循环选工位、内层循环选通道，以两个下标区分结果。",
+      "text": "T861 基础示例以 USER_MAIN_TEST 为总测试入口。",
       "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
     },
     {
-      "text": "逐站测试结束后恢复工位状态，后续测项才能按原工位集合执行。",
+      "text": "pinmap 为机台指令提供引脚名和引脚组名。",
       "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
     },
     {
-      "text": "StsGetParam 用函数序号和参数名取得参数对象；参数被删除时可能返回空指针。",
-      "source": "10_资料蒸馏/STS8200软件与PGS.md"
+      "text": "方案测试项、生成的测试项文件和加载后的测试列表应一致。",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
     },
     {
-      "text": "SetTestResult 按工位和子单元提交结果，索引 0 对应第一工位或第一单元。",
-      "source": "10_资料蒸馏/STS8200软件与PGS.md"
+      "text": "T861 测试项从 func.params 取条件，并记录失效分档。",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
+    },
+    {
+      "text": "sfloat 给每个工位单独存一份测量值。",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
+    },
+    {
+      "text": "双层循环外层切工位，内层扫该工位的通道。",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+    },
+    {
+      "text": "退出切站循环后用 restore_site_status 恢复工位状态。",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+    },
+    {
+      "text": "STS8200 示例先并测采样，再用 GetMeasResult(i) 逐站读回。",
+      "source": "10_资料蒸馏/STS8200板卡与API.md"
+    },
+    {
+      "text": "adresult[i] 与 SetTestResult 的首参使用同一工位下标。",
+      "source": "10_资料蒸馏/STS8200板卡与API.md"
+    },
+    {
+      "text": "ICC 参数对象对应测试项，SetTestResult 将电流回填到指定工位。",
+      "source": "10_资料蒸馏/STS8200板卡与API.md"
+    },
+    {
+      "text": "CBIT128 不做工位绑定，多工位各分配独立位区间。",
+      "source": "10_资料蒸馏/STS8200板卡与API.md"
+    },
+    {
+      "text": "data_log 的 power 必须与测试方案表头量级一致。",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
     }
   ],
-  "numbers": [],
-  "tables": [],
+  "numbers": [
+    {
+      "label": "工位下标起点",
+      "value": "`0`",
+      "note": "`i=0` 对应 `Site 1`，`i=1` 对应 `Site 2`。",
+      "source": "10_资料蒸馏/STS8200板卡与API.md"
+    },
+    {
+      "label": "首个子单元下标",
+      "value": "`0`",
+      "note": "对应子单元 `1`。",
+      "source": "10_资料蒸馏/STS8200板卡与API.md"
+    },
+    {
+      "label": "电流上报换算",
+      "value": "`*1000`",
+      "note": "乘以此系数转成 `mA`。",
+      "source": "10_资料蒸馏/STS8200板卡与API.md"
+    },
+    {
+      "label": "单层通道激励电流",
+      "value": "`10 mA`",
+      "note": "单层循环示例同时设 `3.3 V`。",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+    },
+    {
+      "label": "单层通道等待时间",
+      "value": "`200 µs`",
+      "note": "加激励后等待再读电压。",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+    },
+    {
+      "label": "双层通道激励电流",
+      "value": "`5 mA`",
+      "note": "同时设 `2.5 V`，等 `150 µs`。",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+    },
+    {
+      "label": "电压分档通过区间",
+      "value": "`2.0～4.0 V`",
+      "note": "两端含边界，示例归 `bin 1`。",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+    },
+    {
+      "label": "日志备注长度",
+      "value": "`≤12` 字符",
+      "note": "对应 `data_log` 的 `notes` 参数。",
+      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "工位下标怎样贯穿读数和报告",
+      "columns": [
+        "环节",
+        "写法",
+        "核对点"
+      ],
+      "rows": [
+        [
+          "并行采样",
+          "dvi0.MeasureVI(MI, 100, 30);",
+          "采样放在工位循环前"
+        ],
+        [
+          "逐站读取",
+          "adresult[i] = dvi0.GetMeasResult(i);",
+          "读回工位和数组下标一致"
+        ],
+        [
+          "按站交卷",
+          "ICC->SetTestResult(i, 0, adresult[i]*1000);",
+          "工位、子单元和单位一致"
+        ],
+        [
+          "核对工位配置",
+          "PGS SiteCnt 与 SITENUM",
+          "`SiteCnt=1` 混配 `SITENUM=2` 会丢结果"
+        ]
+      ]
+    },
+    {
+      "caption": "通道示例的判限和分档",
+      "columns": [
+        "示例",
+        "条件",
+        "分档"
+      ],
+      "rows": [
+        [
+          "单层",
+          "`>3.5 V` 或 `<3.0 V`",
+          "`bin 99`"
+        ],
+        [
+          "双层",
+          "`<2.3 V`",
+          "`99`"
+        ],
+        [
+          "双层",
+          "`>2.7 V`",
+          "`98`"
+        ],
+        [
+          "双层",
+          "两限之间，含边界",
+          "`1`"
+        ]
+      ]
+    }
+  ],
   "code": [
     {
-      "lang": "c",
-      "caption": "培训片段：双层循环选工位、测通道并恢复工位状态",
-      "text": "void Demo_Nest_For(void)\n{\n    int max_site = 4;\n    int max_channel = 6;\n    int site_loop, ch_loop;      // 两层循环独立计数器\n    sfloat result[4][6];         // 二维定长数组\n\n    for(site_loop = 0; site_loop < max_site; site_loop++)   // 外层：遍历全部站点\n    {\n        activate_one_site(site_loop);      // ★ MSL 站点切换\n        dc_init(XVI_GROUP);\n\n        for(ch_loop = 0; ch_loop < max_channel; ch_loop++)   // 内层：当前站点全部通道\n        {\n            dc_force(XVI[ch_loop], 5e-3, 2.5f);\n            delay_us(150);\n            dc_measure(XVI[ch_loop], MEASURE_VOLTAGE, result[site_loop][ch_loop]);\n\n            if(result[site_loop][ch_loop] < 2.3f)       data_log(FUNC_XVI, ch_loop, result[site_loop], POWER_V, 99);\n            else if(result[site_loop][ch_loop] > 2.7f)  data_log(FUNC_XVI, ch_loop, result[site_loop], POWER_V, 98);\n            else                                        data_log(FUNC_XVI, ch_loop, result[site_loop], POWER_V, 1);\n        }\n    }\n    restore_site_status();            // ★ 循环结束恢复站点状态\n}",
-      "source": "10_资料蒸馏/T861工程/基础C代码示例.md"
+      "lang": "cpp",
+      "caption": "并行采电流后逐工位读回并回填",
+      "text": "CParam *ICC = StsGetParam(funcindex, \"ICC\"); // 绑定测试项参数\ndvi0.MeasureVI(MI, 100, 30);                 // 先让硬件并行采样\nfor (i=0; i<SITENUM; i++)\n{\n    adresult[i] = dvi0.GetMeasResult(i);      // 读入本工位的数组元素\n    ICC->SetTestResult(i, 0, adresult[i]*1000); // 转成毫安，回填本工位\n}",
+      "source": "10_资料蒸馏/STS8200板卡与API.md"
     }
   ],
   "pitfalls": [
-    "用通道号代替工位号，会把结果写进另一颗芯片的记录。",
-    "参数对象为空时仍提交结果，无法正确回填。"
+    "数组写死下标零会让副工位漏报。",
+    "漏乘换算系数会让读数和限值单位错配。",
+    "把低电平测试结果写进高电平参数会造成错判。",
+    "退出切站循环后忘记恢复工位会让后续测试漏站。",
+    "把数组整行传给 data_log 会造成参数类型错误。",
+    "把越界条件的逻辑或写成逻辑与会使判限失效。"
   ],
   "pending": [
-    {
-      "text": "教学示例中 data_log 的结果维度",
-      "why": "采样写入双下标位置，上报却只取第一维；实际调用需按工程类型和手册核对。"
-    }
+    "多站 SiteCnt 冲突【待确认】。",
+    "量产 Bin 号以方案为准【待确认】。",
+    "RANGE_* 的定义依本工程头文件【待确认】。"
   ],
   "sources": [
     "10_资料蒸馏/T861工程/基础C代码示例.md",

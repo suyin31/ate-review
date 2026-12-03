@@ -1,15 +1,174 @@
 {
   "id": "2.9",
   "title": "8200 的软件分层与 PGS",
-  "oneLine": "把工位和限值逐项对回参数表，找出可能放过坏片的空栏。",
-  "facts": [],
-  "numbers": [],
-  "tables": [],
-  "code": [],
-  "pitfalls": [],
-  "pending": [],
+  "oneLine": "控编测分层，`PGS` 管条件和判限，逐项核限并验证失效分档。",
+  "facts": [
+    {
+      "text": "控制台 control.exe 是系统控制中心。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+    },
+    {
+      "text": "Testui.exe 是运行测试的操作界面。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+    },
+    {
+      "text": "PGSEdit.dll 是程序编辑工具。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+    },
+    {
+      "text": "STSCAL.exe 负责校准，StsDebug.exe 用于调试。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+    },
+    {
+      "text": "dataAnalyse.exe 用于数据转换、分析及处理。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+    },
+    {
+      "text": "PGS 的 Function、Param 和 Condition 分别管理函数、参数与条件。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "Function 的排列决定执行顺序和 funcIndex。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "StsGetParam 以 Param 名称绑定，Symbol 用于显示。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "未配置分档时，系统生成默认 Pass Bin 和 Fail Bin。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "改限值保存后需 Check 和 Update，才能同步运行界面。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "增删改函数或参数需生成代码并重编 DLL。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "Min 或 Max 留空可能启用宽限值窗，使超差器件通过。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "STSEnableCfgCheck() 用于配置检查。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+    },
+    {
+      "text": "Measure() 触发量测，GetMeasResult() 返回读数。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    }
+  ],
+  "numbers": [
+    {
+      "label": "演示模式测试次数",
+      "value": "`100` 次",
+      "note": "未插软件狗进入 demo",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md"
+    },
+    {
+      "label": "软硬分档号",
+      "value": "`1~32767`",
+      "note": "SWBin 与 HWBin 的范围",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "label": "默认限值",
+      "value": "`10^-10` 与 `10^10`",
+      "note": "精确符号 `-10^10`【待确认】",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "label": "os_ven 上限",
+      "value": "`-0.2`",
+      "note": "误录 `+0.2` 可放过 `0 V` 短路值",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "label": "结果换算系数",
+      "value": "`1`、`1e3`、`1e6`",
+      "note": "按目标单位选取后再上报",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "配置修改与生效操作",
+      "columns": [
+        "改动",
+        "生效操作",
+        "漏做的后果"
+      ],
+      "rows": [
+        [
+          "限值、单位或条件",
+          "保存后 Check 和 Update",
+          "运行仍用旧限值"
+        ],
+        [
+          "函数或参数",
+          "关 TestUI 后生成代码并重编 DLL",
+          "运行可能加载旧 DLL"
+        ]
+      ]
+    },
+    {
+      "caption": "放行前核对",
+      "columns": [
+        "核对项",
+        "应见结果",
+        "漏查后果"
+      ],
+      "rows": [
+        [
+          "Min、Max 和极性",
+          "与量产规格一致",
+          "默认宽窗或反号造成漏判"
+        ],
+        [
+          "TestUI 各工位参数行",
+          "参测项目有实测值",
+          "参数漏测或结果缺失"
+        ],
+        [
+          "BinOutDut",
+          "超限结果进入预期失效档",
+          "不良器件误分为良品"
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "lang": "cpp",
+      "caption": "按参数名查找并上报实测值的调用摘录",
+      "text": "StsGetParam(funcIndex, \"ParamName\") // 用 Param 名称查找绑定\nSetTestResult(site, 0, val) // 上报该工位的实测值",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "lang": "cpp",
+      "caption": "读取当前条件与判限配置的调用摘录",
+      "text": "GetConditionCurSelDouble() // 读当前条件\nGetMinLimit() // 查下限\nGetMaxLimit() // 查上限",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    }
+  ],
+  "pitfalls": [
+    "混用 Param 与 Symbol 会使参数绑定失败。",
+    "漏核换算系数可把微安漏电报成 0。",
+    "Check 后漏点 Update，运行可能沿用旧限值。",
+    "漏选参测或工位，参数行可能空白。",
+    "Overwrite 可能覆盖手写代码。"
+  ],
+  "pending": [
+    "PAT 方向【待确认】",
+    "默认限值的精确符号 -10^10【待确认】",
+    "跨函数的 Param 重名规则【待确认】",
+    "TestUI 空白官方判据【待确认】"
+  ],
   "sources": [
     "10_资料蒸馏/STS8200标准参考库/03_软件_01_STS8200软件使用的模块.md",
+    "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md",
     "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
   ]
 }

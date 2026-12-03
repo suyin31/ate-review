@@ -33,7 +33,7 @@
 }
 
 .desk__vignette {
-  background: radial-gradient(120% 90% at 50% 38%, transparent 42%, rgba(0, 0, 0, .62) 100%);
+  background: radial-gradient(120% 90% at 50% 38%, transparent 42%, rgba(0, 0, 0, .34) 100%);
 }
 
 .desk__grain {

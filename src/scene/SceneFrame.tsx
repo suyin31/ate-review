@@ -11,7 +11,8 @@ export function SceneFrame(props: BookStageProps) {
       </div>
       <div className="desk__vignette" aria-hidden="true" />
       <div className="desk__grain" aria-hidden="true" />
-      <p className="desk__mark">ATE 复习台 · 2026</p>
+      {/* 只在合上态显示；翻开 / 落定阶段会和手机端「合上书本」叠字 */}
+      {stage === 'closed' && <p className="desk__mark">ATE 复习台 · 2026</p>}
       {stage === 'closed' && <p className="desk__hint">点击书本翻开</p>}
     </div>
   )

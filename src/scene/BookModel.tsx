@@ -24,7 +24,7 @@ const BOARD_RADIUS = Math.min(0.003, BOARD_T / 2 - 0.0001)
 // 纸页块：14 层薄片，前口按 OJO 4 档 x 偏移循环（板外伸 9–15 mm），天头/地脚各外伸 9 mm
 const LAYER_COUNT = 14
 const LAYER_FRONT_X = [0.293, 0.291, 0.289, 0.287]
-const LAYER_COLORS = ['#EDE4CF', '#E6DCC6', '#DED4BC', '#D6CCB2']
+const LAYER_COLORS = ['#F3E8D2', '#EFE4CD', '#EBE0C8', '#E7DCC3']
 const PAGE_BACK_X = -0.296
 const PAGE_HALF_D = 0.413
 const STACK_Y0 = BOARD_T
@@ -47,6 +47,8 @@ const HEADBAND = '#5C1A1A'
 const COVER_TOP = COVER_Y + BOARD_T / 2
 const PAGE_COLOR = '#EEE6D4'
 const SHEEN_COLOR = '#E8D8C0'
+/** 封面 sheen 偏暗，避免把印字的黑抬亮 */
+const COVER_SHEEN_COLOR = '#C9B79C'
 
 /** 合上书在书本局部坐标中的包围范围（供 fit.ts 取景） */
 export const CLOSED_BOOK_BOUNDS = {
@@ -199,14 +201,15 @@ export function ClosedBook({ coverAngle }: ClosedBookProps) {
     const coverParams: THREE.MeshPhysicalMaterialParameters = {
       roughness: 0.78,
       metalness: 0,
-      sheen: 0.28,
+      sheen: 0.1,
       sheenRoughness: 0.76,
-      sheenColor: new THREE.Color(SHEEN_COLOR),
-      clearcoat: 0.07,
+      sheenColor: new THREE.Color(COVER_SHEEN_COLOR),
+      clearcoat: 0.02,
       clearcoatRoughness: 0.93,
-      envMapIntensity: 0.16,
+      envMapIntensity: 0.1,
       bumpMap: textures.coverBump,
-      bumpScale: 0.022,
+      // 细颗粒凹凸，略加强让纤维可见
+      bumpScale: 0.014,
     }
     const board = new THREE.MeshPhysicalMaterial({ ...coverParams, color: COTTON_BASE })
     // 印刷面：贴图自带 #F3EBD8 棉纸底，材质色取白，避免二次压暗

@@ -1,13 +1,193 @@
 {
   "id": "2.6",
   "title": "从工程入口追到工位结果",
-  "oneLine": "顺着工程入口、测试项和工位下标追到一笔读数。",
-  "facts": [],
-  "numbers": [],
-  "tables": [],
-  "code": [],
-  "pitfalls": [],
-  "pending": [],
+  "oneLine": "先核对工程入口，再进入测试项，按工位计算并把读数写入结果表。",
+  "facts": [
+    {
+      "text": "在 `VirtualATE` 上运行前，应先编译确认 `0 error`。",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
+    },
+    {
+      "text": "`load_pinmap_file()` 用于加载引脚映射。",
+      "source": "10_资料蒸馏/T861工程/MSL编程手册.md"
+    },
+    {
+      "text": "`T07` 在全流程末尾重复检查开短路。",
+      "source": "10_资料蒸馏/T861工程/七项测试流程.md"
+    },
+    {
+      "text": "`T02` 的 `T02_CURRENT` 测空载静态电流、带载自身消耗与关断漏电。",
+      "source": "10_资料蒸馏/T861工程/七项测试流程.md"
+    },
+    {
+      "text": "空载上电用大电流档承受冲击，稳定后切小量程测量。",
+      "source": "10_资料蒸馏/T861工程/七项测试流程.md"
+    },
+    {
+      "text": "带载自身电流由输入电流加上负值输出电流求得。",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
+    },
+    {
+      "text": "`s_add` 按工位相加，写入对应工位的结果。",
+      "source": "10_资料蒸馏/T861工程/MSL编程手册.md"
+    },
+    {
+      "text": "用 `CSC_LAST_SITE` 遍历工位，用 `IS_SITE_ACTIVE` 筛选激活工位。",
+      "source": "10_资料蒸馏/T861工程/MSL编程手册.md"
+    },
+    {
+      "text": "共享通道逐站测量前用 `store_site_status()`，测完用 `restore_site_status()`。",
+      "source": "10_资料蒸馏/T861工程/MSL编程手册.md"
+    },
+    {
+      "text": "`data_log` 记录工位结果并分 `bin`，子测试号从 `0` 开始。",
+      "source": "10_资料蒸馏/T861工程/MSL编程手册.md"
+    },
+    {
+      "text": "`SOF` 在工位失败后停止该工位，`COF` 继续跑后续项。",
+      "source": "10_资料蒸馏/T861工程/MSL编程手册.md"
+    },
+    {
+      "text": "关断测量前须甩开电容、浮空输出并拉低 `EN`。",
+      "source": "10_资料蒸馏/T861工程/七项测试流程.md"
+    },
+    {
+      "text": "`user_start_test()` 用 `stop_on_fail_PPflag()` 或 `continue_on_fail_PPflag()` 设置停测策略。",
+      "source": "10_资料蒸馏/T861工程/MSL编程手册.md"
+    },
+    {
+      "text": "`system_status_on()` 启用 `system_status` 的通道状态记录。",
+      "source": "10_资料蒸馏/T861工程/MSL编程手册.md"
+    }
+  ],
+  "numbers": [
+    {
+      "label": "空载上电电压",
+      "value": "5 V",
+      "note": "空载上电用 `20 mA` 档。",
+      "source": "10_资料蒸馏/T861工程/七项测试流程.md"
+    },
+    {
+      "label": "空载上电档位",
+      "value": "20 mA",
+      "note": "上电限额为 `10 mA`。",
+      "source": "10_资料蒸馏/T861工程/七项测试流程.md"
+    },
+    {
+      "label": "空载测量限额",
+      "value": "100 µA",
+      "note": "上电稳定后切 `RANGE_200_UA`。",
+      "source": "10_资料蒸馏/T861工程/七项测试流程.md"
+    },
+    {
+      "label": "空载典型电流",
+      "value": "35 µA",
+      "note": "稳定后用小量程测量。",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
+    },
+    {
+      "label": "带载输入电压",
+      "value": "3.8 V",
+      "note": "输入限额为 `400 mA`。",
+      "source": "10_资料蒸馏/T861工程/七项测试流程.md"
+    },
+    {
+      "label": "带载输出设定",
+      "value": "-300 mA",
+      "note": "`DVI_VOUT` 吸流。",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
+    },
+    {
+      "label": "关断测量档位",
+      "value": "1 mA",
+      "note": "输出浮空且 `EN` 拉低。",
+      "source": "10_资料蒸馏/T861工程/七项测试流程.md"
+    },
+    {
+      "label": "电流采样间隔",
+      "value": "200 µs",
+      "note": "程序设置平均次数为 `20`。",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "从入口到结果表",
+      "columns": [
+        "层级",
+        "定位点",
+        "易错处"
+      ],
+      "rows": [
+        [
+          "工程",
+          "`user.h`、`user.cpp`、`.map`",
+          "加载过期 `DLL`"
+        ],
+        [
+          "测试项",
+          "`Txx_XXX(test_function& func)`",
+          "`func.params` 取错参数"
+        ],
+        [
+          "工位循环",
+          "`sfloat`、`IS_SITE_ACTIVE`",
+          "只算第一个工位"
+        ],
+        [
+          "结果表",
+          "`data_log`、`test_no`",
+          "子测试号或量级错配"
+        ]
+      ]
+    },
+    {
+      "caption": "电流三段与判限",
+      "columns": [
+        "条件",
+        "读数",
+        "规格"
+      ],
+      "rows": [
+        [
+          "空载",
+          "`iq_noload`",
+          "`≤55 µA`（典型 `35 µA`）"
+        ],
+        [
+          "带载",
+          "`iq_load`",
+          "典型 `370 µA`，上限【待确认】"
+        ],
+        [
+          "关断",
+          "`ishdn`",
+          "`≤2 µA`（`-40～85 °C`）"
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "lang": "cpp",
+      "caption": "带载电流分别采样并按工位合成",
+      "text": "// 输入和输出电流分别采样，保留各工位对应关系\ndc_measure(DVI_VIN,  MEASURE_CURRENT, iq_load_in,  20, NO_DIFF_RANGE, 200);\ndc_measure(DVI_VOUT, MEASURE_CURRENT, iq_load_out, 20, NO_DIFF_RANGE, 200);\n\n// 逐工位加上带符号的输出电流，抵消负载电流\ns_add(iq_load, iq_load_in, iq_load_out);",
+      "source": "10_资料蒸馏/T861工程/从零写测试程序.md"
+    }
+  ],
+  "pitfalls": [
+    "方案、程序文件与测试列表项数不齐会漏测。",
+    "切小量程后立即采样会读到过渡态。",
+    "只写 `[0]` 会漏算其余工位。",
+    "关断前忘记拉低 `EN` 会把静态电流当成关断漏电。",
+    "漏配 `POWER_MICRO` 可能把小电流显示为 `0.0000`。"
+  ],
+  "pending": [
+    "`KCvin`、`KCvout`、`Relay_20BankGnd` 的映射【待确认】。",
+    "流程 `4.2` 断开输出的函数【待确认】。",
+    "流程 `4.3` 输入 `4 V` 的命令细节【待确认】。",
+    "带载自身电流的上限【待确认】。"
+  ],
   "sources": [
     "10_资料蒸馏/T861工程/从零写测试程序.md",
     "10_资料蒸馏/T861工程/MSL编程手册.md",

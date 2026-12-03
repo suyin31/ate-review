@@ -1,16 +1,180 @@
 {
   "id": "2.11",
   "title": "继电器通路与建立时间",
-  "oneLine": "先断开冲突的通路，再接新通路并等待信号稳定。",
-  "facts": [],
-  "numbers": [],
-  "tables": [],
-  "code": [],
-  "pitfalls": [],
-  "pending": [],
+  "oneLine": "先撤激励、断旧路，再接新路，等触点和回路稳定后采样。",
+  "facts": [
+    {
+      "text": "SM8107 的控制位输出低电平时继电器吸合，高电平时断开。",
+      "source": "10_资料蒸馏/STS8200标准参考库/02_硬件_08_CBIT128.md"
+    },
+    {
+      "text": "继电器电源与控制位之间建议加反向二极管保护。",
+      "source": "10_资料蒸馏/STS8200标准参考库/02_硬件_08_CBIT128.md"
+    },
+    {
+      "text": "SetOn 必须以 -1 结束，未点名的控制位全部断开。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_05_CBIT128.md"
+    },
+    {
+      "text": "SetCBITOn 和 SetCBITOff 一次只改一位，其余位保持原状态。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_05_CBIT128.md"
+    },
+    {
+      "text": "启用工位绑定后，SetOn 对点名但未绑定的控制位保留旧状态。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_05_CBIT128.md"
+    },
+    {
+      "text": "SetOn 成功返回 0，SetCBITOn 和 SetCBITOff 成功返回非 0。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_05_CBIT128.md"
+    },
+    {
+      "text": "GetBYTEStatus 回读的是 CBIT 控制位电平状态。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_05_CBIT128.md"
+    },
+    {
+      "text": "串联叠压时先将两路浮动源置为 FV 零输出，再分别设置电压。",
+      "source": "10_资料蒸馏/STS8200标准参考库/05_测试技巧.md"
+    },
+    {
+      "text": "并联浮动电流源可先用小电流档设 FI 为零，再等待其他管脚建立。",
+      "source": "10_资料蒸馏/STS8200标准参考库/05_测试技巧.md"
+    },
+    {
+      "text": "示例负载板默认由 CHB 接 EN、CHA 接 OUT。",
+      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/QTMU测量通道与时间差.md"
+    },
+    {
+      "text": "采用 QTMU_PLUS_CHA_STOP 时，须选双路输入以检测 CHB。",
+      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/QTMU测量通道与时间差.md"
+    },
+    {
+      "text": "QTMU 示例在 Connect 后执行 delay_ms(1)，再配置单脉冲测量。",
+      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/QTMU测量通道与时间差.md"
+    }
+  ],
+  "numbers": [
+    {
+      "label": "每块控制位数",
+      "value": "128 位",
+      "note": "SM8107 模块",
+      "source": "10_资料蒸馏/STS8200标准参考库/02_硬件_08_CBIT128.md"
+    },
+    {
+      "label": "单路驱动上限",
+      "value": "100 mA",
+      "note": "每个 CBIT 控制位",
+      "source": "10_资料蒸馏/STS8200标准参考库/02_硬件_08_CBIT128.md"
+    },
+    {
+      "label": "可控继电器电压",
+      "value": "5~12 V",
+      "note": "CBIT 驱动范围",
+      "source": "10_资料蒸馏/STS8200标准参考库/02_硬件_08_CBIT128.md"
+    },
+    {
+      "label": "控制位上升时间",
+      "value": "10 us",
+      "note": "电平边沿",
+      "source": "10_资料蒸馏/STS8200标准参考库/02_硬件_08_CBIT128.md"
+    },
+    {
+      "label": "控制位下降时间",
+      "value": "100 ns",
+      "note": "电平边沿",
+      "source": "10_资料蒸馏/STS8200标准参考库/02_硬件_08_CBIT128.md"
+    },
+    {
+      "label": "回读电平阈值",
+      "value": "<1.5 V、>3.5 V",
+      "note": "依次对应 L、H",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_05_CBIT128.md"
+    },
+    {
+      "label": "控制位回读示例延时",
+      "value": "1 ms",
+      "note": "SetOn 与 GetBYTEStatus 之间",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_05_CBIT128.md"
+    },
+    {
+      "label": "QTMU 接通示例延时",
+      "value": "1 ms",
+      "note": "Connect 后、单脉冲测量配置前",
+      "source": "10_资料蒸馏/Drive补充_2026-10_总线与板卡/QTMU测量通道与时间差.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "控制位操作",
+      "columns": [
+        "操作",
+        "未点名位",
+        "成功返回"
+      ],
+      "rows": [
+        [
+          "SetOn(k1, ..., -1)",
+          "断开",
+          "0"
+        ],
+        [
+          "SetCBITOn(nIndex)",
+          "保持",
+          "非 0"
+        ],
+        [
+          "SetCBITOff(nIndex)",
+          "保持",
+          "非 0"
+        ]
+      ]
+    },
+    {
+      "caption": "示例负载板换向",
+      "columns": [
+        "方向",
+        "EN",
+        "OUT",
+        "起止配置"
+      ],
+      "rows": [
+        [
+          "B 到 A",
+          "CHB",
+          "CHA",
+          "QTMU_PLUS_CHA_STOP"
+        ],
+        [
+          "A 到 B",
+          "CHA",
+          "CHB",
+          "QTMU_PLUS_CHA_START"
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "lang": "cpp",
+      "caption": "写入并回读第一组控制位",
+      "text": "BYTE result=0;\ncbit.SetOn(2,3,4,5,6,7, -1); // 吸合点名的继电器\ndelay_ms(1); // 回读控制位前等待\nresult = cbit.GetBYTEStatus(BYTE_1); // 读取第一组控制位\n//此时result为252，对应二进制为11111100",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_05_CBIT128.md"
+    }
+  ],
+  "pitfalls": [
+    "沿用同一种返回值判断会把整板与按位操作的结果判反。",
+    "只闭合新路会保留未显式断开的旧路，冲突源可能相接。",
+    "控制位回读正常时，触点与负载回路仍可能处在建立阶段。",
+    "只改 QTMU 的起止配置会留下原来的实际接线。"
+  ],
+  "pending": [
+    "切换后等 3 ms 再取样的工程数值【待确认】",
+    "触点尚未稳态闭合或电容充放电尚未平息时误采的情形【待确认】",
+    "LDO 实例用 K1、K2 切换电容及多支路误通或带电切换【待确认】"
+  ],
   "sources": [
     "10_资料蒸馏/STS8200标准参考库/02_硬件_08_CBIT128.md",
     "10_资料蒸馏/STS8200标准参考库/04_API_05_CBIT128.md",
-    "10_资料蒸馏/STS8200标准参考库/05_测试技巧.md"
+    "10_资料蒸馏/STS8200标准参考库/05_测试技巧.md",
+    "10_资料蒸馏/Drive补充_2026-10_总线与板卡/QTMU测量通道与时间差.md"
   ]
 }

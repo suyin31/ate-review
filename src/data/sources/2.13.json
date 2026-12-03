@@ -1,13 +1,153 @@
 {
   "id": "2.13",
   "title": "首轮实机排障（8200）",
-  "oneLine": "从缺值、假通过和固定读数分别回查配置与触发条件。",
-  "facts": [],
-  "numbers": [],
-  "tables": [],
-  "code": [],
-  "pitfalls": [],
-  "pending": [],
+  "oneLine": "缺值查上报与工位，假通过查限值，兜底值查触发与反查。",
+  "facts": [
+    {
+      "text": "参数表可展开函数行，查看该函数对应的参数项。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "参数表可展开参数行。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "工位数定义可在工位设置中查看。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "工位数可通过工位修改界面设置。",
+      "source": "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md"
+    },
+    {
+      "text": "STSAWGRun 可同步启动 AWG 扫描和测量。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md"
+    },
+    {
+      "text": "省略 STSAWGRun 的延时参数时，后续操作等到扫描和同步测量均完成。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md"
+    },
+    {
+      "text": "参考例程通过 GetMeasResult 读取各工位触发位置。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md"
+    },
+    {
+      "text": "参考例程读取触发位置对应的扫描电压，再调用 SetTestResult 上报。",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md"
+    },
+    {
+      "text": "硬件扫描可用 AWG 实现，硬件资源同步获取测量结果。",
+      "source": "10_资料蒸馏/STS8200标准参考库/05_测试技巧.md"
+    },
+    {
+      "text": "扫描中芯片状态跳变时对应的激励值可用于确定阈值。",
+      "source": "10_资料蒸馏/STS8200标准参考库/05_测试技巧.md"
+    }
+  ],
+  "numbers": [
+    {
+      "label": "AWG 延时参数范围",
+      "value": "0～60000 ms",
+      "note": "STSAWGRun 的 delayTime_ms 参数",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md"
+    },
+    {
+      "label": "AWG 参考例程波形点数",
+      "value": "100 点",
+      "note": "sam，仅为参考例程条件",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md"
+    },
+    {
+      "label": "AWG 参考例程点间隔",
+      "value": "100 µs",
+      "note": "interval，仅为参考例程条件",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "首轮现象与处置",
+      "columns": [
+        "现象",
+        "根因或线索",
+        "处置"
+      ],
+      "rows": [
+        [
+          "19 个参数里 6 个无值",
+          "PGS 参数名重复【待确认】",
+          "核对参数名与 SetTestResult 的对应关系【待确认】"
+        ],
+        [
+          "os_ven 每次都 PASS",
+          "上限录成 +0.2【待确认】",
+          "按规格书修改【待确认：正确值】"
+        ],
+        [
+          "四项均报 0.400【待确认：是哪四项】",
+          "未触发时 Trig_Point=1，读取 awg_vinh[0]",
+          "检查 STSAWGRun(0) 的读数时机、通道和数组"
+        ],
+        [
+          "SiteCnt: 1，SITENUM 2",
+          "PGS 单工位，代码和 HardwareCfg 双工位",
+          "全通版用 SITENUM = 2，PGS 相应改为 2【待确认】"
+        ]
+      ]
+    },
+    {
+      "caption": "T04 的反查与上报",
+      "columns": [
+        "参数",
+        "反查数组",
+        "复测结果"
+      ],
+      "rows": [
+        [
+          "VIN_H",
+          "awg_vinh",
+          "1.938"
+        ],
+        [
+          "VIN_L",
+          "awg_vinl",
+          "1.684"
+        ],
+        [
+          "VEN_H",
+          "awg_venh",
+          "0.704"
+        ],
+        [
+          "VEN_L",
+          "awg_venl",
+          "0.583"
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "lang": "cpp",
+      "caption": "同步扫描完成后按工位读取触发位置与电压",
+      "text": "for(i=0; i<SITENUM; i++)\n{\n    Trig_Point[i] =fovi1.GetMeasResult(i,MVRET,TRIG_RESULT); // 读触发位置\n    result[i] = fovi0.GetMeasResult(i,MVRET,Trig_Point[i]); // 取同一位置的电压\n    Vcspre->SetTestResult(i, 0, result[i]); // 按工位上报\n}",
+      "source": "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md"
+    }
+  ],
+  "pitfalls": [
+    "VIN_L 反查错用 awg_vinh，同类错读曾报 2.734。",
+    "VEN 斜坡的五处配置残留 VIN 会导致 VEN 测不出结果。",
+    "未核实触发就把 0.400 当成芯片阈值。",
+    "单工位结果正常也要核对双工位配置和上报归属。"
+  ],
+  "pending": [
+    "【待确认】哪些 PGS 参数重名，重名是否导致缺值及如何对应上报。",
+    "【待确认】os_ven 的录入上限、正确上限及短路读数是否被放行。",
+    "【待确认】VIN_H 的具体异常及 VIN_L 是否误写入 VIN_H。",
+    "【待确认】哪四项读数为 0.400。",
+    "【待确认】双工位 PGS 调整及第二工位结果归属。",
+    "板卡对象名、通道号及 SDK 版本仍缺。"
+  ],
   "sources": [
     "10_资料蒸馏/STS8200标准参考库/03_软件_04_PGSEditor使用说明.md",
     "10_资料蒸馏/STS8200标准参考库/04_API_12_AWG.md",

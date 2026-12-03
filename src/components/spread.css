@@ -5,21 +5,32 @@
   display: grid;
   place-items: center;
   /* 先透明露出正在淡出的 3D，再淡到深色桌面；不铺米色 */
-  background: #141312;
+  background: #302A24;
   opacity: 1;
   transition: opacity 200ms ease;
   animation: spread-layer-bg 400ms cubic-bezier(.4, 0, .2, 1) 380ms both;
 }
 
 @keyframes spread-layer-bg {
-  from { background-color: rgba(20, 19, 18, 0); }
-  to { background-color: #141312; }
+  from { background-color: rgba(42, 37, 33, 0); }
+  to { background-color: #302A24; }
 }
 
 .spread-layer.is-arming { pointer-events: none; }
 
-/* 交叉溶解：80→580ms */
-.spread { animation: spread-dissolve 500ms cubic-bezier(.22, 1, .36, 1) 80ms both; }
+/* 桌面上的投影光晕；z-index -2 压在 .spread::before 封面板（-1）之下 */
+.spread-layer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: radial-gradient(52% 46% at 50% 52%, rgba(0, 0, 0, .62), rgba(0, 0, 0, 0) 72%);
+}
+
+/* 交叉溶解：80→580ms。fill 用 backwards：结束后不残留 transform / filter，
+   .spread 不再自成层叠上下文，::before 封面板（z-index:-1）才能落到纸面背后 */
+.spread { animation: spread-dissolve 500ms cubic-bezier(.22, 1, .36, 1) 80ms backwards; }
 /* 按钮手机端有 translateX(-50%)，只淡入不缩放 */
 .spread-close { animation: spread-fade 500ms cubic-bezier(.22, 1, .36, 1) 80ms both; }
 
@@ -63,42 +74,46 @@
   grid-template-rows: minmax(0, 1fr);
   border-radius: 3px;
   color: var(--ink);
-  background-color: #EDE5D2;
+  border-bottom: 5px solid #E4D7BC;
+  background-color: #F2E6CE;
+  /* 第一层：只铺在底部 5px 边框上的纸叠细纹 */
   background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncA type='linear' slope='.035'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    repeating-linear-gradient(to bottom, rgba(60, 45, 25, .12) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncA type='linear' slope='.022'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
     radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, .5), rgba(120, 100, 70, .045));
+  background-origin: border-box, padding-box, padding-box;
+  background-size: 100% 5px, auto, auto;
+  background-position: bottom, 0 0, 0 0;
+  background-repeat: no-repeat, repeat, repeat;
   box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 2px 0 rgba(255, 255, 255, .06) inset;
 }
 
-/* 底部纸叠：下方 6px 露出一层纸 */
+/* 硬壳封面板：四周外扩 12px */
 .spread::before {
   content: '';
   position: absolute;
   z-index: -1;
-  top: 6px;
-  bottom: -6px;
-  left: 50%;
-  width: 99%;
-  transform: translateX(-50%);
-  border-radius: 3px;
-  background: #E2D9C4;
+  inset: -12px;
+  border-radius: 4px;
+  background: #E9DCC2;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 12px 28px rgba(0, 0, 0, .42);
   pointer-events: none;
 }
 
-/* 中缝：左右各 30px */
+/* 中缝：左右各 38px */
 .spread::after {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(50% - 30px);
-  width: 60px;
+  left: calc(50% - 38px);
+  width: 76px;
   pointer-events: none;
   background: linear-gradient(90deg,
     rgba(60, 45, 25, 0) 0%,
-    rgba(60, 45, 25, .06) 35%,
-    rgba(60, 45, 25, .16) 50%,
-    rgba(60, 45, 25, .06) 65%,
+    rgba(60, 45, 25, .12) 35%,
+    rgba(60, 45, 25, .42) 50%,
+    rgba(60, 45, 25, .12) 65%,
     rgba(60, 45, 25, 0) 100%);
 }
 
@@ -112,12 +127,14 @@
 
 .spread__left {
   padding-right: 44px;
-  box-shadow: inset 1px 0 0 rgba(120, 100, 70, .12);
+  /* 内沿（右侧，靠中缝）阴影 */
+  box-shadow: inset 1px 0 0 rgba(120, 100, 70, .12), inset -20px 0 26px -20px rgba(70, 52, 28, .5);
 }
 
 .spread__right {
   padding-left: 44px;
-  box-shadow: inset -1px 0 0 rgba(120, 100, 70, .12);
+  /* 内沿（左侧，靠中缝）阴影 */
+  box-shadow: inset -1px 0 0 rgba(120, 100, 70, .12), inset 20px 0 26px -20px rgba(70, 52, 28, .5);
 }
 
 .spread__head {
@@ -464,26 +481,51 @@
 
 /* 手机：只留右页 */
 @media (max-width: 819px) {
-  /* 顶部贴边，底部给「合上书本」留 64px */
+  /* 顶部贴边；书壳下方留出独立深色区给「合上书本」 */
   .spread-layer {
     place-items: start center;
     padding-top: calc(12px + env(safe-area-inset-top));
     overflow: hidden;
   }
 
+  /* 左右各 18px 书壳；纸底 = 100dvh − 74px，封面板再外扩 12px，距「合上书本」顶边约 18px */
   .spread {
-    width: 94vw;
-    height: calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    width: calc(100vw - 36px);
+    height: calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     grid-template-columns: 100%;
+    border-radius: 4px;
+    border-bottom-width: 6px; /* 纸叠厚度 */
+    background-size: 100% 6px, auto, auto;
+    box-shadow:
+      0 20px 46px rgba(0, 0, 0, .55),
+      0 1px 0 rgba(255, 255, 255, .5) inset,
+      18px 0 26px -22px rgba(70, 52, 28, .55) inset,
+      -18px 0 26px -22px rgba(70, 52, 28, .55) inset,
+      0 0 0 1px rgba(96, 76, 50, .18) inset,
+      0 2px 6px rgba(70, 52, 28, .22);
   }
 
+  /* 硬壳封面板：外侧 12px，与纸之间一条 1px 细缝 */
+  .spread::before {
+    inset: -12px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #D6C29C, #CDB88F);
+    box-shadow:
+      0 0 0 1px rgba(74, 56, 34, .55) inset,
+      0 1px 0 rgba(255, 255, 255, .45) inset,
+      0 10px 22px rgba(0, 0, 0, .38);
+  }
+
+  /* 独立居底，书壳下方的深色区只放这一行 */
   .spread-close {
     top: auto;
     right: auto;
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(14px + env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%);
     padding: 8px 16px;
+    font-size: 13px;
+    line-height: 1;
     white-space: nowrap;
   }
 
@@ -491,7 +533,7 @@
   .spread__left { display: none; }
 
   .spread__right {
-    padding: 30px 20px 0;
+    padding: 26px 18px 0;
     box-shadow: inset 1px 0 0 rgba(120, 100, 70, .12), inset -1px 0 0 rgba(120, 100, 70, .12);
   }
 
@@ -512,7 +554,7 @@
 
   .spread__tabs {
     display: flex;
-    margin: 0 -20px;
+    margin: 0 -18px;
     border-top: 1px solid rgba(0, 0, 0, .06);
   }
 
