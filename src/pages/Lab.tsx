@@ -1,6 +1,7 @@
+import { Suspense } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { findChapter } from '../lib/catalog.ts'
-import { labs } from '../labs/registry.tsx'
+import { LabFallback, labs } from '../labs/registry.tsx'
 import { LABS, labMeta } from '../labs/meta.ts'
 import './pages.css'
 import './lab-index.css'
@@ -13,7 +14,7 @@ export default function Lab() {
   const title = meta?.name ?? '交互电路实验室'
   const others = LABS.filter(l => l.id !== labId)
 
-  const body = !meta || !Lab ? <p className="lab-empty">该演示正在整理</p> : <Lab />
+  const body = !meta || !Lab ? <p className="lab-empty">该演示正在整理</p> : <Suspense fallback={<LabFallback />}><Lab /></Suspense>
 
   return (
     <main className="page page-enter sub-page">

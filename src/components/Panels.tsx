@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import SearchOverlay from './SearchOverlay.tsx'
-import TermsSheet from './TermsSheet.tsx'
-import TutorSheet from './TutorSheet.tsx'
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+
+// 面板按需加载：第一次打开时才拉对应 chunk
+const SearchOverlay = lazy(() => import('./SearchOverlay.tsx'))
+const TermsSheet = lazy(() => import('./TermsSheet.tsx'))
+const TutorSheet = lazy(() => import('./TutorSheet.tsx'))
 
 type Panel = 'search' | 'terms' | 'tutor' | null
 type PanelsApi = { openSearch: () => void, openTerms: () => void, openTutor: () => void, close: () => void }
@@ -53,9 +55,11 @@ export function PanelsProvider({ children }: { children: ReactNode }) {
   return (
     <PanelsContext.Provider value={api}>
       {children}
-      {panel === 'search' && <SearchOverlay onClose={close} />}
-      {panel === 'terms' && <TermsSheet onClose={close} />}
-      {panel === 'tutor' && <TutorSheet onClose={close} />}
+      <Suspense fallback={null}>
+        {panel === 'search' && <SearchOverlay onClose={close} />}
+        {panel === 'terms' && <TermsSheet onClose={close} />}
+        {panel === 'tutor' && <TutorSheet onClose={close} />}
+      </Suspense>
     </PanelsContext.Provider>
   )
 }

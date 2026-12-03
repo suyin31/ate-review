@@ -290,19 +290,27 @@ export function renderChapter(raw: string): ChapterDoc {
   return { meta, html, toc }
 }
 
-const chapters = import.meta.glob<string>('../data/chapters/*.md', { query: '?raw', import: 'default', eager: true })
-const cache = new Map<string, ChapterDoc>()
+const PREFIX = '../data/chapters/'
+const chapterLoaders = import.meta.glob<string>('../data/chapters/*.md', { query: '?raw', import: 'default' })
+const cache = new Map<string, Promise<ChapterDoc | null>>()
 
-export function loadChapter(id: string): ChapterDoc | null {
+/** 按需加载并渲染一章；结果按 id 缓存，找不到时 resolve null。 */
+export function loadChapter(id: string): Promise<ChapterDoc | null> {
   const hit = cache.get(id)
   if (hit) return hit
-  const raw = chapters['../data/chapters/' + id + '.md']
-  if (raw === undefined) return null
-  const doc = renderChapter(raw)
-  cache.set(id, doc)
-  return doc
+  const loader = chapterLoaders[PREFIX + id + '.md']
+  const task = loader ? loader().then(renderChapter) : Promise.resolve(null)
+  cache.set(id, task)
+  // 加载失败（如网络中断）不缓存，下次可重试
+  task.catch(() => { if (cache.get(id) === task) cache.delete(id) })
+  return task
+}
+
+/** hover 预取：提前拉取并渲染章节，不关心结果。 */
+export function preloadChapter(id: string): void {
+  loadChapter(id).catch(() => {})
 }
 
 export function chapterIds(): string[] {
-  return Object.keys(chapters).map(path => path.slice('../data/chapters/'.length, -3))
+  return Object.keys(chapterLoaders).map(path => path.slice(PREFIX.length, -3))
 }

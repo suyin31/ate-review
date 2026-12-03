@@ -57,6 +57,13 @@
 .ch-state.is-done { color: var(--ok); }
 .ch-state.is-done i { background: var(--ok); }
 .ch-empty { color: var(--text-muted); }
+/* 正文按需加载时的静态骨架：与 .prose 同宽，浅灰占位行，无动画 */
+.prose-skeleton { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+.prose-skeleton > span { display: block; height: 14px; border-radius: 4px; background: var(--bg-sunken); }
+.prose-skeleton > * + * { margin-top: 0; }
+.prose-skeleton > span:nth-child(2) { width: 94%; }
+.prose-skeleton > span:nth-child(3) { width: 88%; }
+.prose-skeleton > span:nth-child(4) { width: 62%; }
 
 /* 正文 */
 .prose { font-size: 16px; line-height: 1.85; color: var(--text-primary); }

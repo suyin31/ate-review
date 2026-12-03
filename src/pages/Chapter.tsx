@@ -1,14 +1,14 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useParams } from 'react-router-dom'
 import {
   blocks, blockOfChapter, doneCount, findChapter, isDone, neighbors, pad2, type Block,
 } from '../lib/catalog.ts'
-import { loadChapter } from '../lib/markdown.ts'
+import { loadChapter, preloadChapter, type ChapterDoc } from '../lib/markdown.ts'
 import { getCard, markLast, review } from '../lib/study.ts'
 import { notifyStudyChange, useStudyVersion } from '../lib/useStudy.ts'
 import { CloseIcon, usePanels } from '../components/Panels.tsx'
-import { labs } from '../labs/registry.tsx'
+import { LabFallback, labs } from '../labs/registry.tsx'
 import { labMeta } from '../labs/meta.ts'
 import './reader.css'
 
@@ -54,6 +54,7 @@ function Toc({ current, onPick, sections }: { current: string; onPick?: () => vo
         return (
           <li key={c.id}>
             <Link to={`/c/${c.id}`} ref={active ? activeRef : undefined} onClick={onPick}
+              onMouseEnter={() => preloadChapter(c.id)} onFocus={() => preloadChapter(c.id)}
               className={'toc-item' + (active ? ' is-active' : '')} aria-current={active ? 'page' : undefined}>
               <span className="toc-num num">{isDone(c.id) ? <span className="toc-check"><Check /></span> : c.num}</span>
               <span className="toc-title">{c.title}</span>
@@ -113,7 +114,19 @@ export default function Chapter() {
   useStudyVersion()
   const info = findChapter(chapterId)
   const block = blockOfChapter(chapterId)
-  const doc = useMemo(() => loadChapter(chapterId), [chapterId])
+  // 章节正文按需加载；loadedId 标记 doc 属于哪一章，切章时旧正文不会串到新章
+  const [loaded, setLoaded] = useState<ChapterDoc | null>(null)
+  const [loadedId, setLoadedId] = useState<string | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    loadChapter(chapterId).then(
+      d => { if (!cancelled) { setLoaded(d); setLoadedId(chapterId) } },
+      () => { if (!cancelled) { setLoaded(null); setLoadedId(chapterId) } },
+    )
+    return () => { cancelled = true }
+  }, [chapterId])
+  const loading = loadedId !== chapterId
+  const doc = loading ? null : loaded
   const { prev, next } = neighbors(chapterId)
   const bodyRef = useRef<HTMLDivElement>(null)
   const [progress, setProgress] = useState(0)
@@ -211,7 +224,7 @@ export default function Chapter() {
   const sections: Sections | undefined = doc ? { items: doc.toc, active: section, jump } : undefined
   const shownDue = due?.id === info.id ? due : null
   // 章节声明了 lab 但正文没有 :::lab 占位时，把实验接在正文末尾（数据线重洗后也不会丢）
-  const trailingLab = info.lab && labs[info.lab] && !(doc?.html.includes(`data-lab="${info.lab}"`)) ? info.lab : null
+  const trailingLab = !loading && info.lab && labs[info.lab] && !(doc?.html.includes(`data-lab="${info.lab}"`)) ? info.lab : null
   const TrailingLab = trailingLab ? labs[trailingLab] : null
 
   return (
@@ -252,28 +265,36 @@ export default function Chapter() {
 
           {doc
             ? <div className="prose" ref={bodyRef} onClick={onBodyClick} dangerouslySetInnerHTML={{ __html: doc.html }} />
-            : <p className="prose ch-empty">本章内容整理中。</p>}
+            : loading
+              ? (
+                <div className="prose prose-skeleton" aria-busy="true" aria-label="正文加载中">
+                  <span /><span /><span /><span />
+                </div>
+              )
+              : <p className="prose ch-empty">本章内容整理中。</p>}
           {labSlots.map(({ el, id }) => {
             const Lab = labs[id]
-            return createPortal(<Lab />, el, id)
+            return createPortal(<Suspense fallback={<LabFallback />}><Lab /></Suspense>, el, id)
           })}
           {trailingLab && TrailingLab && (
             <section className="ch-lab">
               <h2 className="ch-lab-title">动手试试：{labMeta(trailingLab)?.name}</h2>
               <p className="ch-lab-desc">{labMeta(trailingLab)?.desc}</p>
-              <div className="lab-embed is-live"><TrailingLab /></div>
+              <div className="lab-embed is-live"><Suspense fallback={<LabFallback />}><TrailingLab /></Suspense></div>
             </section>
           )}
 
           <nav className="pager" aria-label="上一章与下一章">
             {prev ? (
-              <Link to={`/c/${prev.id}`} className="pager-card">
+              <Link to={`/c/${prev.id}`} className="pager-card"
+                onMouseEnter={() => preloadChapter(prev.id)} onFocus={() => preloadChapter(prev.id)}>
                 <span className="micro">← 上一章</span>
                 <span className="pager-title"><span className="num">{prev.num}</span> {prev.title}</span>
               </Link>
             ) : <span />}
             {next ? (
-              <Link to={`/c/${next.id}`} className="pager-card pager-next">
+              <Link to={`/c/${next.id}`} className="pager-card pager-next"
+                onMouseEnter={() => preloadChapter(next.id)} onFocus={() => preloadChapter(next.id)}>
                 <span className="micro">下一章 →</span>
                 <span className="pager-title"><span className="num">{next.num}</span> {next.title}</span>
               </Link>
