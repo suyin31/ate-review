@@ -3,6 +3,7 @@ import { findChapter } from '../lib/catalog.ts'
 import { LABS } from '../labs/meta.ts'
 import { useIsMobile } from '../components/Panels.tsx'
 import './pages.css'
+import './lab-index.css'
 
 export default function LabIndex() {
   const mobile = useIsMobile()
