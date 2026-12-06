@@ -1,0 +1,97 @@
+{
+  "chapterId": "6.4",
+  "questions": [
+    {
+      "id": "6.4-q1",
+      "difficulty": 2,
+      "stem": "要确认单站 demo 打开时用的是哪一份 .cbp 和 .xls，先看哪里？",
+      "options": [
+        "TestItem.cpp 的 DLL_EXPORT 函数名",
+        "Pattern 表的 .pat 文件名",
+        "Datalog 的实例标签",
+        ".mtsProj 中绑定的文件路径"
+      ],
+      "answer": 3,
+      "why": ".mtsProj 是入口层，链接到编译工程和配置表。",
+      "anchor": "## 工程入口三层"
+    },
+    {
+      "id": "6.4-q2",
+      "difficulty": 2,
+      "stem": "源代码有 OS 函数且 Test Instance 已登记，但单站默认运行没有 OS 日志，最直接的解释是什么？",
+      "options": [
+        "OS 必须在 FUN1 结束后自动执行",
+        "Flow Table 把 OS 设成了 nop",
+        "InitTest 没加载独立的 OS 数字向量",
+        "所有 OS 判限都汇总在 FUN1 行内"
+      ],
+      "answer": 1,
+      "why": "目前仅 FUN1 为 Test。函数已实现或登记并不能改变流程中的 nop。",
+      "anchor": "## Flow Table 里只有 FUN1 是 Test"
+    },
+    {
+      "id": "6.4-q3",
+      "difficulty": 3,
+      "stem": "若在单站 demo 放开 OS，哪组 PPMU 设置与判定符合代码？",
+      "options": [
+        "200 μA 挡施 −200 μA，钳位 ±1 V，判 −1.0～−0.3 V",
+        "2 mA 挡施 −100 μA，钳位 ±1 V，判 −0.8～−0.3 V",
+        "200 μA 挡施 −100 μA，钳位 ±1 V，判 −0.8～−0.3 V",
+        "200 μA 挡施 +100 μA，钳位 ±1 V，判 +0.3～+0.8 V"
+      ],
+      "answer": 2,
+      "why": "单站用固定 200 μA 挡、负 100 μA 激励和 ±1 V 保护钳位，读取各脚平均电压。",
+      "anchor": "## OS 的代码"
+    },
+    {
+      "id": "6.4-q4",
+      "difficulty": 2,
+      "stem": "单站放开 FUN4 后，修改并编译其向量但运行效果没变，首先该核对什么？",
+      "options": [
+        "TestItem.cpp 的源文件名是否与 FUN4 相同",
+        "Pattern 表所引用的 Pattern_FUN4.pat 是否就是本次生成的文件",
+        ".mtsProj 是否直接指向新版 .atp 源文件",
+        "机台是否把 .pat 自动改用同名 .atp 文件"
+      ],
+      "answer": 1,
+      "why": "机台执行的是表所关联的 .pat。该项工程引用名是 Pattern_FUN4.pat。",
+      "anchor": "## Pattern 集与 .atp"
+    },
+    {
+      "id": "6.4-q5",
+      "difficulty": 3,
+      "stem": "单站 FUN1 的 [4][32] 结果数组为什么在 Site0 也可能越界？",
+      "options": [
+        "仅 Site3 才有 96 个组合，Site0 只写 24 个",
+        "四行合计有 128 个槽，所以单行下标 95 合法",
+        "TMU 的 1000 个采样点全部写入结果数组的工位维",
+        "每个工位都要写 12×8 个组合，列下标会到 95"
+      ],
+      "answer": 3,
+      "why": "首维表示工位，每行只有 32 个元素，组合编号跨过该行的合法范围。",
+      "anchor": "## 单站跑通的最小闭环"
+    }
+  ],
+  "cards": [
+    {
+      "id": "6.4-c1",
+      "term": ".mtsProj",
+      "def": "绑定机台工程配置和编译工程的入口文件。"
+    },
+    {
+      "id": "6.4-c2",
+      "term": "nop",
+      "def": "Flow Table 中跳过该测项的命令。"
+    },
+    {
+      "id": "6.4-c3",
+      "term": ".atp",
+      "def": "逐拍描述时钟、数据和引脚预期的向量源文件。"
+    },
+    {
+      "id": "6.4-c4",
+      "term": ".pat",
+      "def": "向量编译后机台实际执行的二进制文件。"
+    }
+  ]
+}

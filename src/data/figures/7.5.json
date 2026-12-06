@@ -1,0 +1,26 @@
+{
+  "chapterId": "7.5",
+  "figure": {
+    "id": "tmu-freq-timeline",
+    "type": "wave",
+    "anchor": { "pos": "after", "h2": "TMU 怎么测频" },
+    "caption": "示意图 · tmu_arm 让 PA7 开始输出方波并同时起测，向量停在 halt 后时钟照常输出，TMU 读回采集的边沿算频率，再按 7.84–8.16 MHz 判。",
+    "aria": "时序：tmu_rst 清零，tmu_arm 起测且 PA7 开始输出方波，halt 暂停向量，读回边沿时间戳算频率，按 7.84–8.16 MHz 判限。",
+    "actions": [
+      { "n": "①", "label": "tmu_rst 清零" },
+      { "n": "②", "label": "tmu_arm 起测", "accent": true },
+      { "n": "③", "label": "halt 暂停向量" },
+      { "n": "④", "label": "读时间戳算频率" },
+      { "n": "⑤", "label": "判限" }
+    ],
+    "signals": [
+      { "name": "PA7 方波", "kind": "digital", "riseAt": "②" },
+      { "name": "TMU 采集", "kind": "digital", "riseAt": "②", "fallAt": "④" }
+    ],
+    "markers": [
+      { "at": "②", "label": "起测", "kind": "accent" },
+      { "at": "③", "label": "halt", "kind": "muted" },
+      { "at": "⑤", "label": "7.84–8.16 MHz", "kind": "accent" }
+    ]
+  }
+}

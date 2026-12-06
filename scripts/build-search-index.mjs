@@ -25,7 +25,8 @@ async function dictionary() {
 
 // 机台、芯片与常用指令：全站搜索必须能直接命中这些型号
 const HARDWARE = ['T861', 'STS8200', 'S100', 'MS8000', '74LS138', 'GX100', 'GX1831', 'TLV70233', 'V50',
-  'FPVI10', 'FOVI100', 'CBIT128', 'DIO', 'QTMU', 'PPMU', 'DPS', 'PGS', 'BGS', 'AWG', 'TMU', 'OVI', 'DVI', 'PVI', 'QVM', 'ACSM'];
+  'FPVI10', 'FOVI100', 'CBIT128', 'DIO', 'QTMU', 'PPMU', 'DPS', 'PGS', 'BGS', 'AWG', 'TMU', 'OVI', 'DVI', 'PVI', 'QVM', 'ACSM',
+  'VK16D32', 'HK32F031F4P6', 'MS8000D', 'DPO16', 'DCBU64S', 'TSPP20'];
 
 async function build() {
   const { pinyin } = await dictionary();

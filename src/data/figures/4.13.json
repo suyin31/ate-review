@@ -1,0 +1,25 @@
+{
+  "chapterId": "4.13",
+  "figure": {
+    "id": "dps-five-wires",
+    "type": "chain",
+    "anchor": { "pos": "after", "h2": "第五根线是等电位屏蔽" },
+    "caption": "示意图 · HIGH FORCE 与 FRTN 组成走电流的主回路，HIGH SENSE 与 DGS 组成只采压的回路；GUARD 在 LoadBoard 上包住 FORCE，与 GND 无关。",
+    "aria": "五线制链路：DPS 经 Pogo 接口和 LoadBoard 到 DUT，HIGH FORCE 与 HIGH SENSE 汇合在 DUT 电源脚 VCC，FRTN 与 DGS 分别接 DUT GND，GUARD 从 LoadBoard 包住 FORCE 并在 DUT 附近悬空收尾，不接 GND。",
+    "legend": [
+      { "label": "HIGH FORCE · FRTN 走电流", "style": "solid" },
+      { "label": "HIGH SENSE · DGS 只采压", "style": "dashed" }
+    ],
+    "links": [
+      { "id": "dps", "label": "DPS 通道", "note": "无 LOW 端" },
+      { "id": "pogo", "label": "Pogo 接口" },
+      { "id": "lb", "label": "LoadBoard", "note": "GUARD 端子", "noteSide": "left" },
+      { "id": "vcc", "label": "DUT VCC", "note": "FORCE+SENSE 汇合" },
+      { "id": "gnd", "label": "DUT GND", "note": "FRTN / DGS 各接" }
+    ],
+    "branch": {
+      "from": "lb",
+      "nodes": ["GUARD 包住 FORCE", "不接 GND", "悬空收尾"]
+    }
+  }
+}

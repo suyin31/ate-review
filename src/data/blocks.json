@@ -71,8 +71,8 @@
         "num": "1.4",
         "slug": "one-measurement",
         "title": "一次测量是怎么完成的",
-        "question": "一次测量分哪四步，四线接法怎么消引线压降？",
-        "minutes": 6,
+        "question": "四线接法怎么消压降，第五根线又防什么？",
+        "minutes": 8,
         "lab": "kelvin",
         "ready": true,
         "keywords": [
@@ -84,7 +84,9 @@
           "10_资料蒸馏/教学/测试原理与平台资源.md",
           "10_资料蒸馏/教学/课本手写批注_P45-56.md",
           "10_资料蒸馏/T861工程/测试板硬件连接.md",
-          "10_资料蒸馏/STS8200板卡与API.md"
+          "10_资料蒸馏/STS8200板卡与API.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_接地零线与漏电保护_课堂精讲.md"
         ]
       },
       {
@@ -637,8 +639,8 @@
   {
     "id": "b4",
     "num": 4,
-    "title": "芯片 3：74LS138",
-    "tagline": "从真值表到双平台数字测试",
+    "title": "芯片 3：74LS138 与 MS8000 平台",
+    "tagline": "从真值表到数字机台，再把 MS8000 的硬件与程式吃透",
     "chapters": [
       {
         "id": "4.1",
@@ -800,6 +802,106 @@
           "10_资料蒸馏/宏泰MS8000/MS8000_TestLimit重载全解析_50期2培训.md",
           "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
         ]
+      },
+      {
+        "id": "4.9",
+        "num": "4.9",
+        "slug": "ms8000-machine",
+        "title": "MS8000 整机：Per Pin 资源与板卡",
+        "question": "Per Pin 资源、板卡与槽位怎么把引脚引到探针？",
+        "minutes": 14,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "Per Pin",
+          "PE",
+          "LoadBoard"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_硬件整体与板卡资源_课堂精讲.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md",
+          "20_专题索引/平台_MS8000入口.md"
+        ]
+      },
+      {
+        "id": "4.10",
+        "num": "4.10",
+        "slug": "ms8000-cpp",
+        "title": "MS8000 的 C++ 基础：堆栈与限值",
+        "question": "常量、指针、堆栈与 TestLimit 在程式里怎么用？",
+        "minutes": 14,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "TestLimit",
+          "函数重载",
+          "堆栈"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_C++开发基础_课堂精讲.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_C++编程基础与内存模型_50期2培训.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_TestLimit重载全解析_50期2培训.md"
+        ]
+      },
+      {
+        "id": "4.11",
+        "num": "4.11",
+        "slug": "ms8000-software",
+        "title": "MS8000 软件结构：表格加代码",
+        "question": "八张表怎么对上代码，PinList Data 怎么命名？",
+        "minutes": 14,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "PinList Data",
+          "ChannelMap",
+          "Flow Table"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_软件结构与表格代码_课堂精讲.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_PinListData命名_课堂精讲.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md"
+        ]
+      },
+      {
+        "id": "4.12",
+        "num": "4.12",
+        "slug": "ms8000-138-code",
+        "title": "MS8000 上跑 74LS138：程式精读",
+        "question": "从框架到功能向量，一份 138 程式按什么顺序读？",
+        "minutes": 15,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "InitTest",
+          "Pattern",
+          "DPS"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+        ]
+      },
+      {
+        "id": "4.13",
+        "num": "4.13",
+        "slug": "ms8000-dps",
+        "title": "MS8000 的 DPS：五线制与并联",
+        "question": "DPS 五根线各管什么，并联怎样不超输出功率？",
+        "minutes": 12,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "GUARD",
+          "DPS 并联",
+          "输出功率"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_接地零线与漏电保护_课堂精讲.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+        ]
       }
     ]
   },
@@ -866,7 +968,8 @@
         "sources": [
           "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md",
           "10_资料蒸馏/测试数据分析与MSA/数据分析_EPA983_08B5_V50实测复现与口径勘误.md",
-          "10_资料蒸馏/STS8200标准参考库/04_API_17_数据分析算法库.md"
+          "10_资料蒸馏/STS8200标准参考库/04_API_17_数据分析算法库.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_测试数据分析_CpK_GRR_CV_课堂精讲.md"
         ]
       },
       {
@@ -887,7 +990,8 @@
           "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md",
           "10_资料蒸馏/测试数据分析与MSA/数据分析_EPA983_08B5_V50实测复现与口径勘误.md",
           "10_资料蒸馏/STS8200标准参考库/03_软件_06_数据分析与处理.md",
-          "10_资料蒸馏/STS8200标准参考库/04_API_17_数据分析算法库.md"
+          "10_资料蒸馏/STS8200标准参考库/04_API_17_数据分析算法库.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_测试数据分析_CpK_GRR_CV_课堂精讲.md"
         ]
       },
       {
@@ -908,7 +1012,9 @@
           "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md",
           "10_资料蒸馏/测试数据分析与MSA/README.md",
           "10_资料蒸馏/STS8200标准参考库/03_软件_06_数据分析与处理.md",
-          "10_资料蒸馏/STS8200标准参考库/04_API_17_数据分析算法库.md"
+          "10_资料蒸馏/STS8200标准参考库/04_API_17_数据分析算法库.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_测试数据分析_CpK_GRR_CV_课堂精讲.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_接地零线与漏电保护_课堂精讲.md"
         ]
       },
       {
@@ -929,6 +1035,226 @@
           "10_资料蒸馏/测试数据分析与MSA/数据分析_芯片测试数据分析指南_50期2.md",
           "10_资料蒸馏/测试数据分析与MSA/数据分析_EPA983_08B5_V50实测复现与口径勘误.md",
           "10_资料蒸馏/STS8200标准参考库/03_软件_06_数据分析与处理.md"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b6",
+    "num": 6,
+    "title": "芯片 4：VK16D32（LED 显示驱动）",
+    "tagline": "从 SEG/GRID 矩阵到 I²C 写显存，再落到 MS8000 四站工程",
+    "chapters": [
+      {
+        "id": "6.1",
+        "num": "6.1",
+        "slug": "vk16-what",
+        "title": "VK16D32 是什么：恒流 LED 驱动",
+        "question": "8 段 12 位恒流驱动怎么点亮一颗数码管？",
+        "minutes": 11,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "SEG",
+          "GRID",
+          "恒流驱动"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md",
+          "20_专题索引/项目_VK16D32入口.md",
+          "20_专题索引/平台_MS8000入口.md"
+        ]
+      },
+      {
+        "id": "6.2",
+        "num": "6.2",
+        "slug": "vk16-i2c",
+        "title": "显存、SEG/GRID 与一帧 I²C",
+        "question": "0x42 地址与写字节 0x84 怎么写进显存？",
+        "minutes": 13,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "I2C",
+          "从机地址",
+          "显存"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_待确认.md",
+          "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/Y0078_VK16D32_4Site_V1/patterns/FUN1.atp",
+          "20_专题索引/项目_VK16D32入口.md"
+        ]
+      },
+      {
+        "id": "6.3",
+        "num": "6.3",
+        "slug": "vk16-testplan",
+        "title": "VK16D32 要测什么：14 个编号",
+        "question": "十四项里哪些查漏电、哪些查功能与扫描时序？",
+        "minutes": 15,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "ISHUT",
+          "IDD_DYN",
+          "门限"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_待确认.md",
+          "20_专题索引/项目_VK16D32入口.md"
+        ]
+      },
+      {
+        "id": "6.4",
+        "num": "6.4",
+        "slug": "vk16-single",
+        "title": "MS8000 单站 demo：接线与流程",
+        "question": "单站工程只跑了 FUN1，接线到流程要看哪几处？",
+        "minutes": 12,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "单站",
+          "Loadboard",
+          "Flow Table"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md",
+          "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/VK16D32_MS8000D_1SITE_FT_demo/TestItem.cpp",
+          "20_专题索引/项目_VK16D32入口.md",
+          "20_专题索引/平台_MS8000入口.md"
+        ]
+      },
+      {
+        "id": "6.5",
+        "num": "6.5",
+        "slug": "vk16-4site",
+        "title": "四站工程对照与量产坑点",
+        "question": "四站表、通道映射与历史记录对不上时先信哪份？",
+        "minutes": 15,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "四站",
+          "Site",
+          "CSV"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_待确认.md",
+          "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/Y0078_VK16D32_4Site_V1/TestItem.cpp",
+          "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/Y0078_VK16D32_4Site_V1/patterns/FUN1.atp"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b7",
+    "num": 7,
+    "title": "芯片 5：HK32F031F4P6（32 位 MCU）",
+    "tagline": "从内核与引脚到十三项测试方案，再读 MS8000 程式",
+    "chapters": [
+      {
+        "id": "7.1",
+        "num": "7.1",
+        "slug": "hk32-what",
+        "title": "HK32F031F4P6：这颗 MCU 里有什么",
+        "question": "32位内核、时钟与TSSOP20引脚怎么映射到通道？",
+        "minutes": 12,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "TSSOP20",
+          "通道映射",
+          "VDD"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_HK32F031F4P6_MCU测试方案与程式.md",
+          "20_专题索引/项目_HK32F031F4P6_MCU入口.md",
+          "20_专题索引/平台_MS8000入口.md"
+        ]
+      },
+      {
+        "id": "7.2",
+        "num": "7.2",
+        "slug": "hk32-plan",
+        "title": "MCU 的 13 项测试方案",
+        "question": "十三项各测什么特性，漏测会在客户板出什么事故？",
+        "minutes": 14,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "OS",
+          "VOHT",
+          "VOLT"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_HK32F031F4P6_MCU测试方案与程式.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_HK32F031F4P6_待确认.md",
+          "20_专题索引/项目_HK32F031F4P6_MCU入口.md"
+        ]
+      },
+      {
+        "id": "7.3",
+        "num": "7.3",
+        "slug": "hk32-io",
+        "title": "IO 与漏电：OS、电平与上下拉",
+        "question": "OS、VOH/VOL、上下拉与缺省电平如何FV-MI测？",
+        "minutes": 14,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "上拉电阻",
+          "下拉电阻",
+          "FVMI"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_HK32F031F4P6_MCU测试方案与程式.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_HK32F031F4P6_待确认.md",
+          "90_原始资料/新增资料/2026-12-04/20261204-Codex-HK32F031F4P6-01/工程/HK32F03F4P6_1SITE_ms8000_A0_DINGCE/TestItem.cpp"
+        ]
+      },
+      {
+        "id": "7.4",
+        "num": "7.4",
+        "slug": "hk32-power",
+        "title": "电源、复位与 BIST 自检",
+        "question": "PVD、晶振漏电与 BIST 完成位怎么判通过？",
+        "minutes": 13,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "PVD",
+          "BIST",
+          "PASS_CODE"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_HK32F031F4P6_MCU测试方案与程式.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_HK32F031F4P6_待确认.md",
+          "90_原始资料/新增资料/2026-12-04/20261204-Codex-HK32F031F4P6-01/工程/HK32F03F4P6_1SITE_ms8000_A0_DINGCE/Patterns/bist_PATTERN.atp"
+        ]
+      },
+      {
+        "id": "7.5",
+        "num": "7.5",
+        "slug": "hk32-clock",
+        "title": "HSI/LSI/PLL 与程式精读",
+        "question": "时钟频率为什么另用 TMU 判，程式怎么读？",
+        "minutes": 15,
+        "lab": null,
+        "ready": true,
+        "keywords": [
+          "HSI",
+          "TMU",
+          "PLL"
+        ],
+        "sources": [
+          "10_资料蒸馏/宏泰MS8000/MS8000_HK32F031F4P6_MCU测试方案与程式.md",
+          "10_资料蒸馏/宏泰MS8000/MS8000_HK32F031F4P6_待确认.md",
+          "90_原始资料/新增资料/2026-12-04/20261204-Codex-HK32F031F4P6-01/工程/HK32F03F4P6_1SITE_ms8000_A0_DINGCE/TestItem.cpp",
+          "90_原始资料/新增资料/2026-12-04/20261204-Codex-HK32F031F4P6-01/工程/HK32F03F4P6_1SITE_ms8000_A0_DINGCE/Patterns/hsi_PATTERN.atp"
         ]
       }
     ]

@@ -922,5 +922,261 @@
     "aliases": [
       "Dropout"
     ]
+  },
+  {
+    "term": "Per Pin",
+    "en": "Per Pin",
+    "zh": "逐引脚资源",
+    "def": "按引脚分配和配置驱动、比较等测试资源。",
+    "chapter": "4.9",
+    "aliases": []
+  },
+  {
+    "term": "函数重载",
+    "en": "Function Overloading",
+    "zh": "函数重载",
+    "def": "同名函数使用不同参数列表，编译器根据实参选择对应版本。",
+    "chapter": "4.10",
+    "aliases": []
+  },
+  {
+    "term": "堆栈",
+    "en": "Heap and Stack",
+    "zh": "堆与栈",
+    "def": "栈上的局部对象随作用域结束销毁，堆上用 new 申请的对象需显式释放。",
+    "chapter": "4.10",
+    "aliases": []
+  },
+  {
+    "term": "PinList Data",
+    "en": "PinList Data",
+    "zh": "引脚列表数据",
+    "def": "MS8000 中按引脚和工位存放批量测量读数的容器。",
+    "chapter": "4.11",
+    "aliases": []
+  },
+  {
+    "term": "ChannelMap",
+    "en": "ChannelMap",
+    "zh": "通道映射表",
+    "def": "把逻辑引脚绑定到各工位的板卡物理通道。",
+    "chapter": "4.11",
+    "aliases": []
+  },
+  {
+    "term": "Flow Table",
+    "en": "Flow Table",
+    "zh": "流程表",
+    "def": "安排测试实例的执行顺序，并指定实际执行的行。",
+    "chapter": "4.11",
+    "aliases": []
+  },
+  {
+    "term": "InitTest",
+    "en": "InitTest",
+    "zh": "测试初始化函数",
+    "def": "MS8000 测试框架中加载向量并初始化测试资源的函数。",
+    "chapter": "4.12",
+    "aliases": []
+  },
+  {
+    "term": "GUARD",
+    "en": "Guard",
+    "zh": "等电位屏蔽线",
+    "def": "驱动屏蔽层跟随 FORCE 的电位，减小微弱电流测量中的漏电。",
+    "chapter": "1.4",
+    "aliases": []
+  },
+  {
+    "term": "输出功率",
+    "en": "Output Power",
+    "zh": "输出功率",
+    "def": "电源向负载提供的功率，直流时等于输出电压乘以电流。",
+    "chapter": "4.13",
+    "aliases": []
+  },
+  {
+    "term": "SEG",
+    "en": "Segment",
+    "zh": "段驱动",
+    "def": "给数码管对应笔画的阳极提供恒流的输出端。",
+    "chapter": "6.1",
+    "aliases": []
+  },
+  {
+    "term": "GRID",
+    "en": "Grid",
+    "zh": "位选",
+    "def": "扫描到该位时拉低数码管公共阴极的输出端。",
+    "chapter": "6.1",
+    "aliases": []
+  },
+  {
+    "term": "恒流驱动",
+    "en": "Constant-Current Drive",
+    "zh": "恒流驱动",
+    "def": "在供电余量内，把 LED 导通时的驱动电流维持在设定值附近。",
+    "chapter": "6.1",
+    "aliases": []
+  },
+  {
+    "term": "显存",
+    "en": "Display RAM",
+    "zh": "显示存储器",
+    "def": "存放各扫描位的段码，每个比特控制一个 SEG 与 GRID 交叉点。",
+    "chapter": "6.1",
+    "aliases": []
+  },
+  {
+    "term": "写地址字节",
+    "en": "Write Address Byte",
+    "zh": "写地址字节",
+    "def": "I²C 写事务的首字节，由七位从机地址左移一位并在最低位填零组成。",
+    "chapter": "6.2",
+    "aliases": []
+  },
+  {
+    "term": "ISHUT",
+    "en": "Shutdown Current",
+    "zh": "关断电流",
+    "def": "显示驱动芯片进入关断状态后从电源端吸取的电流。",
+    "chapter": "6.1",
+    "aliases": []
+  },
+  {
+    "term": "IDD_DYN",
+    "en": "Operating Supply Current",
+    "zh": "工作关显示电流",
+    "def": "内部时钟和逻辑运行、显示关闭时从电源端吸取的电流。",
+    "chapter": "6.1",
+    "aliases": []
+  },
+  {
+    "term": "门限",
+    "en": "Threshold",
+    "zh": "比较门限",
+    "def": "数字比较器据以判定采样电平是否符合预期的电压阈值。",
+    "chapter": "6.3",
+    "aliases": []
+  },
+  {
+    "term": "单站",
+    "en": "Single Site",
+    "zh": "单工位测试",
+    "def": "一次只使用一个测试工位接入并测量一颗芯片。",
+    "chapter": "6.4",
+    "aliases": []
+  },
+  {
+    "term": "四站",
+    "en": "Four Sites",
+    "zh": "四工位测试",
+    "def": "一次可用四个测试工位并行测量并分别记录各站结果。",
+    "chapter": "6.5",
+    "aliases": []
+  },
+  {
+    "term": "CSV",
+    "en": "Comma-Separated Values",
+    "zh": "逗号分隔值",
+    "def": "用逗号分隔字段的文本表格格式，可用于导出测试记录。",
+    "chapter": "5.5",
+    "aliases": []
+  },
+  {
+    "term": "TSSOP20",
+    "en": "20-Pin TSSOP",
+    "zh": "二十脚薄型小外形封装",
+    "def": "两侧共二十根引脚的薄型小外形封装。",
+    "chapter": "7.1",
+    "aliases": []
+  },
+  {
+    "term": "通道映射",
+    "en": "Channel Mapping",
+    "zh": "通道映射",
+    "def": "建立各工位的被测引脚与测试机物理通道之间的对应关系。",
+    "chapter": "4.11",
+    "aliases": []
+  },
+  {
+    "term": "VDD",
+    "en": "VDD",
+    "zh": "电源正端",
+    "def": "芯片的电源正端，在该 MCU 中给数字域供电。",
+    "chapter": "7.1",
+    "aliases": []
+  },
+  {
+    "term": "VOHT",
+    "en": "Output High Voltage Test",
+    "zh": "输出高电平测试",
+    "def": "检验数字输出能否拉到合格的高电平。",
+    "chapter": "7.2",
+    "aliases": []
+  },
+  {
+    "term": "VOLT",
+    "en": "Output Low Voltage Test",
+    "zh": "输出低电平测试",
+    "def": "检验数字输出能否拉到合格的低电平。",
+    "chapter": "7.2",
+    "aliases": []
+  },
+  {
+    "term": "下拉电阻",
+    "en": "Pull-Down Resistor",
+    "zh": "下拉电阻",
+    "def": "把节点接向地，使引脚在无主动驱动时保持低电平。",
+    "chapter": "7.3",
+    "aliases": []
+  },
+  {
+    "term": "PVD",
+    "en": "Programmable Voltage Detector",
+    "zh": "可编程电压监测器",
+    "def": "供电跨过设定电压门限时翻转状态的片内监测电路。",
+    "chapter": "7.4",
+    "aliases": []
+  },
+  {
+    "term": "BIST",
+    "en": "Built-In Self-Test",
+    "zh": "内建自检",
+    "def": "由芯片内部电路自动检查存储器或逻辑并输出状态。",
+    "chapter": "7.1",
+    "aliases": []
+  },
+  {
+    "term": "PASS_CODE",
+    "en": "PASS_CODE",
+    "zh": "测试模式入口时序集",
+    "def": "测试向量中用于在复位期间送入解锁和模式信息的时序集。",
+    "chapter": "7.1",
+    "aliases": []
+  },
+  {
+    "term": "HSI",
+    "en": "High-Speed Internal Oscillator",
+    "zh": "内部高速振荡器",
+    "def": "片内提供高速时钟基准的振荡器。",
+    "chapter": "7.1",
+    "aliases": []
+  },
+  {
+    "term": "PLL",
+    "en": "Phase-Locked Loop",
+    "zh": "锁相环",
+    "def": "锁定参考时钟并产生所需频率的时钟电路。",
+    "chapter": "7.1",
+    "aliases": []
+  },
+  {
+    "term": "量产测试窗",
+    "en": "Production Test Window",
+    "zh": "量产测试窗",
+    "def": "量产测试在规定条件下用于判定实测值的上下限区间。",
+    "chapter": "7.5",
+    "aliases": []
   }
 ]

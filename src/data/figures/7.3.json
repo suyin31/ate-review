@@ -1,0 +1,21 @@
+{
+  "chapterId": "7.3",
+  "figure": {
+    "id": "os-two-direction",
+    "type": "steps",
+    "anchor": { "pos": "after", "h2": "OS：两个方向的保护二极管" },
+    "caption": "示意图 · DPS 先把电源脚钳到 0 V 给正向电流留回流通道，PPMU 再分两个方向加流读压降，两个方向各用自己的窗口判，任一不过即在上电前拦下。",
+    "aria": "流程：DPS 把电源脚设 0 V，PPMU 加 +100 μA 读对电源二极管压降，加 -100 μA 读对地二极管压降，两窗分别判，不合格归入 Bin 5。",
+    "steps": [
+      { "n": "①", "label": "DPS 电源脚 0 V" },
+      { "n": "②", "label": "+100 μA 读压降" },
+      { "n": "③", "label": "-100 μA 读压降" },
+      { "n": "④", "label": "两窗分别判", "accent": true },
+      { "n": "⑤", "label": "失败归 Bin 5" }
+    ],
+    "markers": [
+      { "at": "②", "label": "对电源二极管", "kind": "muted" },
+      { "at": "③", "label": "对地二极管", "kind": "muted" }
+    ]
+  }
+}

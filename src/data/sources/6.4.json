@@ -1,0 +1,156 @@
+{
+  "id": "6.4",
+  "title": "MS8000 单站 demo：接线与流程",
+  "oneLine": "从工程入口核对板上接线、流程开关和 FUN1 的运行结果。",
+  "facts": [
+    {
+      "text": ".mtsProj 的 L7–L10 决定打开工程时加载哪一份 .cbp 和哪一份同名 .xls，阶段号与编译产物也由工具按这份配置读取。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "打开 TestItem.cpp 顶部（L7–L10），可以看到三个全局对象和一个工位变量：mtsHdw 负责硬件激励与测量，mtsExec 负责流程判限，check_Instance 负责 DUT 继电器上电，而 int site = 0 直接写死了单站工位编号。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "调用 LoadAllTiming() 加载全部时序表，再用 UnloadAll() 清空残留向量。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "依次把 vk16d32_i2c 与 VK16D32_FUN1 至 VK16D32_FUN6 共 7 组向量载入内存。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "VDD 走 DPS 的 F0/S0 四线制回路：F0 输出供电电流，S0 在靠近芯片脚处回采电压，用来抵消负载板走线压降，确保 5 V 准确落在芯片第 4 脚。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "两排负载电阻都经继电器接入。测 ISHUT、IDD_DYN、Ileakage 等无负载电流项时断开继电器，防止 47 Ω 和 100 Ω 分流淹没微安级漏电。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "在单站工程里，Flow Table!F3:G15 只有 FUN1 这一行标为 Test，其余声明行全部是 nop。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "机台严格按 Flow Table 调度，nop 行在运行期会被直接跳过。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "单站工程的数字向量由 Pattern!A2:E8 统一登记，共 7 个 Pattern 集，与 InitTest() 中逐行 Load() 的 7 个名称一一对应：",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "核对单站 Pattern!A2:E8 时要特别注意一处命名差异：VK16D32_FUN4 在表里实际引用的是 Pattern_FUN4.pat。改完 .atp 源码后，必须先确认 Pattern 表指向的 .pat 文件名，避免编译出的新文件没覆盖机台实际加载的那一份。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    }
+  ],
+  "numbers": [
+    {
+      "label": "已启用测项",
+      "value": "1 项",
+      "note": "Flow Table 仅启用 FUN1",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "label": "预载向量",
+      "value": "7 组",
+      "note": "I²C 通用向量及 FUN1 至 FUN6",
+      "source": "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/VK16D32_MS8000D_1SITE_FT_demo/TestItem.cpp"
+    },
+    {
+      "label": "GRID 负载",
+      "value": "47 Ω",
+      "note": "经继电器上拉到 VDD",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "label": "SEG 负载",
+      "value": "100 Ω",
+      "note": "经继电器下拉到 GND",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "单站关键接线",
+      "columns": [
+        "芯片引脚",
+        "机台通道或外围回路",
+        "作用"
+      ],
+      "rows": [
+        [
+          "VDD",
+          "F0/S0（DPS 电源 Force/Sense）",
+          "四线制供电并回测静态与动态电流"
+        ],
+        [
+          "SDA / SCL",
+          "CH14 / CH15，接上拉电阻到 VDD",
+          "跑 I²C 通信向量与漏电测试"
+        ],
+        [
+          "GRID1–GRID12",
+          "经继电器串 47 Ω 上拉到 VDD",
+          "模拟阴极负载，供比较器测低脉冲"
+        ],
+        [
+          "SEG1–SEG8",
+          "经继电器串 100 Ω 下拉到 GND",
+          "模拟阳极负载，供比较器测高电平"
+        ]
+      ]
+    },
+    {
+      "caption": "单站流程实际启用情况",
+      "columns": [
+        "测试项",
+        "对应 C++ 函数",
+        "Flow Table 状态"
+      ],
+      "rows": [
+        [
+          "OS",
+          "FI_100UA_MV_OS（L86–L102）",
+          "nop"
+        ],
+        [
+          "ISHUT / IDD_DYN",
+          "FV_5V_MI_Ishut / FV_5V_MI_Idynamic",
+          "nop"
+        ],
+        [
+          "Ileakage",
+          "FV_5V_MI_IIeakage（L179–L204）",
+          "nop"
+        ],
+        [
+          "FUN1",
+          "FUNC1_FFH_GRID（L206 起）",
+          "Test"
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "lang": "cpp",
+      "caption": "单站 OS 灌流、采样与判限",
+      "text": "int DLL_EXPORT FI_100UA_MV_OS(){\nint revalue = 0;\nmtsPinListData* pinListData0 = new mtsPinListData();\nmtsHdw.PPMU.Pins(\"IOPINS\").Disconnect();\nmtsHdw.PPMU.Pins(\"IOPINS\").Connect();\nmtsHdw.PPMU.Pins(\"IOPINS\").ForceCurrent(PpmuIRange::ppmu200uA, -100E-6,1,-1);\nDelay(10,ms);\nmtsHdw.PPMU.Pins(\"IOPINS\").MeasureVoltages(pinListData0, 800, 100);\nmtsExec.Flow.TestLimit(pinListData0,-0.8,-0.3,\"\",\"OS\",-0.0001,unitVolt,unitAmp,scaleNone,1,2,1,2,ResultVarFail);\nmtsHdw.PPMU.Pins(\"IOPINS\").ForceCurrent(PpmuIRange::ppmu200uA, 0,1,-1);\nmtsHdw.PPMU.Pins(\"IOPINS\").Disconnect();\ndelete pinListData0;\npinListData0=NULL;\nDelay(5,ms);\nreturn revalue;\n\n}",
+      "source": "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/VK16D32_MS8000D_1SITE_FT_demo/TestItem.cpp"
+    }
+  ],
+  "pitfalls": [
+    "修改入口未引用的备份表不会影响机台运行。",
+    "FUN4 在 Pattern 表实际引用 Pattern_FUN4.pat，编译后应核对文件名。",
+    "ResultVarFail 可能让失败工位跳过排在后面的归零与断开。",
+    "FUN1 结果数组列宽为 32，正文指出写入下标可到 95。"
+  ],
+  "pending": [],
+  "sources": [
+    "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md",
+    "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/VK16D32_MS8000D_1SITE_FT_demo/TestItem.cpp",
+    "20_专题索引/项目_VK16D32入口.md",
+    "20_专题索引/平台_MS8000入口.md"
+  ]
+}

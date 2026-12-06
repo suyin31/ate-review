@@ -1,0 +1,19 @@
+{
+  "chapterId": "4.12",
+  "figure": {
+    "id": "ls138-program-order",
+    "type": "flow",
+    "anchor": { "pos": "before", "h2": "框架函数里只动 InitTest" },
+    "caption": "示意图 · InitTest 先把向量、时序和继电器电源备齐，随后按验板、OS、DPS 上电、跑功能向量、下电的顺序推进，收尾时归零断开并擦除电平。",
+    "aria": "流程图：InitTest 加载 Pattern、时序与电源后，依次执行 START CHECK、OS、DPS 上电、功能向量和下电。",
+    "steps": [
+      { "id": "init", "label": "InitTest", "branch": "Pattern · 时序 · 电源" },
+      { "id": "check", "label": "START CHECK" },
+      { "id": "os", "label": "OS" },
+      { "id": "dps", "label": "DPS 上电", "branch": "六步不能乱" },
+      { "id": "fun", "label": "功能向量" },
+      { "id": "down", "label": "下电", "branch": "PowerDown" }
+    ],
+    "accent": ["check"]
+  }
+}

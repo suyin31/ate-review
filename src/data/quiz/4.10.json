@@ -1,0 +1,97 @@
+{
+  "chapterId": "4.10",
+  "questions": [
+    {
+      "id": "4.10-q1",
+      "difficulty": 2,
+      "stem": "同一程序同时调用 Delay 和 MeasureVoltages，填写时间参数应依据什么？",
+      "options": [
+        "一律以 ns 填纯数值",
+        "各自的函数原型与参数时间基数",
+        "一律换算成秒再填",
+        "以 Datalog 的显示单位为准"
+      ],
+      "answer": 1,
+      "why": "Delay 可带 ms 等单位枚举，采样间隔有自己的基数，所以要分别查原型。",
+      "anchor": "## 默认单位与数量级"
+    },
+    {
+      "id": "4.10-q2",
+      "difficulty": 2,
+      "stem": "局部指针 pinListData1 指向 new 创建的测量容器，函数返回时漏写 delete 会怎样？",
+      "options": [
+        "指针和容器随栈帧一起释放",
+        "容器自动保留到下一次测试并复用",
+        "堆内存自动回收，只有指针留在栈上",
+        "指针变量离开作用域，堆上的容器仍占内存"
+      ],
+      "answer": 3,
+      "why": "局部指针的生命周期与堆对象独立，反复漏掉 delete 会累积泄漏。",
+      "anchor": "## 堆与栈怎么分"
+    },
+    {
+      "id": "4.10-q3",
+      "difficulty": 3,
+      "stem": "预计测 −180 μA，哪一档是章内推荐做法中能覆盖该值的最小固定 PPMU 电流挡？",
+      "options": [
+        "ppmu200uA",
+        "ppmu20uA",
+        "ppmu2mA",
+        "ppmuAutoRange"
+      ],
+      "answer": 0,
+      "why": "20 μA 不够，2 mA 更宽。工程采用明确固定档位，200 μA 是最小能覆盖的固定档。",
+      "anchor": "## 常量、变量与枚举"
+    },
+    {
+      "id": "4.10-q4",
+      "difficulty": 2,
+      "stem": "TestLimit 使用 ResultVarFail，输出归零放在哪里可避免失效工位跳过断电？",
+      "options": [
+        "在 TestLimit 后用同一有效工位循环归零",
+        "在下个测试项入口归零",
+        "在可能停工位的 TestLimit 前",
+        "写在仅通过工位执行的收尾分支里"
+      ],
+      "answer": 2,
+      "why": "ResultVarFail 会关闭失效工位。章内要求先收尾再判限，或把收尾放在 PostBody。",
+      "anchor": "## TestLimit：判限、Datalog 与分 Bin"
+    },
+    {
+      "id": "4.10-q5",
+      "difficulty": 3,
+      "stem": "已取出 IN = +12 mA、OUT = −11 mA，按本章公式应送入单值判限的 Iq_load 是多少？",
+      "options": [
+        "23 mA",
+        "11 mA",
+        "12 mA",
+        "1 mA"
+      ],
+      "answer": 3,
+      "why": "保留原始方向求和再取绝对值，即 fabs(12−11) mA。实际题中对应 0～2 mA 判限。",
+      "anchor": "## 数据提取的三步写法"
+    }
+  ],
+  "cards": [
+    {
+      "id": "4.10-c1",
+      "term": "mtsPinListData",
+      "def": "按引脚和工位存放测量结果的容器。"
+    },
+    {
+      "id": "4.10-c2",
+      "term": "Item",
+      "def": "从容器定位指定引脚的接口。"
+    },
+    {
+      "id": "4.10-c3",
+      "term": "ResultVarFail",
+      "def": "判失败时关闭当前工位的流程变量。"
+    },
+    {
+      "id": "4.10-c4",
+      "term": "userLimitName",
+      "def": "用来读取 Flow 表同名限值的字符串参数。"
+    }
+  ]
+}

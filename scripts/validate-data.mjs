@@ -1,4 +1,4 @@
-// 全站数据校验：44 章结构、正文完整度、脱敏、sources 引用、搜索索引与 RAG 分片、模糊搜索召回。
+// 全站数据校验：章节结构、正文完整度、脱敏、sources 引用、搜索索引与 RAG 分片、模糊搜索召回。
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, join, relative, extname } from 'node:path';
@@ -6,6 +6,7 @@ import { resolve, join, relative, extname } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const data = join(root, 'src/data');
 const KB = process.env.ATE_KB_DIR || '/workspace/work/ate-kb-full/ate知识库';
+const KB_NEW = process.env.ATE_KB_NEW_DIR || '/workspace/work/ate-kb-new-2026-12-04';
 const RAW = process.env.ATE_RAW_DIR || '/workspace/projects/ate-review-web';
 const parsed = new Map();
 // 正文与结构化素材里不允许出现的机构、班期、个人与来源路径
@@ -35,14 +36,14 @@ if (existsSync(join(root, 'public'))) scan(join(root, 'public'));
 
 const blocks = parsed.get(join(data, 'blocks.json'));
 const terms = parsed.get(join(data, 'terms.json'));
-const sizes = [9, 13, 8, 8, 6];
+// 3.x 保持 8 章，新增的 4.9–4.13 归入第 4 块。
+const sizes = [9, 13, 8, 13, 6, 5, 5];
 const labs = new Set([null, 'n1', 'kelvin', 'vi', 'ldo', 'cbit', 'i2c', 'onewire', 'pushpull']);
 const names = new Set(terms.map(t => t.term.toLowerCase()));
 const ids = new Set(), slugs = new Set(), sourcePaths = new Set();
 assert.equal(blocks.length, sizes.length, 'block count');
 assert.equal(names.size, terms.length, 'duplicate glossary entry');
 assert(terms.length >= 100, 'glossary should cover all chapters');
-assert(new Set(terms.map(t => t.chapter)).size === 44, 'every chapter needs glossary terms');
 
 for (const [b, block] of blocks.entries()) {
   assert.equal(block.id, 'b' + (b + 1));
@@ -64,7 +65,7 @@ for (const [b, block] of blocks.entries()) {
     assert.deepEqual(source.sources, c.sources, id + ' sources list drift');
     assert(c.sources.length >= 3 && c.sources.length <= 8, id + ' source count');
     for (const p of c.sources) {
-      assert(existsSync(join(KB, p)) || existsSync(join(RAW, p)), id + ' broken source ' + p);
+      assert([KB, KB_NEW, RAW].some(sourceRoot => existsSync(join(sourceRoot, p))), id + ' broken source ' + p);
       sourcePaths.add(p);
     }
     // 正文
@@ -112,6 +113,7 @@ for (const [b, block] of blocks.entries()) {
     facts += source.facts.length;
   }
 }
+assert.deepEqual(new Set(terms.map(t => t.chapter)), ids, 'every chapter needs glossary terms');
 for (const t of terms) {
   assert(ids.has(t.chapter), t.term + ' unknown chapter');
   assert(t.def.length > 0 && t.def.length <= 48, t.term + ' definition length');
@@ -121,7 +123,7 @@ console.log('Content: ' + chapterChars + ' 汉字, ' + facts + ' facts, ' + code
 
 // 搜索索引
 const index = parsed.get(join(data, 'search-index.json'));
-assert.equal(index.docs.length, 44);
+assert.equal(index.docs.length, ids.size);
 assert.deepEqual(new Set(index.docs.map(doc => doc.id)), ids);
 assert.equal(index.terms.length, terms.length);
 for (const d of index.docs) {
@@ -165,6 +167,8 @@ const queries = [
   { q: 'LDO 压差', id: '2.1' }, { q: '3σ 清洗', id: '5.3' }, { q: 'UVLO 迟滞', id: '2.8' },
   { q: 'CBIT 继电器', id: '2.11' }, { q: 'GRR', id: '5.5' }, { q: '单总线 时隙', id: '3.3' },
   { q: 'TestLimit', id: '4.8' }, { q: 'Bin 分类', id: '5.2' }, { q: '短路 电流', id: '2.7' },
+  { q: 'VK16D32 SDRAM', id: '6.1' }, { q: 'HK32F031F4P6', id: '7.1' },
+  { q: 'MS8000D', id: '4.9' }, { q: 'DPO16', id: '4.12' }, { q: 'DCBU64S GUARD', id: '4.13' },
 ];
 let ok = 0;
 const misses = [];
@@ -182,7 +186,7 @@ assert(recall >= 0.85, 'fuzzy search recall too low: ' + (recall * 100).toFixed(
 // RAG 分片
 const chunks = readFileSync(join(root, 'public/rag/chunks.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line));
 assert.equal(new Set(chunks.map(c => c.id)).size, chunks.length, 'duplicate chunk id');
-assert.equal(new Set(chunks.map(c => c.chapter)).size, 44, 'chunks should cover 44 chapters');
+assert.deepEqual(new Set(chunks.map(c => c.chapter)), ids, 'chunks should cover all chapters');
 for (const id of ids) {
   const group = chunks.filter(c => c.chapter === id);
   assert(group.length >= 8 && group.length <= 14, id + ' chunk count ' + group.length);
@@ -195,4 +199,4 @@ for (const c of chunks) {
   const h = c.text.match(banned);
   assert(!h, c.id + ' chunk prohibited: ' + (h && h[0]));
 }
-console.log('Search index and retrieval OK: ' + chunks.length + ' chunks, ' + chunks.length / 44 + ' per chapter');
+console.log('Search index and retrieval OK: ' + chunks.length + ' chunks, ' + chunks.length / ids.size + ' per chapter');

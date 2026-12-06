@@ -1,0 +1,97 @@
+{
+  "chapterId": "4.12",
+  "questions": [
+    {
+      "id": "4.12-q1",
+      "difficulty": 2,
+      "stem": "74LS138 工程用 PPMU 做 T02_OS 时，哪组激励和判限匹配？",
+      "options": [
+        "−200 μA，−1.2～−0.2 V",
+        "−100 μA，−0.8～−0.3 V",
+        "+200 μA，+0.2～+1.2 V",
+        "−200 μA，−0.8～−0.3 V"
+      ],
+      "answer": 0,
+      "why": "该工程用负电流测各脚对地压降，固定 200 μA 挡，使用 −1.2～−0.2 V 窗口。",
+      "anchor": "## OS：每脚加 −200μA"
+    },
+    {
+      "id": "4.12-q2",
+      "difficulty": 2,
+      "stem": "T11_Function 已断开 VCC 输出继电器，接下来哪套顺序正确？",
+      "options": [
+        "设电压模式 → 设电流钳位 → 设电压和量程 → 开 Gate → 闭合继电器",
+        "设电流钳位 → 设电压和量程 → 设电压模式 → 开 Gate → 闭合继电器",
+        "设电流钳位 → 设电压模式 → 设电压和量程 → 开 Gate → 闭合继电器",
+        "设电流钳位 → 设电压模式 → 设电压和量程 → 闭合继电器 → 开 Gate"
+      ],
+      "answer": 2,
+      "why": "要先让钳位有效，再设模式及电压值。先打开内部通道门，再接通外部输出。",
+      "anchor": "## 上电六步不能乱"
+    },
+    {
+      "id": "4.12-q3",
+      "difficulty": 3,
+      "stem": "LED 阳极接 LEDVCC、阴极经电阻接 74LS138 输出，被选中的灯怎样亮？",
+      "options": [
+        "输出脚拉高，电流从输出流向 LEDVCC",
+        "输出脚拉低，电流从 LEDVCC 经 LED 灌入芯片",
+        "输出进入高阻，LED 主要靠输出漏电点亮",
+        "K1 闭合后所有输出脚都拉高点亮"
+      ],
+      "answer": 1,
+      "why": "选中的 Y 输出是低有效，形成从 LEDVCC 经灯珠和限流电阻进入芯片的回路。",
+      "anchor": "## Utility 位与流水灯电源"
+    },
+    {
+      "id": "4.12-q4",
+      "difficulty": 2,
+      "stem": "Site0 已屏蔽，Function_138 跑完后怎样只判有效工位？",
+      "options": [
+        "以物理工位数为上限从 Site0 连续判限",
+        "只从 Site1 判一次，再复用结果到其余工位",
+        "按 ResultModeDomain 返回的结果条数推算工位编号",
+        "SelectFirst 后取 SelectedSite，再 SelectNext(loopTop) 直至 loopDone"
+      ],
+      "answer": 3,
+      "why": "SDK 的工位遍历接口只选有效工位。时钟域结果模式不能替代工位遍历。",
+      "anchor": "## 跑 Pattern 与逐工位判定"
+    },
+    {
+      "id": "4.12-q5",
+      "difficulty": 3,
+      "stem": "手动归零并断开 DPS、断开 PE 后，收尾还欠哪一步？",
+      "options": [
+        "重新调用 ApplyPower 保留本项门限",
+        "调用 SetGate(false) 代替移除电平表",
+        "调用 PinLevels.PowerDown 移除本项电平表",
+        "调用 Timing.Load 清除电平"
+      ],
+      "answer": 2,
+      "why": "PowerDown 按应用的逆序移除电平配置，避免本项电平残留干扰下一个测项。",
+      "anchor": "## 下电与 Power Down"
+    }
+  ],
+  "cards": [
+    {
+      "id": "4.12-c1",
+      "term": "T02_OS",
+      "def": "以 PPMU 负电流激励逐脚查开短路。"
+    },
+    {
+      "id": "4.12-c2",
+      "term": "rlyPE",
+      "def": "连接数字源和比较路径的模式。"
+    },
+    {
+      "id": "4.12-c3",
+      "term": "Function_138",
+      "def": "用于校验 74LS138 译码真值表的向量组。"
+    },
+    {
+      "id": "4.12-c4",
+      "term": "PowerDown",
+      "def": "撤去指定电平表的 IO 电平并将 DPS 拉回零伏的接口。"
+    }
+  ]
+}

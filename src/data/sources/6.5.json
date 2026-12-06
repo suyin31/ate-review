@@ -1,0 +1,158 @@
+{
+  "id": "6.5",
+  "title": "四站工程对照与量产坑点",
+  "oneLine": "用通道表、源码实参和历史 CSV 核对四站工程实际覆盖。",
+  "facts": [
+    {
+      "text": "两套工程都通过 .mtsProj 指向 .cbp 与同名 .xls，再经 job 表进入 Flow Table、Test Instances 与 C++ 源码。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "四站工程在 InitTest() 中一次性预载了 10 个向量：ISHUT1、IDD_DYN1、FUN1～FUN6、IDD_DYN2 与 ISHUT2。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "打开四站 Flow Table!F3:I16 可以看到，两组 I_SHUT、IDD_DYN 与 I_leakage 目前标为 nop。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "更隐蔽的一处差异在工程入口：四站 .mtsProj 第 17 行指向 channelmap_new，而 channelmap_new 只列了 Site0 一个工位，真正的四工位通道定义在另一张表 Site0123 里。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "7 月 31 日的历史运行日志里，第 5～8 行记录了 OS_N 测项下 SEG7 的四个工位通道与读数，通道号与 Site0123!D2:G2 逐一吻合，Site0 实测 -499.5570 mV。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "FUN1 是 VK16D32 的全亮功能测试，验证芯片能否通过 I²C 写入全 0xFF 显存，并驱动全部 12 位阴极与 8 段阳极同步扫描。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "这里分两轮工位循环完成三项判定：第一轮先读 freq 并判 100～200 Hz 频率窗，第二轮再取 dutyRatio 换算周期 T_GRID 与低脉宽 T_PWM。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "OS_Test 是最典型的“表里不一”。源码 L97 调用 ForceCurrent(ppmu200uA, -0.0002, 2, -2)，实际对引脚灌入 -200 μA；L101 调用 TestLimit 时，却把打印用的激励实参填成 -0.0001。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "改限值时还要先分清三处来源：Flow Table 单元格、C++ TestLimit 实参和 CSV 当次输出。四站源码里 OS_Test、I_leakage、FUN4 的上下限全部直接写死在 TestLimit 实参中，只改表格不会改变实际判限。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    },
+    {
+      "text": "按列数、Test Name、Site 与 Result 统计，这份文件包含 51 个设备批次块，每块含 4 个 Site 条目，累计 106,284 行测量与判定记录（每工位 26,571 行），全部为 PASS，另有 204 行 SoftBin/Hardbin = 1/1 的站点汇总（首块汇总在 L2090–2094）。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    }
+  ],
+  "numbers": [
+    {
+      "label": "预载向量",
+      "value": "10 个",
+      "note": "包含两组关断及工作电流向量",
+      "source": "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/Y0078_VK16D32_4Site_V1/TestItem.cpp"
+    },
+    {
+      "label": "OS 指令灌流",
+      "value": "-200 μA",
+      "note": "日志打印 -100 μA",
+      "source": "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/Y0078_VK16D32_4Site_V1/TestItem.cpp"
+    },
+    {
+      "label": "四站 tGRID 窗口",
+      "value": "5.75～11.25 ms",
+      "note": "与 7 月 CSV 一致",
+      "source": "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/Y0078_VK16D32_4Site_V1/TestItem.cpp"
+    },
+    {
+      "label": "历史测量与判定记录",
+      "value": "106,284 行",
+      "note": "每个工位 26,571 行",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "规范与工程限值差异",
+      "columns": [
+        "规范值",
+        "工程值",
+        "以谁为准"
+      ],
+      "rows": [
+        [
+          "OS：加 -100 μA，判 -0.8～-0.3 V（V10 p.3）",
+          "指令加 -200 μA，日志写 -100 μA，判 -1.0～-0.3 V（L97/L101）",
+          "核对批准限值版与实测加流，不以日志代实参"
+        ],
+        [
+          "Ileakage：±1 μA（V10 p.3）",
+          "-2～1 μA（L302），当前流程为 nop",
+          "以签核规范为准，放开测项前重核下限"
+        ],
+        [
+          "tGRID：6.75～11.25 ms（V10 p.5）",
+          "5.75～11.25 ms（L2858 与 7 月 CSV L1673）",
+          "核查是否曾用调试窗，以获批版本为准"
+        ]
+      ]
+    },
+    {
+      "caption": "历史 CSV 的证据范围",
+      "columns": [
+        "判断维度",
+        "能否证明",
+        "依据"
+      ],
+      "rows": [
+        [
+          "当时跑的是 Site0123 通道与工程限值",
+          "能",
+          "CSV 通道号、上下限与 Site0123 及源码一致"
+        ],
+        [
+          "当时流程含电流与漏电测项",
+          "能",
+          "CSV 中确有 I_SHUT1/2、IDD_DYN1/2、I_leakage"
+        ],
+        [
+          "独立样品数或整批良率",
+          "不能",
+          "51 个批次块不是 51 颗芯片，全 PASS 不代表良率"
+        ],
+        [
+          "当前工程已开放全部测项",
+          "不能",
+          "当前 Flow Table 里上述 5 项均已设为 nop"
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "lang": "cpp",
+      "caption": "四站 FUN1 判定",
+      "text": "mtsHdw.Digital.Relays.Pins(\"IOPINS\").Connect(rlyDisconnect);\nmtsHdw.Digital.Relays.Pins(\"IOPINS\").Connect(rlyPE);\nDelay(10, ms);\nmtsHdw.DPS.Pins(\"VDD\").SetVoltageAndRange(dps8V, 5);\nmtsHdw.DPS.Pins(\"VDD\").SetGate(true);\nDelay(3, ms);\nmtsHdw.Digital.Patterns.Pat(\"FUN1\").PatRun(\"\");\nDelay(50, ms);\nsitestatus = mtsExec.Sites.SelectFirst();\nwhile (sitestatus != loopDone) {\n    site = mtsExec.Sites.SelectedSite();\n    mtsExec.Flow.TestLimit(site, instanceName.c_str(), patName.c_str(), 0, 5, 0, 50, ResultVarFail);\n    sitestatus = mtsExec.Sites.SelectNext(loopTop);\n}\nmtsHdw.Digital.TMU.Pins(\"GRIDPINS,SEGPINS\").SetStart();\nDelay(50, ms);\nmtsHdw.Digital.TMU.Pins(\"GRIDPINS,SEGPINS\").SetStop();\n// 逐工位调用 RetTmuValue 读 12 路 GRID 与 8 路 SEG，匹配到有效点置 1，否则置 2\n// 随后对 GRID1/SEG1 至 GRID12/SEG8 共 96 项逐一判 [1, 1]\nmtsHdw.DPS.Pins(\"VDD\").SetVoltageAndRange(dps8V, 0);\nDelay(2, ms);\nmtsHdw.DPS.Pins(\"VDD\").DisConnect(dpsConnectDefault);\nmtsHdw.Digital.Relays.Pins(\"ALLPINS\").Connect(rlyDisconnect);",
+      "source": "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/Y0078_VK16D32_4Site_V1/TestItem.cpp"
+    },
+    {
+      "lang": "cpp",
+      "caption": "FUN4 的 TMU 读数与判定",
+      "text": "mtsHdw.Digital.TMU.Pins(\"GRIDPINS,SEGPINS\").EnableWrapping(false);\nmtsHdw.Digital.TMU.Pins(\"GRIDPINS,SEGPINS\").SetSampleRate(Tmu400M);\nmtsHdw.Digital.TMU.Pins(\"GRIDPINS,SEGPINS\").SetFilterNum(0x10);\nmtsHdw.Digital.TMU.Pins(\"GRIDPINS,SEGPINS\").SetIgnEdgeNum(0);\nmtsHdw.Digital.TMU.Pins(\"GRIDPINS,SEGPINS\").SetInputMode(levelMode);\nmtsHdw.Digital.TMU.Pins(\"GRIDPINS,SEGPINS\").SetStart();\nDelay(50, ms);\nmtsHdw.Digital.TMU.Pins(\"GRIDPINS,SEGPINS\").SetStop();\n\nmtsHdw.Digital.TMU.Pins(\"GRID1\").RetTmuEdgeCounter(EdgeCounter, site);\nmtsHdw.Digital.TMU.Pins(\"GRID1\").TMU_Measure(freq, dutyRatio, risingEdge, negEdge);\n// 第一轮循环先判 GRID1 频率 100~200 Hz，再在第二轮换算周期与低脉宽\nsitestatus = mtsExec.Sites.SelectFirst();\nwhile (sitestatus != loopDone) {\n    site = mtsExec.Sites.SelectedSite();\n    ValueObj1 = dutyRatio->Item(\"GRID1\");\n    ResultValue2[site] = (1 / (ResultValue[site][0])) * (1 - ValueObj1->Value[site].siteValue);\n    instanceName = \"T_GRID\";\n    ResultValue[site][0] = 1 / ResultValue[site][0];\n    mtsExec.Flow.TestLimit(site, ResultValue[site][0], 5.75e-3, 11.25e-3, format.c_str(), instanceName.c_str(), \"GRID1\", site, unitTime, unitNone, true, scaleMilli, 0, 5, 0, 54, ResultVarFail, scaleNone);\n    instanceName = \"T_PWM\";\n    mtsExec.Flow.TestLimit(site, ResultValue2[site], 350e-6, 600e-6, format.c_str(), instanceName.c_str(), \"GRID1\", site, unitTime, unitNone, true, scaleMicro, 0, 5, 0, 54, ResultVarFail, scaleNone);\n    sitestatus = mtsExec.Sites.SelectNext(loopTop);\n}",
+      "source": "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/Y0078_VK16D32_4Site_V1/TestItem.cpp"
+    }
+  ],
+  "pitfalls": [
+    "函数有、流程没排：T_GRID 与 T_PWM 在代码和实例表里都存在，但未独立排入 Flow Table，实际被合进 FUN4 尾段上报，漏看源码会误以为没测时序。",
+    "表有两张、入口只指一张：工程同时存在 Site0123 与 channelmap_new，.mtsProj L17 指向只含 Site0 的 channelmap_new，与历史四站实跑记录不符。",
+    "日志实参与指令实参不一致：OS_Test 硬件指令灌 -200 μA，TestLimit 日志参数却写 -100 μA，核对加流条件必须看 ForceCurrent 原句。",
+    "规范下限与程式窗口不一致：OS、I_leakage、tGRID 三项的工程窗口均宽于规范 V10，转量产前必须确认获批版本，不能默认程式等于规范。",
+    "历史记录的项在当前表里是 nop：7 月 CSV 里完整记录过的两组 I_SHUT、IDD_DYN 与 I_leakage，在当前 Flow Table 全部关闭，不能拿旧日志当当前覆盖率凭证。"
+  ],
+  "pending": [],
+  "sources": [
+    "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_显示驱动测试与工程对照.md",
+    "10_资料蒸馏/宏泰MS8000/MS8000_VK16D32_待确认.md",
+    "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/Y0078_VK16D32_4Site_V1/TestItem.cpp",
+    "90_原始资料/新增资料/2026-12-04/20261204-Codex-VK16D32-01/工程/Y0078_VK16D32_4Site_V1/patterns/FUN1.atp"
+  ]
+}

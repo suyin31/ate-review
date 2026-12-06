@@ -1,0 +1,18 @@
+{
+  "chapterId": "4.11",
+  "figure": {
+    "id": "ms8000-table-to-dll",
+    "type": "flow",
+    "anchor": { "pos": "after", "h2": "校验与构建" },
+    "caption": "示意图 · 先填妥八张表，再校验，代码写完才构建，输出栏 0 Error 后才能上机运行。",
+    "aria": "流程：八张表、校验、代码、构建、运行五步；表格改完要 Ctrl+S 保存，校验以没有红色报错为通过，代码写在 TestItem.cpp，构建到 0 Error 后生成 .dll。",
+    "steps": [
+      { "id": "tables", "label": "八张表", "branch": "Ctrl+S 保存" },
+      { "id": "check", "label": "校验", "branch": "没有红色报错" },
+      { "id": "code", "label": "代码", "branch": "TestItem.cpp" },
+      { "id": "build", "label": "构建", "branch": "0 Error" },
+      { "id": "run", "label": "运行", "branch": ".dll" }
+    ],
+    "accent": ["check", "build"]
+  }
+}

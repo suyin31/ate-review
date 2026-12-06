@@ -56,6 +56,10 @@
 /* 01 卡：高度跟随 02 卡（约 300–320px），tagline 与底部信息间距收紧 */
 .bento > .mod:first-child { min-height: 300px; padding: 28px; }
 .bento > .mod:first-child .mod-foot { padding-top: 16px; }
+/* 桌面：06、07 各占 6 列铺满最后一行；限定 ≥1081px，避免高优先级覆盖 ≤1080 / ≤720 规则 */
+@media (min-width: 1081px) {
+  .bento > .mod:nth-last-child(-n + 2):not(.mod-featured) { grid-column: span 6; }
+}
 
 .mod-info { flex: 1 1 50%; min-width: 0; display: flex; flex-direction: column; padding-right: 28px; }
 .mod-top { display: flex; align-items: center; gap: 10px; min-width: 0; }

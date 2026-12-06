@@ -1,0 +1,183 @@
+{
+  "id": "4.12",
+  "title": "MS8000 上跑 74LS138：程式精读",
+  "oneLine": "先初始化和验板，再测开短路与译码，逐工位判定后下电。",
+  "facts": [
+    {
+      "text": "工程默认生成七个框架函数，其中只有 InitTest 填入业务配置。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    },
+    {
+      "text": "InitTest 先卸载残留向量，再加载本工程向量和全局时序。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    },
+    {
+      "text": "T01_site_CHECK 通过给识别电阻加流测压来检查测试板和接触。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    },
+    {
+      "text": "T02_OS 检查芯片引脚保护二极管是否开路或对地短路。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    },
+    {
+      "text": "OS_138 移位向量每行仅用 M 比较一个引脚，其余引脚驱动 0。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md"
+    },
+    {
+      "text": "DPO16 的高八路可以复用为 BPMU，其继电器与 DPS 互斥。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "text": "灯珠正极接 LEDVCC，负极经限流电阻接译码输出。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    },
+    {
+      "text": "T11_Function 在 5 V 供电下用 Function_138 验证完整译码真值表。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    },
+    {
+      "text": "向量判定依次用 SelectFirst、SelectedSite、SelectNext 遍历有效工位。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md"
+    },
+    {
+      "text": "PinLevels.PowerDown 按应用的逆序移除电平并将 DPS 输出拉回零伏。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    }
+  ],
+  "numbers": [
+    {
+      "label": "验板判限窗口",
+      "value": "0.9 ~ 1.1 V",
+      "note": "对应 1 mA 激励",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    },
+    {
+      "label": "OS 判限窗口",
+      "value": "-1.2 ~ -0.2 V",
+      "note": "对应 -200 µA 激励",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    },
+    {
+      "label": "VOH 测试供电",
+      "value": "4.75 V",
+      "note": "T06_VOH_pattern 使用的低供电条件",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "START CHECK 验板",
+      "columns": [
+        "施加什么",
+        "读什么",
+        "判什么",
+        "不合格的后果"
+      ],
+      "rows": [
+        [
+          "START CHECK 验板：检查工位板识别电阻与接触是否正常。check 脚切 PPMU，2 mA 挡灌 1 mA，钳位 ±2 V，等 3 ms",
+          "check 脚电压（20 点平均）",
+          "0.9 ~ 1.1 V（实测截图处填 1, 1）",
+          "装错测试板或接触不良仍继续上电，可能烧毁待测芯片并导致整批误测。"
+        ]
+      ]
+    },
+    {
+      "caption": "OS 开路短路测试",
+      "columns": [
+        "施加什么",
+        "读什么",
+        "判什么",
+        "不合格的后果"
+      ],
+      "rows": [
+        [
+          "OS 开路短路：查 OS_PINS 各脚保护二极管通路是否完好。切 PPMU，200 µA 挡灌 -200 µA，钳位 ±2 V，等 3 ms",
+          "OS_PINS 各脚对地压降（800 点平均）",
+          "-1.2 ~ -0.2 V",
+          "键合丝断裂或引脚短路的坏片流出，装到客户板上直接整机不亮或拉死总线。"
+        ]
+      ]
+    },
+    {
+      "caption": "六项测试的激励与判限",
+      "columns": [
+        "测项",
+        "施加",
+        "读什么",
+        "判限"
+      ],
+      "rows": [
+        [
+          "T01_site_CHECK",
+          "check 脚切 PPMU，2 mA 挡灌 1 mA",
+          "check 脚电压",
+          "0.9 ~ 1.1 V（截图填 1, 1）"
+        ],
+        [
+          "T02_OS",
+          "OS_PINS 切 PPMU，200 µA 挡灌 -200 µA",
+          "各脚对地电压",
+          "-1.2 ~ -0.2 V"
+        ],
+        [
+          "OS_138 向量",
+          "IO_PINS 接 rlyPE 跑 14 脚移位 M 向量",
+          "中间窗口比较结果",
+          "向量全通过"
+        ],
+        [
+          "T11_Function",
+          "VCC 与 LEDVCC 上电 5 V，跑 Function_138",
+          "逐工位向量结果",
+          "向量全通过"
+        ],
+        [
+          "T06_VOH_pattern",
+          "加载 VOH_Levels，VCC 上电 4.75 V，跑 VOH",
+          "高电平比较结果",
+          "满足 VCompareHi（2.7 V）"
+        ],
+        [
+          "VOL（Y3 实测）",
+          "加载 VOL，PPMU 对 Y3 灌 8 mA",
+          "Y3 低电平电压",
+          "0.1 ~ 0.5 V（failbin = 9）"
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "lang": "cpp",
+      "caption": "InitTest 加载向量和时序",
+      "text": "int DLL_EXPORT InitTest()\n{\n    int revalue = 0;\n    mtsHdw.Digital.Patterns.UnloadAll();\n    mtsHdw.Digital.Patterns.Pat(\"Function_138\").Load();\n    mtsHdw.Digital.Patterns.Pat(\"OS_138\").Load();\n    mtsHdw.Digital.Patterns.Pat(\"VOH\").Load();\n    mtsHdw.Digital.Patterns.Pat(\"VOL\").Load();\n    mtsHdw.Digital.Patgen.SetTimeout(5);\n    mtsHdw.Digital.Patgen.SetTimeoutEnable(true);\n    mtsHdw.Digital.Timing.LoadAllTiming();\n    check_Instance.SCAL_PowerOn(0b11111);\n    return revalue;\n}",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    },
+    {
+      "lang": "cpp",
+      "caption": "START CHECK 测量与判限",
+      "text": "mtsHdw.Digital.Relays.Pins(\"check\").Connect(rlyDisconnect);\nmtsHdw.Digital.Relays.Pins(\"check\").Connect(rlyPPMU);\nDelay(1, ms);\nPpmuIRange IRangeType = ppmu2mA;\nstring instanceName = \"T01_site_CHECK\";\nmtsHdw.PPMU.Pins(\"check\").ForceCurrent(IRangeType, 0.001, 2, -2);\nDelay(3, ms);\nmtsPinListData *pinListData = new mtsPinListData();\nmtsHdw.PPMU.Pins(\"check\").MeasureVoltages(pinListData, 500, 20);\nmtsExec.Flow.TestLimit(pinListData, 0.9, 1.1, \"\", instanceName.c_str(),\n    0.001, unitVolt, unitAmp, scaleNone, 0, 3, 0, 13, ResultVarFail);\ndelete pinListData;\npinListData = NULL;",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    },
+    {
+      "lang": "cpp",
+      "caption": "VCC 上电、运行向量与逐工位判定",
+      "text": "mtsHdw.DPS.Pins(\"VCC\").DisConnect(dpsConnectDefault);\nmtsHdw.DPS.Pins(\"VCC\").SetCurrentClampHigh(dpsCISRC25p6mA, 0.0265);\nmtsHdw.DPS.Pins(\"VCC\").SetCurrentClampLow(dpsCISNK25p6mA, -0.0265);\nmtsHdw.DPS.Pins(\"VCC\").SetMode(dpsModeVoltage);\nmtsHdw.DPS.Pins(\"VCC\").SetVoltageAndRange(dps8V, 5);\nmtsHdw.DPS.Pins(\"VCC\").SetGate(true);\nmtsHdw.DPS.Pins(\"VCC\").Connect(dpsConnectDefault);\nDelay(3, ms);\n// 此处闭合 K1 并按同序给 LEDVCC 上电 5 V，延时 3 ms\nmtsHdw.Digital.Patterns.Pat(\"Function_138\").PatRun(\"\");\nDelay(3, ms);\nstring patName = \"Function_138\";\nint site;\nLoopStatus sitestatus;\nsitestatus = mtsExec.Sites.SelectFirst();\nwhile (sitestatus != loopDone)\n{\n    site = mtsExec.Sites.SelectedSite();\n    mtsExec.Flow.TestLimit(site, instanceName.c_str(), patName.c_str(),\n        0, 0, 0, 7, 0, 17, ResultVarFail);\n    sitestatus = mtsExec.Sites.SelectNext(loopTop);\n}",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md"
+    }
+  ],
+  "pitfalls": [
+    "InitTest 应设置并启用向量超时保护。",
+    "切换继电器路径前先执行 rlyDisconnect。",
+    "DPS 上电依次设钳位、模式和电压，切换电压与电流模式前先下电。",
+    "使用 SDK 的有效工位迭代，避免读取被屏蔽的工位。",
+    "下电时归零并断开继电器，最后调用 PinLevels.PowerDown。"
+  ],
+  "pending": [],
+  "sources": [
+    "10_资料蒸馏/宏泰MS8000/MS8000_74LS138程式精读_课堂精讲.md",
+    "10_资料蒸馏/宏泰MS8000/MS8000_硬件API与74LS138向量参考.md",
+    "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+  ]
+}

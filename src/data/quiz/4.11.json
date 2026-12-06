@@ -1,0 +1,97 @@
+{
+  "chapterId": "4.11",
+  "questions": [
+    {
+      "id": "4.11-q1",
+      "difficulty": 2,
+      "stem": "同一电平在表格和代码中都能设置，运行时显式下发了代码里的值，哪套值生效？",
+      "options": [
+        "代码显式下发的值",
+        "PinLevel 的默认值始终覆盖代码",
+        "取两者中较保守的值",
+        "由 Flow Table 的 Pass Bin 决定"
+      ],
+      "answer": 0,
+      "why": "表格给出默认基准，显式下发的代码配置会在运行时覆盖它。",
+      "anchor": "## 先有表，后有码"
+    },
+    {
+      "id": "4.11-q2",
+      "difficulty": 2,
+      "stem": "双工位工程中 Site1 的激励送错机台通道，应先对照原理图检查哪张表？",
+      "options": [
+        "PinMap",
+        "ChannelMap",
+        "PinLevel",
+        "Test Instance"
+      ],
+      "answer": 1,
+      "why": "PinMap 定义逻辑脚和分组，ChannelMap 才绑定各工位的物理通道。",
+      "anchor": "## PinMap 与 ChannelMap"
+    },
+    {
+      "id": "4.11-q3",
+      "difficulty": 3,
+      "stem": "Function 周期配置为 10000 ns，按本章建议怎样采判以给电平建立留时间？",
+      "options": [
+        "在 0 ns 驱动沿同时做边缘比较",
+        "在整个 0～10000 ns 做窗口比较",
+        "将周期改成 100 ns 并在 50 ns 处采判",
+        "在约 5000 ns 处做边缘比较"
+      ],
+      "answer": 3,
+      "why": "推荐在周期中点附近做 Edge 比较，过快的节拍可能让电流尚未稳定。",
+      "anchor": "## PinLevel 与 Timing"
+    },
+    {
+      "id": "4.11-q4",
+      "difficulty": 2,
+      "stem": "测试流末尾怎样安排命令和 Pass Bin？",
+      "options": [
+        "先 stop 再 set-device 0 并配置 Pass Bin",
+        "先 set-device 0 并在收尾段配置 Pass Bin，最后 stop",
+        "末尾只写 stop，在 Job List 配置 Pass Bin",
+        "末尾用 nop 后接 stop，在 Pattern 表配置 Pass Bin"
+      ],
+      "answer": 1,
+      "why": "Flow Table 由 set-device 0 和 stop 收尾，Fail Bin 则在代码判限参数中配置。",
+      "anchor": "## Flow Table 与收尾"
+    },
+    {
+      "id": "4.11-q5",
+      "difficulty": 3,
+      "stem": "new 创建 IinData 后，通过 Item 得到 pInPin，测完怎么释放？",
+      "options": [
+        "先 delete pInPin 再 delete IinData",
+        "只 delete pInPin，IinData 会一起释放",
+        "只 delete IinData，再将其置空",
+        "先把 IinData 置空，再 delete IinData"
+      ],
+      "answer": 2,
+      "why": "pInPin 指向容器内部元素，由容器管理。置空之前要先释放所有者。",
+      "anchor": "## PinList Data 怎么命名"
+    }
+  ],
+  "cards": [
+    {
+      "id": "4.11-c1",
+      "term": "PinMap",
+      "def": "定义逻辑引脚、类型及引脚组的表。"
+    },
+    {
+      "id": "4.11-c2",
+      "term": "Timing",
+      "def": "定义数字向量周期、驱动边沿及采判时刻的表。"
+    },
+    {
+      "id": "4.11-c3",
+      "term": "Test Instance",
+      "def": "定义测试函数入口及类型的表。"
+    },
+    {
+      "id": "4.11-c4",
+      "term": "Flow Table",
+      "def": "控制测项顺序、启停和流程收尾分档的表。"
+    }
+  ]
+}

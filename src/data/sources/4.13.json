@@ -1,0 +1,166 @@
+{
+  "id": "4.13",
+  "title": "MS8000 的 DPS：五线制与并联",
+  "oneLine": "DPS 用开尔文接线补偿压降，可加屏蔽防漏电，并按安全区成组扩流。",
+  "facts": [
+    {
+      "text": "DPS 是以地为基准的非对称四象限电源。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    },
+    {
+      "text": "DPO16 的低八路仅作独立电源，高八路也可切作 BPMU。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "text": "HIGH FORCE 与 FRTN 构成主电流回路。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    },
+    {
+      "text": "HIGH SENSE 与 DGS 构成高阻电压采样回路。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    },
+    {
+      "text": "GUARD 包裹 FORCE 并保持等电位，以抑制旁路漏电。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    },
+    {
+      "text": "微电流测试需启用 GUARD，常规大电流供电可用四线结构。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    },
+    {
+      "text": "成组通道必须同板且连续，最低物理编号为主控。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "text": "并联时只有主控通道的 Sense 接到 DUT VCC。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+    },
+    {
+      "text": "DPO16 的高压工作点允许的最大电流会随功率包络收窄。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    },
+    {
+      "text": "DPS 在安全工作区内可以输出正电流，也可以吸收负电流。",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    }
+  ],
+  "numbers": [
+    {
+      "label": "DPO16 电源通道",
+      "value": "16 路",
+      "note": "单张子卡",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    },
+    {
+      "label": "单路最大输出电流",
+      "value": "512 mA",
+      "note": "强制电压为 6 V 时",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    },
+    {
+      "label": "最大成组规模",
+      "value": "8 路",
+      "note": "6 V 下约 4 A",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    },
+    {
+      "label": "DGS 与 FRTN 电位差",
+      "value": "±0.2 V 以内",
+      "note": "以 DUT 接地基准为参考",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    }
+  ],
+  "tables": [
+    {
+      "caption": "DPS 板卡侧连接分工",
+      "columns": [
+        "线名",
+        "核心职责",
+        "接线与电气特征"
+      ],
+      "rows": [
+        [
+          "HIGH FORCE",
+          "输出驱动电流",
+          "粗线直连 DUT 电源脚 VCC，承载主供电电流"
+        ],
+        [
+          "HIGH SENSE",
+          "远端采压反馈",
+          "细线直接拉到 DUT 电源端，补偿走线压降"
+        ],
+        [
+          "DGS",
+          "接地参考（地感测）",
+          "高阻输入、不走电流，只给零电位参考，接 DUT GND"
+        ],
+        [
+          "FRTN",
+          "力返回（Force Return）",
+          "主回路地，承载回流电流，相当于 AGND 接 DUT GND"
+        ],
+        [
+          "GND",
+          "系统参考地",
+          "建立板卡与夹具的统一地基准，与主回路协同接地"
+        ]
+      ]
+    },
+    {
+      "caption": "成组并联的主从接线",
+      "columns": [
+        "线名",
+        "主控制通道接法",
+        "从通道接法",
+        "关键理由"
+      ],
+      "rows": [
+        [
+          "Force",
+          "经 Pogo 汇合接 DUT VCC",
+          "在 DIB 上与主路并接 DUT VCC",
+          "分摊大电流，降低单路压降"
+        ],
+        [
+          "Sense",
+          "单独接至 DUT VCC",
+          "保持悬空不接引脚（内部已连）",
+          "严禁双路外部 Sense 并联打架"
+        ],
+        [
+          "Guard",
+          "绕过 Force 并联汇合后悬空",
+          "与主路 Guard 汇合后悬空",
+          "维持等电位屏蔽，不接 DUT"
+        ],
+        [
+          "DGS 与 FRTN",
+          "分别接入 DUT GND",
+          "分别接入 DUT GND",
+          "保证每路回流与零电位一致"
+        ]
+      ]
+    }
+  ],
+  "code": [
+    {
+      "lang": "cpp",
+      "caption": "DPS 上电与归零断开",
+      "text": "// 上电：先断开，再按“钳位 -> 模式 -> 电压 -> Gate -> 闭合”顺序执行\nmtsHdw.DPS.Pins(\"VCC\").DisConnect(dpsConnectDefault);\nmtsHdw.DPS.Pins(\"VCC\").SetCurrentClampHigh(dpsCISRC25p6mA, 0.0265);\nmtsHdw.DPS.Pins(\"VCC\").SetCurrentClampLow(dpsCISNK25p6mA, -0.0265);\nmtsHdw.DPS.Pins(\"VCC\").SetMode(dpsModeVoltage);\nmtsHdw.DPS.Pins(\"VCC\").SetVoltageAndRange(dps8V, 5);\nmtsHdw.DPS.Pins(\"VCC\").SetGate(true);\nmtsHdw.DPS.Pins(\"VCC\").Connect(dpsConnectDefault);\nDelay(3, ms);\n\n// 下电或切换模式前：先归零再断开继电器\nmtsHdw.DPS.Pins(\"VCC\").SetVoltageAndRange(dps8V, 0);\nmtsHdw.DPS.Pins(\"VCC\").DisConnect(dpsConnectDefault);\nDelay(2, ms);",
+      "source": "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md"
+    }
+  ],
+  "pitfalls": [
+    "GUARD 在 DUT 端悬空，避免接地或与 DUT 引脚短接。",
+    "FRTN 承担回流，DGS 单独接到 DUT 的接地基准，避免采压受回路压降影响。",
+    "从通道 Sense 保持悬空，避免多个反馈回路相互干扰。",
+    "提高输出电压时应核对符合性曲线，依工作点确定允许电流。",
+    "配置模式前先设钳位，切换模式前先归零并断开输出继电器。"
+  ],
+  "pending": [],
+  "sources": [
+    "10_资料蒸馏/宏泰MS8000/MS8000_DPS电源与五线制_课堂精讲.md",
+    "10_资料蒸馏/宏泰MS8000/MS8000_接地零线与漏电保护_课堂精讲.md",
+    "10_资料蒸馏/宏泰MS8000/MS8000_硬件板卡与继电器互斥_DCBU_DPS_BPMU.md"
+  ]
+}

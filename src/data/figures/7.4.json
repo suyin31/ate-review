@@ -1,0 +1,19 @@
+{
+  "chapterId": "7.4",
+  "figure": {
+    "id": "hk32-mode-pvd-bist",
+    "type": "flow",
+    "anchor": { "pos": "after", "h2": "BIST：芯片自检" },
+    "caption": "示意图 · 先用 PASS_CODE 把芯片送进测试模式，供电从 3.3 V 降到 2.5 V 判 PVD 再回到 3.3 V，最后跑 bist_PATTERN 按方案口径判 DONE=1 且 FAIL=0。",
+    "aria": "流程：PASS_CODE 进测试模式，供电 3.3 V 降到 2.5 V 判 PVD，回到 3.3 V，跑 bist_PATTERN，判 DONE=1 且 FAIL=0。",
+    "steps": [
+      { "id": "mode", "label": "PASS_CODE 进测试模式" },
+      { "id": "drop", "label": "3.3 V 降到 2.5 V" },
+      { "id": "pvd", "label": "判 PVD" },
+      { "id": "back", "label": "回到 3.3 V" },
+      { "id": "run", "label": "跑 bist_PATTERN" },
+      { "id": "judge", "label": "DONE=1 且 FAIL=0" }
+    ],
+    "accent": ["pvd", "judge"]
+  }
+}

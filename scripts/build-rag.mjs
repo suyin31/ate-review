@@ -2,9 +2,10 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chapterMarkdown, json, plain } from './build-search-index.mjs';
 
-// 知识库根：本机完整库 + 早期 raw 原料（Drive 蒸馏与 Notion）
+// 知识库根：旧库 + 新库 + 早期 raw 原料（Drive 蒸馏与 Notion）
 const roots = [
   process.env.ATE_KB_DIR || '/workspace/work/ate-kb-full/ate知识库',
+  process.env.ATE_KB_NEW_DIR || '/workspace/work/ate-kb-new-2026-12-04',
   process.env.ATE_RAW_DIR || '/workspace/projects/ate-review-web',
 ];
 const readSource = (path) => {

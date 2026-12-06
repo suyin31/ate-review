@@ -1,0 +1,27 @@
+{
+  "chapterId": "6.2",
+  "figure": {
+    "id": "i2c-write-frame",
+    "type": "wave",
+    "anchor": { "pos": "after", "h2": "一帧写操作的形状" },
+    "caption": "示意图 · 每发完 8 位，第 9 个时钟由从机拉低 SDA 应答；START 与 STOP 只在 SCL 为高时跳变 SDA。",
+    "aria": "时序：START、地址字节 0x84、首个 ACK、命令字节加 ACK、数据字节加 ACK、STOP 六段；SCL 从地址字节到数据字节给出时钟脉冲，从机在第 9 个时钟拉低 SDA 应答。",
+    "actions": [
+      { "n": "①", "label": "START" },
+      { "n": "②", "label": "地址 0x84" },
+      { "n": "③", "label": "ACK", "accent": true },
+      { "n": "④", "label": "命令 · ACK" },
+      { "n": "⑤", "label": "数据 · ACK" },
+      { "n": "⑥", "label": "STOP" }
+    ],
+    "signals": [
+      { "name": "SCL 脉冲", "kind": "digital", "riseAt": "②", "fallAt": "⑥" },
+      { "name": "从机应答", "kind": "digital", "riseAt": "③", "fallAt": "④", "accent": true }
+    ],
+    "markers": [
+      { "at": "①", "label": "高跳低", "kind": "muted" },
+      { "at": "③", "label": "第 9 个时钟", "kind": "accent" },
+      { "at": "⑥", "label": "低跳高", "kind": "muted" }
+    ]
+  }
+}

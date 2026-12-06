@@ -1,0 +1,20 @@
+{
+  "chapterId": "7.1",
+  "figure": {
+    "id": "hk32-pin-channel",
+    "type": "chain",
+    "anchor": { "pos": "after", "h2": "引脚怎么落到通道" },
+    "caption": "示意图 · 封装引脚先经 A0 板图走线落到硬件通道，再由工程 Channel Map 声明成代码里的通道名；两层任一错位，激励就会打到别的引脚。",
+    "aria": "两层映射链路：TSSOP20 引脚经第一层 A0 板图走线接到 CH 通道，再经第二层工程 Channel Map 声明成信号脚用的 1.chN 数字通道或电源脚用的 1.dpsN 通道。",
+    "legend": [
+      { "label": "信号脚 → 数字通道", "style": "solid" },
+      { "label": "电源脚 → dps 通道", "style": "dashed" }
+    ],
+    "links": [
+      { "id": "pin", "label": "TSSOP20 引脚", "note": "封装脚号" },
+      { "id": "board", "label": "A0 板图走线", "note": "第一层 · 物理走线" },
+      { "id": "map", "label": "Channel Map", "note": "第二层 · 软件声明" },
+      { "id": "ch", "label": "通道号", "note": "1.chN / 1.dpsN" }
+    ]
+  }
+}
