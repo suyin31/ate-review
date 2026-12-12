@@ -85,6 +85,7 @@ Playwright（`qa/phase2_check.py`，桌面 1440×900 + 手机 390×844，DPR2）
 | `v5-quiz-timed-*` / `v5-quiz-timed-result-*` | 限时测倒计时 / 结果页 |
 | `v5-mistakes-detail-*` / `v5-mistakes-mastered-*` | 错题解析展开 / 已掌握筛选 |
 | `v5-chapter-jump-desktop.png` | 从错题「回到原文」跳到 `2.4` 对应小节 |
+| `v5-review-first-*` / `v5-mistakes-first-*` / `v5-home-first-*` | 首次使用（空存储）的队列空态、错题本空态、首页首次态 |
 | `dark-review-*` / `dark-mistakes-*` | 深色模式 |
 
 ## 四、没做 / 已知限制
