@@ -60,6 +60,19 @@ VERCEL=1 npm run build && VERCEL=1 npx vite preview --port 4190
 python3 qa/shoot_final.py v5            # 14 张实拍到 shots/v5-*.png
 ```
 
+## 交付实拍（`shots/`，均为 DPR2 视口实拍）
+
+| 文件 | 内容 |
+|---|---|
+| `v5-home-desktop.png` / `v5-home-mobile.png` | 新版首页：品牌 Hero、今日复习卡、学习循环、七模块路径 |
+| `v5-ch34-top-desktop.png` / `v5-ch34-top-mobile.png` | 交互电路章 3.4 章首概览（含「含交互电路」标记与 11 节 chips） |
+| `v5-ch34-lab-desktop.png` / `v5-ch34-lab-mobile.png` | 推挽 vs 开漏实验嵌在阻值分析段之后 |
+| `v5-ch34-end-desktop.png` / `v5-ch34-end-mobile.png` | 章末闭环：随堂自测展开 + 闪卡背面 + 评分 |
+| `v5-ch55-top-desktop.png` / `v5-ch55-top-mobile.png` | 超长章 5.5 章首概览、四组目录、sticky 进度 |
+| `v5-tutor-desktop.png` / `v5-tutor-mobile.png` | 助教抽屉空态（本地秒答 / 浏览器 AI / 外部 API） |
+| `v5-search-desktop.png` / `v5-search-mobile.png` | 模糊搜索「LDO 压差」结果 |
+| `_intermediate/` | 迭代过程图，可忽略 |
+
 ## 还没做（Phase 2 建议）
 
 1. 复习中心：跨章到期队列一键清理、错题本（需先记录逐题作答）、模块限时测。
