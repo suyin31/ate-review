@@ -1,12 +1,12 @@
+import { readPreference, writePreference } from '../../lib/studyStore.ts'
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { ChapterDoc } from '../../lib/markdown.ts'
 
-const key = 'ate.pickle.readpos'
 type Position = { id: string; h2: string; ratio: number }
 
 function read(id: string): Position | null {
   try {
-    const p = JSON.parse(localStorage.getItem(key) ?? 'null')
+    const p = JSON.parse(readPreference('position') ?? 'null')
     if (p?.id === id && typeof p.h2 === 'string' && Number.isFinite(p.ratio)
       && p.ratio > .05 && p.ratio <= 1) return p
   } catch { /* 存储不可用 */ }
@@ -39,7 +39,7 @@ export function useReading(id: string, doc: ChapterDoc | null, ref: RefObject<HT
     const save = () => {
       clearTimeout(timer)
       if (!position) return
-      try { localStorage.setItem(key, JSON.stringify(position)) } catch { /* 存储不可用 */ }
+      writePreference('position', JSON.stringify(position))
     }
     const measure = () => {
       const { start, length } = range(body)

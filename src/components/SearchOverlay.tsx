@@ -1,3 +1,4 @@
+import { readPreference, writePreference } from '../lib/studyStore.ts'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { chapters } from '../lib/catalog.ts'
@@ -5,10 +6,9 @@ import { SearchIcon } from './Panels.tsx'
 
 // 复用首页精选章节，空面板无需加载全文索引。
 const suggestions = chapters.filter(c => ['2.1', '2.6', '2.13'].includes(c.id))
-const RECENT = 'ate.v5.search.recent'
 function readRecent(): string[] {
   try {
-    const items = JSON.parse(localStorage.getItem(RECENT) ?? '[]')
+    const items = JSON.parse(readPreference('recent') ?? '[]')
     if (Array.isArray(items)) return items.filter(q => typeof q === 'string' && q.trim() && q.length <= 80).slice(0, 5)
   } catch { /* 本机存储不可用 */ }
   return []
@@ -53,7 +53,7 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
   const go = (id: string) => {
     if (term && term.length <= 80) {
       const items = [term, ...recent.filter(q => q !== term)].slice(0, 5)
-      try { localStorage.setItem(RECENT, JSON.stringify(items)) } catch { /* 仍可跳转 */ }
+      writePreference('recent', JSON.stringify(items))
     }
     onClose()
     navigate(`/c/${id}`)

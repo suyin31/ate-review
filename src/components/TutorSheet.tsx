@@ -1,3 +1,4 @@
+import { readPreference, writePreference } from '../lib/studyStore.ts'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { matchPath, useLocation, useNavigate } from 'react-router-dom'
 import { blocks, findChapter, totalChapters } from '../lib/catalog.ts'
@@ -19,7 +20,6 @@ type Threads = Record<Mode, Msg[]>
 type WebState = 'checking' | 'unsupported' | WebStatus
 type Dot = 'off' | 'busy' | 'on'
 
-const STORE = 'ate.v4.tutor'
 const DEFAULTS: Config = { endpoint: 'https://api.openai.com/v1', model: 'gpt-4o-mini', key: '' }
 const SYSTEM = '你是一位耐心的芯片测试（ATE）助教，面向初学者。用简体中文回答，先给结论，再用通俗的话解释，必要时举例或列步骤。优先依据下面提供的「当前章节正文」和「资料片段」作答；资料里没有的内容要明确说明是你的补充。不确定时直接说不确定，不要编造数据或型号参数。'
 
@@ -77,7 +77,7 @@ const TAG_LABEL: Record<Tag, string> = { why: '原理', test: '实测', debug: '
 
 function loadConfig(): Config | null {
   try {
-    const raw = localStorage.getItem(STORE)
+    const raw = readPreference('tutor')
     if (!raw) return null
     const c = { ...DEFAULTS, ...JSON.parse(raw) } as Config
     return c.key ? c : null
@@ -287,7 +287,7 @@ export default function TutorSheet({ onClose, quote = '' }: Props) {
       key: form.key.trim(),
     }
     if (!c.key) return
-    try { localStorage.setItem(STORE, JSON.stringify(c)) } catch { /* 存不了就只在本次会话里用 */ }
+    writePreference('tutor', JSON.stringify(c))
     setConfig(c); setForm(c); setEditing(false)
   }
 

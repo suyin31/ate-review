@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 const EVENT = 'ate-study-change'
 
-/** 复习/进度写入后调用，通知所有订阅组件重新读取 localStorage。 */
+/** 复习/进度写入后调用，通知所有订阅组件重新读取本地存储。 */
 export function notifyStudyChange() {
   window.dispatchEvent(new Event(EVENT))
 }

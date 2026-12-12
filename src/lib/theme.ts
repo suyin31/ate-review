@@ -1,12 +1,12 @@
+import { readPreference, writePreference } from './studyStore.ts'
 import { useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark'
-const KEY = 'ate.v4.theme'
 const mq = () => window.matchMedia('(prefers-color-scheme: dark)')
 
 function stored(): Theme | null {
   try {
-    const v = localStorage.getItem(KEY)
+    const v = readPreference('theme')
     return v === 'dark' || v === 'light' ? v : null
   } catch { return null }
 }
@@ -15,7 +15,7 @@ function apply(t: Theme) {
   document.documentElement.dataset.theme = t
 }
 
-/** 主题：用户选择存 localStorage；未选择时跟随系统 prefers-color-scheme。 */
+/** 主题：用户选择存 本地存储；未选择时跟随系统 prefers-color-scheme。 */
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => stored() ?? (mq().matches ? 'dark' : 'light'))
 
@@ -30,7 +30,7 @@ export function useTheme() {
 
   const toggle = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
-    try { localStorage.setItem(KEY, next) } catch { /* Storage unavailable */ }
+    writePreference('theme', next)
     setTheme(next)
   }
   return { theme, toggle }
