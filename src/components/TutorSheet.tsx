@@ -472,6 +472,14 @@ export default function TutorSheet({ onClose, quote = '' }: Props) {
                       </button>
                     ))}
                   </div>
+                  <section className="tutor-preview" aria-label="回答格式示意">
+                    <p>回答会是这样</p>
+                    <dl>
+                      <div><dt>结论</dt><dd>用一两句话回答你的问题。</dd></div>
+                      <div><dt>怎么做</dt><dd>分步说明测试条件、读数和判定方法。</dd></div>
+                      <div><dt>出处</dt><dd>列出章节与小节，点开可查看原文片段。</dd></div>
+                    </dl>
+                  </section>
                 </div>
               ) : thread}
             </div>
