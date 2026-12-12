@@ -1,4 +1,4 @@
-import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 // 面板按需加载：第一次打开时才拉对应 chunk
 const SearchOverlay = lazy(() => import('./SearchOverlay.tsx'))
@@ -23,28 +23,41 @@ function isTyping(target: EventTarget | null) {
 
 export function PanelsProvider({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<Panel>(null)
-  const openSearch = useCallback(() => setPanel('search'), [])
-  const openTerms = useCallback(() => setPanel('terms'), [])
+  const opener = useRef<HTMLElement | null>(null)
+  const open = useCallback((next: Exclude<Panel, null>) => {
+    const active = document.activeElement
+    if (!opener.current && active instanceof HTMLElement) opener.current = active
+    setPanel(next)
+  }, [])
+  useEffect(() => {
+    if (panel) return
+    const target = opener.current
+    opener.current = null
+    if (target?.isConnected) target.focus({ preventScroll: true })
+  }, [panel])
+  const openSearch = useCallback(() => open('search'), [open])
+  const openTerms = useCallback(() => open('terms'), [open])
   const [quote, setQuote] = useState('')
   const openTutor = useCallback((value?: unknown) => {
     setQuote(typeof value === 'string' ? value : '')
-    setPanel('tutor')
-  }, [])
+    open('tutor')
+  }, [open])
   const close = useCallback(() => setPanel(null), [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setPanel(p => (p === 'search' ? null : 'search'))
+        if (panel === 'search') close()
+        else openSearch()
       } else if (e.key === '/' && !isTyping(e.target) && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault()
-        setPanel('search')
+        openSearch()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [panel, close, openSearch])
 
   // 面板打开时锁定页面滚动
   useEffect(() => {

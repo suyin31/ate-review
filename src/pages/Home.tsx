@@ -1,3 +1,4 @@
+import Footer from '../components/Footer.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useBrand } from '../config/brand.ts'
@@ -6,7 +7,7 @@ import {
   splitTitle, totalChapters, totalHours, type Block,
 } from '../lib/catalog.ts'
 import { blockStats, dueList, lastChapter, loadAll } from '../lib/study.ts'
-import { dueItemCount } from '../lib/quiz.ts'
+import { dueItemCount, countActiveMistakes } from '../lib/studyStore.ts'
 import { useStudyVersion } from '../lib/useStudy.ts'
 import LearningLoop from '../components/home/LearningLoop.tsx'
 import './home.css'
@@ -15,14 +16,6 @@ const labCount = new Set(chapters.map(c => c.lab).filter(Boolean)).size
 
 // 只统计文件名，不把图解内容打进首页。
 const figureCount = Object.keys(import.meta.glob('../data/figures/*.json')).length
-
-function nextReview(time: number) {
-  if (!Number.isFinite(time)) return '明天再来'
-  const minutes = Math.max(1, Math.ceil((time - Date.now()) / 60000))
-  const wait = minutes < 60 ? `${minutes} 分钟` : minutes < 1440
-    ? `${Math.round(minutes / 60)} 小时` : `${Math.round(minutes / 1440)} 天`
-  return `下一张章卡约 ${wait}后到期`
-}
 
 function PathRow({ block }: { block: Block }) {
   const { prefix, name } = splitTitle(block.title)
@@ -62,7 +55,7 @@ export default function Home() {
   useStudyVersion()
   const brand = useBrand()
   const path = useRef<HTMLElement>(null)
-  const [chooseDeck, setChooseDeck] = useState(false)
+  const mistakes = countActiveMistakes()
   const [, refresh] = useState(0)
   useEffect(() => {
     const update = () => refresh(v => v + 1)
@@ -81,19 +74,12 @@ export default function Home() {
   const learned = loadAll()
   const complete = learned.length === totalChapters
   const fresh = !count && !last && !learned.length
-  const next = Math.min(...learned.map(c => Date.parse(c.due)))
   const first = chapters[0]
   const reviewLabel = '开始今日复习'
   const primary = 'btn btn-primary'
 
   function action() {
-    if (due.length) return <Link className={primary} to={`/c/${due[0].chapterId}`}>{reviewLabel}</Link>
-    // 术语到期接口只提供总数，由学员选择要复习的章。
-    if (cards) return (
-      <button className={primary} aria-expanded={chooseDeck} onClick={() => setChooseDeck(v => !v)}>
-        {reviewLabel}
-      </button>
-    )
+    if (count) return <Link className={primary} to="/review">{reviewLabel}</Link>
     if (fresh) return <Link className={primary} to={`/c/${first.id}`}>从第一课开始</Link>
     if (complete) return (
       <button className={primary} onClick={() => {
@@ -106,7 +92,7 @@ export default function Home() {
   }
 
   return (
-    <main className="home page page-enter">
+    <main id="main" tabIndex={-1} className="home page page-enter">
       <section className="home-hero">
         <div className="home-copy">
           <p className="eyebrow">{brand.institution} · {brand.cohort}</p>
@@ -123,22 +109,10 @@ export default function Home() {
         <div className="home-tasks">
           <section className="card home-today" aria-label="今日复习">
             <h2>{fresh ? '今天还没开始' : count ? `${count} 张待复习` : '今日已清空'}</h2>
-            <p>{fresh ? '学完一章就会排进 FSRS 复习队列' : count
-              ? `到期术语卡 ${cards} 张 · 到期章卡 ${due.length} 张`
-              : nextReview(next)}</p>
-            {(fresh || count > 0) && action()}
-            {chooseDeck && cards > 0 && !due.length && (
-              <div className="home-decks">
-                <p>选择章节，复习章末闪卡</p>
-                {blocks.map(b => (
-                  <details key={b.id}>
-                    <summary>{b.title}</summary>
-                    {b.chapters.map(c => <Link key={c.id} to={`/c/${c.id}`}>{c.num} {c.title}</Link>)}
-                  </details>
-                ))}
-              </div>
-            )}
+            <p>{fresh ? "学完一章就会排进 FSRS 复习队列" : `到期术语卡 ${cards} 张 · 到期章卡 ${due.length} 张`}</p>
+            <small>{mistakes ? <Link className="link-accent" to="/mistakes">错题本 {mistakes} 题</Link> : '错题本暂无'}</small>
             <small>FSRS 间隔复习 · 进度只存在本机</small>
+            {(fresh || count > 0) && action()}
           </section>
           <LearningLoop />
           {last && (
@@ -169,11 +143,7 @@ export default function Home() {
         <span><b className="num">{figureCount}</b> 张工程图解</span>
         <Link className="link-accent" to="/labs"><b className="num">{labCount}</b> 张交互电路 →</Link>
       </section>
-      <footer className="home-foot">
-        <p>{[brand.institution, brand.contact, brand.filing].filter(Boolean).join(' · ')}</p>
-        <p>学习进度保存在本机浏览器，不上传</p>
-        <small>© {new Date().getFullYear()} {brand.institution} · 仅用于教学复习，不构成任何机台操作依据</small>
-      </footer>
+      <Footer />
     </main>
   )
 }

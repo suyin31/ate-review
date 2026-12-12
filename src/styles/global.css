@@ -78,7 +78,7 @@ kbd, .kbd {
 .bar { height: 3px; border-radius: var(--r-pill); background: var(--bg-sunken); overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--accent-blue); border-radius: inherit; transition: width 300ms var(--ease); }
 
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr-only, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ===== 面板：搜索（第 5 节） ===== */
 .overlay {
@@ -164,3 +164,11 @@ kbd, .kbd {
   overflow-wrap: anywhere; word-break: break-word;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+
+.skip-link:focus {
+  position: fixed; top: 8px; left: 8px; z-index: 200;
+  display: flex; align-items: center; height: 44px; padding: 0 16px;
+  background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--accent-blue);
+  border-radius: var(--r-md); box-shadow: var(--shadow-1);
+}
+#main { scroll-margin-top: var(--nav-h); }

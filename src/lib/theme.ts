@@ -15,7 +15,7 @@ function apply(t: Theme) {
   document.documentElement.dataset.theme = t
 }
 
-/** 主题：用户选择存 本地存储；未选择时跟随系统 prefers-color-scheme。 */
+/** 主题：用户选择存 localStorage；未选择时跟随系统 prefers-color-scheme。 */
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => stored() ?? (mq().matches ? 'dark' : 'light'))
 

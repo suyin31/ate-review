@@ -10,7 +10,7 @@ export default function Block() {
 
   if (!block) {
     return (
-      <main className="page page-enter sub-page">
+      <main id="main" tabIndex={-1} className="page page-enter sub-page">
         <p className="eyebrow">Module</p>
         <h1 className="sub-title">未找到模块</h1>
         <p className="sub-desc"><Link to="/" className="link-accent">← 返回首页</Link></p>
@@ -23,7 +23,7 @@ export default function Block() {
   const pct = ids.length ? Math.round((100 * done) / ids.length) : 0
 
   return (
-    <main className="page page-enter sub-page">
+    <main id="main" tabIndex={-1} className="page page-enter sub-page">
       <p className="eyebrow">Module {pad2(block.num)}</p>
       <h1 className="sub-title">{block.title}</h1>
       {block.tagline && <p className="sub-desc">{block.tagline}</p>}

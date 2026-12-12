@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CloseIcon, SearchIcon, useIsMobile, usePanels } from '../components/Panels.tsx'
 import { useTheme } from '../lib/theme.ts'
 import { useBrand } from '../config/brand.ts'
+import { dueList, dueItemCount } from '../lib/studyStore.ts'
+import { useStudyVersion } from '../lib/useStudy.ts'
 import './nav.css'
 
 const LAB_PATH = '/labs'
@@ -35,17 +37,27 @@ export default function Nav() {
   const { openSearch, openTerms, openTutor } = usePanels()
   const navigate = useNavigate()
   const location = useLocation()
+  useStudyVersion()
+  const due = dueList().length + dueItemCount()
+  const reviewing = location.pathname === '/review'
   const mobile = useIsMobile()
   const { theme, toggle } = useTheme()
   const [menu, setMenu] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const firstItem = useRef<HTMLButtonElement>(null)
+  function closeMenu() {
+    if (firstItem.current) menuButton.current?.focus({ preventScroll: true })
+    setMenu(false)
+  }
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
   const dark = theme === 'dark'
   const themeLabel = dark ? '切换到浅色模式' : '切换到暗色模式'
 
-  useEffect(() => { setMenu(false) }, [location.pathname])
+  useEffect(() => { closeMenu() }, [location.pathname])
   useEffect(() => {
     if (!menu) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }
+    firstItem.current?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMenu() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [menu])
@@ -69,6 +81,10 @@ export default function Nav() {
             {!mobile && (
               <>
                 <button className="btn-text" onClick={() => navigate('/chapters')}>全部章节</button>
+                <Link className="btn-text rv-nav" to="/review" aria-current={reviewing ? 'page' : undefined}
+                  aria-label={due ? `复习，${due} 张到期` : undefined}>
+                  复习{due > 0 && <span aria-hidden="true" className="rv-dot" />}
+                </Link>
                 <button className="btn-text" onClick={() => navigate(LAB_PATH)}>电路实验室</button>
                 <button className="btn-text" onClick={openTerms}>术语速查</button>
                 <button className="nav-tutor" onClick={openTutor}>
@@ -80,7 +96,7 @@ export default function Nav() {
               <ThemeIcon dark={dark} />
             </button>
             {mobile && (
-              <button className="nav-icon" onClick={() => setMenu(true)} aria-label="打开菜单" aria-expanded={menu}>
+              <button ref={menuButton} className="nav-icon" onClick={() => setMenu(true)} aria-label="打开菜单" aria-expanded={menu} aria-controls={menu ? 'nav-menu' : undefined}>
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                   <path d="M3 6h12M3 12h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>
@@ -90,19 +106,23 @@ export default function Nav() {
         </div>
       </header>
       {menu && (
-        <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) setMenu(false) }}>
-          <div className="sheet sheet-bottom" role="dialog" aria-modal="true" aria-label="菜单">
+        <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) closeMenu() }}>
+          <div id="nav-menu" className="sheet sheet-bottom" role="dialog" aria-modal="true" aria-label="菜单">
             <div className="sheet-head">
               <h2>菜单</h2>
-              <button className="sheet-close" onClick={() => setMenu(false)} aria-label="关闭"><CloseIcon /></button>
+              <button className="sheet-close" onClick={() => closeMenu()} aria-label="关闭"><CloseIcon /></button>
             </div>
             <div className="menu-list">
-              <button onClick={() => { setMenu(false); navigate('/') }}>首页</button>
-              <button onClick={() => { setMenu(false); openSearch() }}>搜索章节、测试项或函数</button>
-              <button onClick={() => { setMenu(false); navigate('/chapters') }}>全部章节</button>
-              <button onClick={() => { setMenu(false); navigate(LAB_PATH) }}>电路实验室</button>
-              <button onClick={() => { setMenu(false); openTutor() }}>AI 助教</button>
-              <button onClick={() => { setMenu(false); openTerms() }}>术语速查</button>
+              <button ref={firstItem} onClick={() => { closeMenu(); navigate('/') }}>首页</button>
+              <button onClick={() => { closeMenu(); openSearch() }}>搜索章节、测试项或函数</button>
+              <button onClick={() => { closeMenu(); navigate('/chapters') }}>全部章节</button>
+              <button aria-current={reviewing ? 'page' : undefined}
+                onClick={() => { closeMenu(); navigate('/review') }}>复习中心</button>
+              <button aria-current={location.pathname === '/mistakes' ? 'page' : undefined}
+                onClick={() => { closeMenu(); navigate('/mistakes') }}>错题本</button>
+              <button onClick={() => { closeMenu(); navigate(LAB_PATH) }}>电路实验室</button>
+              <button onClick={() => { closeMenu(); openTutor() }}>AI 助教</button>
+              <button onClick={() => { closeMenu(); openTerms() }}>术语速查</button>
               <button onClick={toggle} className="menu-theme">
                 <span>{dark ? '浅色模式' : '暗色模式'}</span>
                 <ThemeIcon dark={dark} />

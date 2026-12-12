@@ -52,3 +52,6 @@
   .nav-search { width: 36px; padding: 0; justify-content: center; margin-right: 0; color: var(--text-secondary); background: none; }
   .nav-search-text, .nav-search-kbd { display: none; }
 }
+.rv-nav { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; }
+.rv-nav[aria-current] { color: var(--accent-blue); }
+.rv-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent-blue); }

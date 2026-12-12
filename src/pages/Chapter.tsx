@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
+import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
@@ -93,6 +93,7 @@ function groupLabel(items: ChapterDoc['toc'], i: number) {
 }
 
 function Toc({ current, onPick, sections }: { current: string; onPick?: () => void; sections?: Sections }) {
+  const tocId = useId()
   const block = blockOfChapter(current)
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [secOpen, setSecOpen] = useState(false)
@@ -109,7 +110,7 @@ function Toc({ current, onPick, sections }: { current: string; onPick?: () => vo
   const pct = ids.length ? Math.round((100 * done) / ids.length) : 0
 
   const rows = (b: Block) => (
-    <ul className="toc-list">
+    <ul id={tocId + b.id} className="toc-list">
       {b.chapters.map(c => {
         const active = c.id === current
         return (
@@ -121,13 +122,13 @@ function Toc({ current, onPick, sections }: { current: string; onPick?: () => vo
               <span className="toc-title">{c.title}</span>
             </Link>
             {active && sections && sections.items.length > 1 && (
-              <button type="button" className="toc-sec-toggle" aria-expanded={secOpen}
+              <button type="button" className="toc-sec-toggle" aria-expanded={secOpen} aria-controls={secOpen ? tocId + '-sections' : undefined}
                 onClick={() => setSecOpen(v => !v)}>
                 小节（<span className="num">{sections.items.length}</span>）<span className="toc-caret" aria-hidden="true">›</span>
               </button>
             )}
             {active && secOpen && sections && sections.items.length > 1 && (
-              <ul className="toc-secs">
+              <ul id={tocId + '-sections'} className="toc-secs">
                 {sections.items.map((t, i) => (
                   <li key={t.id}>
                     {sections.long && <strong className="toc-topic">{groupLabel(sections.items, i)}</strong>}
@@ -156,7 +157,7 @@ function Toc({ current, onPick, sections }: { current: string; onPick?: () => vo
       <p className="toc-sep micro">其他模块</p>
       {blocks.filter(b => b.id !== block.id).map(b => (
         <div key={b.id} className="toc-group">
-          <button type="button" className="toc-fold" aria-expanded={!!open[b.id]}
+          <button type="button" className="toc-fold" aria-expanded={!!open[b.id]} aria-controls={open[b.id] ? tocId + b.id : undefined}
             onClick={() => setOpen(o => ({ ...o, [b.id]: !o[b.id] }))}>
             <span className="num toc-num">{pad2(b.num)}</span>
             <span className="toc-title">{b.title}</span>
@@ -210,7 +211,8 @@ function Reader({ chapterId }: { chapterId: string }) {
     setDrawer(false)
   }, [info])
 
-  const { hash } = useLocation()
+  const { hash, search } = useLocation()
+  const sec = new URLSearchParams(search).get('sec')
   const [quote, setQuote] = useState<{ x: number; y: number; text: string } | null>(null)
   const [notice, setNotice] = useState('')
   useEffect(() => {
@@ -221,11 +223,27 @@ function Reader({ chapterId }: { chapterId: string }) {
 
   // HashRouter 的第二个井号属于路由内的 hash，等正文渲染后再定位。
   useEffect(() => {
+    if (sec !== null) {
+      if (!doc || !bodyRef.current) return
+      const heading = [...bodyRef.current.querySelectorAll('h2')].find(h => h.textContent.trim() === sec)
+      if (!heading) return
+      let timer: number | undefined
+      const frame = requestAnimationFrame(() => {
+        heading.scrollIntoView({ block: 'start' })
+        heading.classList.add('is-flash')
+        timer = window.setTimeout(() => heading.classList.remove('is-flash'), 1600)
+      })
+      return () => {
+        cancelAnimationFrame(frame)
+        window.clearTimeout(timer)
+        heading.classList.remove('is-flash')
+      }
+    }
     const target = doc?.toc.find(t => '#' + t.id === hash)
     if (!target) return
     const frame = requestAnimationFrame(() => document.getElementById(target.id)?.scrollIntoView())
     return () => cancelAnimationFrame(frame)
-  }, [doc, hash, figSlot])
+  }, [doc, hash, figSlot, sec])
 
   useEffect(() => {
     const root = bodyRef.current
@@ -396,7 +414,7 @@ function Reader({ chapterId }: { chapterId: string }) {
 
   if (!info || !block) {
     return (
-      <main className="page page-enter reader-missing">
+      <main id="main" tabIndex={-1} className="page page-enter reader-missing">
         <p className="eyebrow">Chapter {chapterId}</p>
         <h1>未找到章节</h1>
         <p><Link to="/" className="link-accent">← 返回首页</Link></p>
@@ -433,14 +451,14 @@ function Reader({ chapterId }: { chapterId: string }) {
         <Link to="/" className="m-back" aria-label="返回首页">‹</Link>
         <span className="m-title"><span className="num">{info.num}</span> {info.title}</span>
         <span className="m-dot" aria-hidden="true">·</span>
-        <button type="button" className="m-btn" onClick={() => setDrawer(true)} aria-expanded={drawer}>目录</button>
+        <button type="button" className="m-btn" onClick={() => setDrawer(true)} aria-expanded={drawer} aria-controls={drawer ? 'reader-drawer' : undefined}>目录</button>
         <span className="m-dot" aria-hidden="true">·</span>
         <button type="button" className="m-btn" onClick={openSearch}>搜索</button>
         <span className="m-dot" aria-hidden="true">·</span>
         <button type="button" className="m-btn" onClick={openTutor}>助教</button>
       </div>
 
-      <div className="page reader page-enter" key={info.id}>
+      <main id="main" tabIndex={-1} className="page reader page-enter" key={info.id}>
         <aside className="reader-side">
           <Toc current={info.id} sections={sections} />
         </aside>
@@ -466,7 +484,7 @@ function Reader({ chapterId }: { chapterId: string }) {
                       aria-current={i === active ? 'location' : undefined} onClick={() => jump(t.id)}>{t.text}</button>
                   ))}
                   </div>
-                  <button className="all-sections" aria-expanded={drawer} onClick={() => setDrawer(true)}>全部 {doc.toc.length} 节 ›</button>
+                  <button className="all-sections" aria-expanded={drawer} aria-controls={drawer ? 'reader-drawer' : undefined} onClick={() => setDrawer(true)}>全部 {doc.toc.length} 节 ›</button>
                 </nav>
                 {previous && <button className="ch-continue" onClick={resume}>上次读到：{previous.text} · 继续</button>}
               </div>
@@ -524,11 +542,11 @@ function Reader({ chapterId }: { chapterId: string }) {
           </nav>
 
         </article>
-      </div>
+      </main>
 
       {drawer && (
         <div className="overlay drawer-mask" onMouseDown={e => { if (e.target === e.currentTarget) setDrawer(false) }}>
-          <div className="drawer" role="dialog" aria-modal="true" aria-label="目录">
+          <div id="reader-drawer" className="drawer" role="dialog" aria-modal="true" aria-label="目录">
             <div className="sheet-head">
               <h2>目录</h2>
               <button className="sheet-close" onClick={() => setDrawer(false)} aria-label="关闭"><CloseIcon /></button>

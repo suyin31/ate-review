@@ -1,3 +1,4 @@
+import { recordAnswer } from '../../lib/studyStore.ts'
 import { useEffect, useState } from 'react'
 import { commitQuiz, loadQuiz, mapScore, readQuizResult, todayKey, type QuizData, type QuizRating } from '../../lib/quiz.ts'
 import { getCard } from '../../lib/study.ts'
@@ -54,6 +55,8 @@ export default function Quiz({ chapterId }: { chapterId: string }) {
 
   const choose = (i: number) => {
     if (pick != null) return
+    recordAnswer(chapterId, q.id, i, q.answer)
+    notifyStudyChange()
     setPicks(p => { const n = [...p]; n[idx] = i; return n })
   }
   const next = () => {

@@ -16,9 +16,6 @@
 .home-facts { margin-top: 14px; color: var(--text-secondary); font-size: var(--fs-small); line-height: 1.6; text-wrap: balance; }
 .home-facts span { white-space: nowrap; }
 .home-today > small { display: block; margin-top: 12px; font-size: var(--fs-micro); color: var(--text-muted); }
-.home-decks { margin-top: 18px; font-size: 14px; }
-.home-decks summary { cursor: pointer; padding-block: 6px; }
-.home-decks a { display: block; color: var(--accent-blue); padding: 6px 16px; }
 .home-tasks { grid-column: span 5; display: grid; gap: 12px; }
 .home-today, .home-resume { padding: 20px 24px; }
 .home-path header, .home-foot {

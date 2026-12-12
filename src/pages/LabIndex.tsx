@@ -8,7 +8,7 @@ import './lab-index.css'
 export default function LabIndex() {
   const mobile = useIsMobile()
   return (
-    <main className="page page-enter sub-page">
+    <main id="main" tabIndex={-1} className="page page-enter sub-page">
       <p className="eyebrow">Labs · 交互电路</p>
       <h1 className="sub-title">八张交互电路，把测量讲成看得见的事</h1>
       <p className="sub-desc">

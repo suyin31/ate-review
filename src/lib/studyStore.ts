@@ -39,13 +39,14 @@ function keys(prefix: string) {
 
 const preferences = {
   theme: 'ate.v5.theme', tutor: 'ate.v5.tutor',
-  recent: 'ate.v5.search.recent', position: 'ate.pickle.readpos',
+  recent: 'ate.v5.search.recent', position: 'ate.v5.readpos',
 }
 type Preference = keyof typeof preferences
 
 export function readPreference(name: Preference) {
   const value = read(preferences[name])
   // 旧设置仅作回退，沿用组件原有的校验。
+  if (value === null && name === 'position') return read('ate.pickle.readpos')
   if (value === null && (name === 'theme' || name === 'tutor')) return read('ate.v4.' + name)
   return value
 }
@@ -291,4 +292,4 @@ export function migrationReport(): MigrationReport | null {
   } catch { return null }
 }
 
-migrateLegacy()
+if (typeof localStorage !== 'undefined') migrateLegacy()

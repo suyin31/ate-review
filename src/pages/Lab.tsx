@@ -17,7 +17,7 @@ export default function Lab() {
   const body = !meta || !Lab ? <p className="lab-empty">该演示正在整理</p> : <Suspense fallback={<LabFallback />}><Lab /></Suspense>
 
   return (
-    <main className="page page-enter sub-page">
+    <main id="main" tabIndex={-1} className="page page-enter sub-page">
       <p className="eyebrow"><Link to="/labs" className="lab-crumb">Lab</Link>{labId ? ` · ${labId}` : ''}</p>
       <h1 className="sub-title">{title}</h1>
       <p className="sub-desc">

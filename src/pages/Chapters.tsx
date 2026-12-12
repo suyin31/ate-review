@@ -12,7 +12,7 @@ export default function Chapters() {
   const totalPct = totalChapters ? Math.round((100 * totalDone) / totalChapters) : 0
 
   return (
-    <main className="page page-enter sub-page chapters-page">
+    <main id="main" tabIndex={-1} className="page page-enter sub-page chapters-page">
       <p className="eyebrow">All chapters · {pad2(totalChapters)}</p>
       <h1 className="sub-title">全部章节：{blocks.length} 个模块，{totalChapters} 章</h1>
       <p className="sub-desc">

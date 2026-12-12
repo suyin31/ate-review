@@ -345,3 +345,10 @@
   .reading-circuit { max-height: 36dvh; overflow: auto; }
   .lab-embed[data-lab="ldo"] > .v-lab { padding: 12px; }
 }
+
+.prose h2.is-flash {
+  box-shadow: inset 2px 0 var(--accent-blue);
+  background-color: var(--accent-blue-bg);
+  animation: rv-flash 160ms var(--ease);
+}
+@keyframes rv-flash { from { background-color: transparent; box-shadow: none; } }
