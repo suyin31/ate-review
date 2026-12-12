@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CloseIcon, SearchIcon, useIsMobile, usePanels } from '../components/Panels.tsx'
 import { useTheme } from '../lib/theme.ts'
+import { useBrand } from '../config/brand.ts'
 import './nav.css'
 
 const LAB_PATH = '/labs'
@@ -30,6 +31,7 @@ function ThemeIcon({ dark }: { dark: boolean }) {
 }
 
 export default function Nav() {
+  const brand = useBrand()
   const { openSearch, openTerms, openTutor } = usePanels()
   const navigate = useNavigate()
   const location = useLocation()
@@ -52,11 +54,11 @@ export default function Nav() {
     <>
       <header className="nav" role="navigation" aria-label="主导航">
         <div className="nav-inner">
-          <Link to="/" className="nav-brand" aria-label="ATE Lab 首页">
+          <Link to="/" className="nav-brand" aria-label={`${brand.institution} · ${brand.course} 首页`}>
             <ChipMark />
-            <span className="nav-word">ATE Lab</span>
+            <span className="nav-word">{brand.institution}</span>
             <span className="nav-sep" aria-hidden="true" />
-            <span className="nav-sub">芯片测试学习平台</span>
+            <span className="nav-sub">{brand.course}</span>
           </Link>
           <div className="nav-actions">
             <button className="nav-search" onClick={openSearch} aria-label="搜索章节、测试项或函数">

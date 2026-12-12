@@ -6,6 +6,15 @@
 import type { MLCEngine } from '@mlc-ai/web-llm'
 
 export const MODEL_ID = 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC'
+const sources = [
+  { label: '主源', model: `https://huggingface.co/mlc-ai/${MODEL_ID}` },
+  { label: '镜像', model: `https://hf-mirror.com/mlc-ai/${MODEL_ID}` },
+] as const
+type Source = typeof sources[number]
+let activeSource: Source | null = null
+let loadController: AbortController | null = null
+export function getModelSource() { return activeSource?.label }
+
 export type LoadProgress = { progress: number; text: string } // progress 0–1
 export type WebStatus = 'idle' | 'loading' | 'ready' | 'error'
 export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
@@ -44,42 +53,100 @@ export function getEngine(): unknown | null { return engine }
 export function getError(): string { return lastError }
 /** 最近一次进度，面板重新打开时用来恢复进度条。 */
 export function getProgress(): LoadProgress { return lastProgress }
-/** 面板「取消等待」或卸载时调用：不再接收进度，但不会中断后台下载。 */
+/** 关闭面板只解除订阅，重新打开时可继续等待。 */
 export function offProgress(fn: (p: LoadProgress) => void) { listeners.delete(fn) }
 
-/** 首次调用才动态 import('@mlc-ai/web-llm') 并 CreateMLCEngine；重复调用复用同一个 Promise。 */
-export function loadEngine(onProgress: (p: LoadProgress) => void): Promise<void> {
-  listeners.add(onProgress)
-  if (engine) { setStatus('ready'); return Promise.resolve() }
-  if (pending) return pending
-  setStatus('loading')
-  lastError = ''
-  lastProgress = { progress: 0, text: '' }
-  pending = (async () => {
+// 超时只终止当前源；用户取消则终止整轮，不再尝试下一个源。
+async function probe(model: string, signal: AbortSignal) {
+  const controller = new AbortController()
+  const stop = () => controller.abort()
+  signal.addEventListener('abort', stop, { once: true })
+  const timer = setTimeout(stop, 5000)
+  try {
+    const response = await fetch(model + '/resolve/main/mlc-chat-config.json', { signal: controller.signal })
+    if (!response.ok) throw new Error(`模型配置请求失败（HTTP ${response.status}）`)
+    await response.json() // 排除返回 HTML 的代理错误页
+  } finally {
+    clearTimeout(timer)
+    signal.removeEventListener('abort', stop)
+  }
+}
+
+async function createEngine(signal: AbortSignal): Promise<MLCEngine> {
+  for (const source of sources) {
+    signal.throwIfAborted()
     try {
-      const { CreateMLCEngine } = await import('@mlc-ai/web-llm')
-      engine = await CreateMLCEngine(MODEL_ID, {
+      await probe(source.model, signal)
+      signal.throwIfAborted()
+      const { CreateMLCEngine, prebuiltAppConfig } = await import('@mlc-ai/web-llm')
+      signal.throwIfAborted()
+      const record = prebuiltAppConfig.model_list.find(item => item.model_id === MODEL_ID)
+      if (!record) throw new Error('未找到模型配置：' + MODEL_ID)
+      const loaded = await CreateMLCEngine(MODEL_ID, {
+        appConfig: { ...prebuiltAppConfig, model_list: [{ ...record, model: source.model }] },
         initProgressCallback: report => {
+          if (signal.aborted) return
           lastProgress = { progress: Math.max(0, Math.min(1, report.progress)), text: report.text }
           for (const fn of listeners) fn(lastProgress)
         },
       })
-      setStatus('ready')
+      // WebLLM 的初始化不接收 AbortSignal，取消后释放迟到的实例。
+      if (signal.aborted) {
+        await loaded.unload()
+        signal.throwIfAborted()
+      }
+      activeSource = source
+      return loaded
     } catch (err) {
-      engine = null
+      if (signal.aborted || source === sources[1]) throw err
+      lastProgress = { progress: 0, text: '切换镜像' }
+      for (const fn of listeners) fn(lastProgress)
+    }
+  }
+  throw new Error('没有可用的模型源')
+}
+
+export function cancelEngineLoad() {
+  if (!loadController) return
+  loadController.abort()
+  listeners.clear()
+  setStatus('idle')
+  lastProgress = { progress: 0, text: '' }
+}
+
+/** 显式点击才探测；并发请求共享同一次加载。 */
+export function loadEngine(onProgress: (p: LoadProgress) => void): Promise<void> {
+  if (engine) return Promise.resolve()
+  listeners.add(onProgress)
+  if (pending && !loadController?.signal.aborted) return pending
+  const controller = new AbortController()
+  loadController = controller
+  setStatus('loading')
+  lastError = ''
+  lastProgress = { progress: 0, text: '' }
+  pending = createEngine(controller.signal).then(loaded => {
+    engine = loaded
+    setStatus('ready')
+  }, err => {
+    if (!controller.signal.aborted) {
       lastError = (err as Error)?.message || String(err)
       setStatus('error')
-      throw err
-    } finally {
+    }
+    throw err
+  }).finally(() => {
+    if (controller === loadController) {
       pending = null
+      loadController = null
       listeners.clear()
     }
-  })()
+  })
   return pending
 }
 
 export async function unloadEngine(): Promise<void> {
+  cancelEngineLoad()
   const e = engine
+  activeSource = null
   engine = null
   lastProgress = { progress: 0, text: '' }
   setStatus('idle')

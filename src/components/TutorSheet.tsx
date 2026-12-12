@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as Reac
 import { matchPath, useLocation, useNavigate } from 'react-router-dom'
 import { blocks, findChapter, totalChapters } from '../lib/catalog.ts'
 import {
-  chatStream, getError, getProgress, getStatus, hasWebGpu, loadEngine, offProgress, unloadEngine,
+  cancelEngineLoad, chatStream, getModelSource, getError, getProgress, getStatus, hasWebGpu, loadEngine, offProgress, unloadEngine,
   type ChatMessage, type LoadProgress, type WebStatus,
 } from '../lib/browserTutor.ts'
 import { answerLocal, type LocalAnswer } from '../lib/localTutor.ts'
@@ -95,9 +95,9 @@ function humanError(status: number, detail: string) {
 
 let msgSeq = 0
 
-type Props = { onClose: () => void }
+type Props = { onClose: () => void; quote?: string }
 
-export default function TutorSheet({ onClose }: Props) {
+export default function TutorSheet({ onClose, quote = '' }: Props) {
   const mobile = useIsMobile()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -110,7 +110,17 @@ export default function TutorSheet({ onClose }: Props) {
   const [form, setForm] = useState<Config>(() => loadConfig() ?? DEFAULTS)
   const [threads, setThreads] = useState<Threads>({ local: [], webllm: [], api: [] })
   const [busy, setBusy] = useState<Record<Mode, boolean>>({ local: false, webllm: false, api: false })
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState(quote)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const prompts = [
+    { label: '本章要点', question: chapter ? `${chapter.title}这一章有哪些要点？` : '学习芯片测试要先掌握哪些要点？' },
+    { label: '术语速查', question: chapter?.keywords.length ? `${chapter.keywords.join('、')}分别是什么意思？` : 'ATE 是什么意思？' },
+    { label: '我没看懂这段', question: '能用一个例子解释这段话吗？' },
+  ]
+  const fillPrompt = (question: string) => {
+    setInput(quote + question)
+    inputRef.current?.focus()
+  }
   const [gpu, setGpu] = useState<boolean | null>(null)
   const [webStatus, setWebStatus] = useState<WebStatus>(getStatus)
   const [webProgress, setWebProgress] = useState<LoadProgress>(getProgress)
@@ -132,6 +142,7 @@ export default function TutorSheet({ onClose }: Props) {
   useEffect(() => {
     const list = listRef.current
     if (!list) return
+    if (!msgs.length) { list.scrollTop = 0; return }
     // 本地秒答的新回答卡片可能比视口长：滚到这条回答的顶部，保证「结论」可见；其余（含流式）贴底
     const last = msgs[msgs.length - 1]
     if (mode === 'local' && last?.answer && !isBusy) {
@@ -167,16 +178,20 @@ export default function TutorSheet({ onClose }: Props) {
     setWebProgress(getProgress())
     loadEngine(onProgress).then(
       () => { if (waitRef.current === id) setWebStatus('ready') },
-      () => { if (waitRef.current === id) setWebStatus('error') },
+      () => {
+        if (waitRef.current !== id) return
+        setWebStatus('error')
+        setMode(current => current === 'webllm' ? 'local' : current)
+      },
     )
   }
 
-  /** 取消只是不再等：web-llm 没法中途停下载，模块里的 Promise 会继续跑完。 */
+  /** 取消本轮探测和后续切源，不触发失败重试。 */
   const cancelLoad = () => {
     waitRef.current++
-    offProgress(onProgress)
+    cancelEngineLoad()
     setWebStatus('idle')
-    setWebNotice('已停止等待，模型可能仍在后台下载。再点一次「加载」会接着等。')
+    setWebNotice('已取消加载，已发出的下载请求可能仍在后台完成。')
   }
 
   const unload = async () => {
@@ -413,6 +428,7 @@ export default function TutorSheet({ onClose }: Props) {
           </div>
         </div>
 
+        {mode === 'local' && <p className="tutor-source">答案只取自本站 {totalChapters} 章资料，不联网、不编造</p>}
         <div className="tutor-modes">
           <div className="tutor-seg" role="tablist" aria-label="回答方式" onKeyDown={onTabKey}>
             {MODES.map(m => (
@@ -424,9 +440,15 @@ export default function TutorSheet({ onClose }: Props) {
               </button>
             ))}
           </div>
-          <p className="tutor-mode-desc" aria-live="polite">{MODES.find(m => m.id === mode)!.label} · {desc[mode]}</p>
+          {mode !== 'local' && <p className="tutor-mode-desc" aria-live="polite">{MODES.find(m => m.id === mode)!.label} · {desc[mode]}</p>}
         </div>
 
+        {mode === 'local' && webStatus === 'error' && (
+          <div className="tutor-model-row" role="status" style={{ padding: '0 16px', fontSize: 'var(--fs-label)' }}>
+            浏览器 AI 加载失败，已切回本地秒答
+            <button type="button" className="btn-text" onClick={() => { setMode('webllm'); startLoad() }}>重试</button>
+          </div>
+        )}
         <div className="tutor-panel" role="tabpanel" id="tutor-panel" aria-labelledby={`tutor-tab-${mode}`}>
           {mode === 'local' && (
             <div className="tutor-list" ref={listRef}>
@@ -437,6 +459,11 @@ export default function TutorSheet({ onClose }: Props) {
                       ? <><span className="tutor-context-k">正在读</span> · {chapter.num} {chapter.title}</>
                       : <>全库 {totalChapters} 章 · {blocks.length} 个模块</>}
                   </div>
+                  <div className="tutor-prompts" role="group" aria-label="快捷提问">
+                    {prompts.map(({ label, question }) => (
+                      <button key={label} type="button" onClick={() => fillPrompt(question)}>{label}</button>
+                    ))}
+                  </div>
                   <div className="tutor-quick">
                     {quick.map(({ tag, q }) => (
                       <button key={tag} type="button" className="tutor-quick-card" onClick={() => ask(q)}>
@@ -445,7 +472,6 @@ export default function TutorSheet({ onClose }: Props) {
                       </button>
                     ))}
                   </div>
-                  <p className="tutor-welcome-note">回答全部来自站内 {totalChapters} 章资料，不联网、不编造。</p>
                 </div>
               ) : thread}
             </div>
@@ -463,9 +489,6 @@ export default function TutorSheet({ onClose }: Props) {
                     <button type="button" className="tutor-head-btn tutor-model-unload" onClick={() => void unload()}>卸载</button>
                   )}
                 </div>
-                {webState !== 'ready' && (
-                  <p className="tutor-model-meta">约 400MB · 首次下载后缓存在浏览器里 · 完全免费、离线可用</p>
-                )}
                 {webState === 'unsupported' && (
                   <>
                     <p className="tutor-model-warn">当前设备不支持 WebGPU 或内存受限，建议在电脑端 Chrome / Edge 使用；手机端推荐用「本地秒答」。</p>
@@ -486,10 +509,10 @@ export default function TutorSheet({ onClose }: Props) {
                         <span className="tutor-model-pct">{webState === 'loading' ? progressLabel(webProgress) : webState === 'checking' ? '正在检测 WebGPU…' : '0%'}</span>
                         {webState === 'loading'
                           ? <button type="button" className="btn btn-secondary tutor-btn-sm" onClick={cancelLoad}>取消</button>
-                          : <button type="button" className="btn btn-primary tutor-btn-sm" onClick={startLoad} disabled={webState === 'checking'}>加载内置小模型（约 400MB）</button>}
+                          : <button type="button" className="btn btn-primary tutor-btn-sm" onClick={startLoad} disabled={webState === 'checking'}>加载内置小模型</button>}
                       </div>
                       <p className="tutor-model-notice">
-                        {webNotice || '模型从 Hugging Face 下载，网络慢时可能要几分钟；需要电脑有独立或集成显卡，约 1GB 显存。'}
+                        {webNotice || '优先从 Hugging Face 下载，失败后尝试 hf-mirror.com。需要约 1GB 显存。'}
                       </p>
                     </>
                   )
@@ -503,6 +526,13 @@ export default function TutorSheet({ onClose }: Props) {
                       <button type="button" className="btn btn-primary tutor-btn-sm" onClick={startLoad}>重试</button>
                     </div>
                   </>
+                )}
+                {webState !== 'error' && (
+                  <p className="tutor-model-meta" role="status" style={{ fontSize: 'var(--fs-micro)' }}>
+                    {webState === 'ready' ? `已就绪（来源：${getModelSource()}）`
+                      : webState === 'loading' ? `加载中 ${Math.round(webProgress.progress * 100)}%`
+                      : '约 400 MB，仅首次需要下载'}
+                  </p>
                 )}
               </div>
               {webState === 'ready' && msgs.length === 0 && (
@@ -548,7 +578,8 @@ export default function TutorSheet({ onClose }: Props) {
 
           {!showForm && (
             <div className="tutor-compose">
-              <textarea value={input} rows={2} placeholder={PLACEHOLDER[mode]} disabled={!canCompose}
+              <p className="tutor-keys">Enter 发送 · Esc 关闭</p>
+              <textarea ref={inputRef} autoFocus={!!quote} value={input} rows={2} placeholder={PLACEHOLDER[mode]} disabled={!canCompose}
                 aria-label="输入问题"
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => {

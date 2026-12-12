@@ -1,4 +1,5 @@
 // 本地秒答引擎：检索 → 组装。只读站内资料，不调用任何外部 API，所有文字取自资料原文。
+import { blocksForChapter, loadBlocks, loadManifest, loadMatching, loadStats } from './ragStore.ts'
 import blocksJson from '../data/blocks.json' with { type: 'json' }
 import termsJson from '../data/terms.json' with { type: 'json' }
 import { buildSynonymGroups, ENTITIES } from './tutorLexicon.ts'
@@ -41,7 +42,8 @@ let loader: TutorLoader = async path => {
 }
 export function setTutorLoader(next: TutorLoader) {
   loader = next
-  index = undefined
+  injected = true
+  injectedIndex = undefined
   sourceCache.clear()
 }
 
@@ -101,14 +103,19 @@ const ENTITY_RULES = ENTITIES.map(e => ({
 
 type Indexed = { chunk: Chunk; weights: Map<string, number>; section: string }
 type Index = { chunks: Indexed[]; idf: Map<string, number>; n: number }
-let index: Promise<Index> | undefined
+let injected = false
+let injectedIndex: Promise<Index> | undefined
+const indexedChunks = new WeakMap<Chunk, Indexed>()
 const sourceCache = new Map<string, Promise<ChapterSource | null>>()
 
-function loadIndex(): Promise<Index> {
-  return index ??= loader('rag/chunks.jsonl').then(text => {
-    const chunks: Chunk[] = text.split(/\r?\n/).filter(s => s.trim()).map(s => JSON.parse(s))
-    const df = new Map<string, number>()
+// 构建分块时复用同一个分词器，避免全局文档频率与浏览器发生偏差。
+export { tokenize }
+
+function buildIndex(chunks: Chunk[], global?: { total: number; df: Map<string, number> }): Index {
+    const df = global?.df ?? new Map<string, number>()
     const indexed = chunks.map(chunk => {
+      const cached = indexedChunks.get(chunk)
+      if (cached) return cached
       const counts = new Map<string, { text: number; section: number; terms: number }>()
       const add = (field: keyof typeof FIELD, s: string) => {
         for (const t of tokenize(s)) {
@@ -123,16 +130,35 @@ function loadIndex(): Promise<Index> {
       const weights = new Map<string, number>()
       const sat = (n: number) => (n > 0 ? 1 + Math.log(n) : 0)
       for (const [t, c] of counts) {
-        df.set(t, (df.get(t) ?? 0) + 1)
+        if (!global) df.set(t, (df.get(t) ?? 0) + 1)
         weights.set(t, FIELD.text * sat(c.text) + FIELD.section * sat(c.section) + FIELD.terms * sat(c.terms))
       }
-      return { chunk, weights, section: compact(chunk.section) }
+      const item = { chunk, weights, section: compact(chunk.section) }
+      indexedChunks.set(chunk, item)
+      return item
     })
-    const n = indexed.length
+    const n = global?.total ?? indexed.length
     const idf = new Map<string, number>()
     for (const [t, d] of df) idf.set(t, Math.log(1 + n / d))
     return { chunks: indexed, idf, n }
-  }).catch(error => { index = undefined; throw error })
+}
+
+async function loadIndex(q: Query, chapter?: string): Promise<Index> {
+  // 文件系统注入保留全库基准，浏览器只读清单和分块。
+  if (injected) {
+    return injectedIndex ??= loader('rag/chunks.jsonl').then(text =>
+      buildIndex(text.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)))
+    ).catch(error => { injectedIndex = undefined; throw error })
+  }
+  const { total } = await loadManifest()
+  const words = [...q.tokens.keys()]
+  // 关键词可能以去掉空白或连字符的形式命中，补齐 meanIdf 所需的词。
+  const extra = CHAPTERS.flatMap(c => c.keywords).filter(k => aliasHit(q.raw, k)).flatMap(tokenize)
+  const stats = await loadStats([...words, ...extra])
+  const chunks = chapter
+    ? await loadBlocks(await blocksForChapter(chapter))
+    : await loadMatching(words, 'local', stats.routes)
+  return buildIndex(chunks, { total, df: stats.df })
 }
 
 function loadSource(id: string): Promise<ChapterSource | null> {
@@ -515,8 +541,8 @@ function empty(ctxChapter?: string): LocalAnswer {
 export async function answerLocal(query: string, ctx?: { chapter?: string }): Promise<LocalAnswer> {
   const raw = (query ?? '').trim()
   if (compact(raw).length < 2) return empty(ctx?.chapter)
-  const idx = await loadIndex()
   const q = parseQuery(raw)
+  const idx = await loadIndex(q, ctx?.chapter)
   const { chapters, hits } = rank(idx, q, ctx?.chapter)
   const top = chapters[0]
   if (!top || top.score < EMPTY_THRESHOLD) return empty(ctx?.chapter)
@@ -599,6 +625,7 @@ export async function answerLocal(query: string, ctx?: { chapter?: string }): Pr
 
 /** 调试 / 测试用：返回排名前 3 的章节与聚合分。 */
 export async function rankLocal(query: string, ctx?: { chapter?: string }) {
-  const idx = await loadIndex()
-  return rank(idx, parseQuery(query), ctx?.chapter).chapters.map(c => ({ id: c.id, score: Math.round(c.score * 10) / 10, section: c.hits[0].item.chunk.section }))
+  const q = parseQuery(query)
+  const idx = await loadIndex(q, ctx?.chapter)
+  return rank(idx, q, ctx?.chapter).chapters.map(c => ({ id: c.id, score: Math.round(c.score * 10) / 10, section: c.hits[0].item.chunk.section }))
 }

@@ -1,4 +1,5 @@
 // 全站数据校验：章节结构、正文完整度、脱敏、sources 引用、搜索索引与 RAG 分片、模糊搜索召回。
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, join, relative, extname } from 'node:path';
@@ -184,7 +185,28 @@ if (misses.length) console.log('  misses: ' + misses.slice(0, 8).join(' | '));
 assert(recall >= 0.85, 'fuzzy search recall too low: ' + (recall * 100).toFixed(1) + '%');
 
 // RAG 分片
-const chunks = readFileSync(join(root, 'public/rag/chunks.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line));
+const ragDir = join(root, 'public/rag');
+const manifest = parsed.get(join(ragDir, 'manifest.json'));
+const sha = text => createHash('sha256').update(text).digest('hex');
+assert.deepEqual(manifest.chapterToBlock, Object.fromEntries(blocks.flatMap(b => b.chapters.map(c => [c.id, b.id]))));
+manifest.routeHashes.forEach((hash, i) => {
+  assert.equal(sha(readFileSync(join(ragDir, 'routes', i + '.json'))), hash, 'RAG route ' + i);
+});
+const snapshot = Object.entries(manifest.blocks).map(([id, info]) => {
+  assert.equal(info.file, id + '.jsonl');
+  const text = readFileSync(join(ragDir, info.file), 'utf8');
+  const rows = text.trim().split('\n').filter(Boolean);
+  assert.equal(rows.length, info.count, id + ' count');
+  assert.equal(Buffer.byteLength(text), info.bytes, id + ' bytes');
+  assert.equal(sha(text), info.sha256, id + ' checksum');
+  for (const row of rows) assert.equal(manifest.chapterToBlock[JSON.parse(row).chapter] ?? 'other', id);
+  return text;
+}).join('');
+assert.equal(sha(snapshot), manifest.sha256);
+assert.ok(snapshot === readFileSync(join(ragDir, 'chunks.jsonl'), 'utf8'), 'RAG snapshot mismatch');
+const chunks = snapshot.trim().split('\n').map(line => JSON.parse(line));
+assert.equal(chunks.length, manifest.total);
+console.log('RAG blocks: ' + Object.entries(manifest.blocks).map(([id, b]) => id + '=' + b.count).join(', '));
 assert.equal(new Set(chunks.map(c => c.id)).size, chunks.length, 'duplicate chunk id');
 assert.deepEqual(new Set(chunks.map(c => c.chapter)), ids, 'chunks should cover all chapters');
 for (const id of ids) {

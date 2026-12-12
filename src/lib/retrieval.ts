@@ -1,5 +1,7 @@
+import { blocksForChapter, loadAllChunks, loadBlocks, loadMatching } from './ragStore.ts'
+
 export type Chunk = { id: string, chapter: string, section: string, text: string, terms: string[] }
-let pending: Promise<Chunk[]> | undefined
+export { tokens }
 const weights = new WeakMap<Chunk, Map<string, number>>()
 function tokens(s: string) {
   const out: string[] = []
@@ -9,23 +11,22 @@ function tokens(s: string) {
   }
   return out
 }
-export function loadChunks(): Promise<Chunk[]> {
-  return pending ??= fetch(import.meta.env.BASE_URL + 'rag/chunks.jsonl').then(async response => {
-    if (!response.ok) throw Error('RAG HTTP ' + response.status)
-    const chunks: Chunk[] = (await response.text()).split(/\r?\n/).filter(s => s.trim()).map(s => JSON.parse(s))
+export async function loadChunks(words?: string[], chapter?: string): Promise<Chunk[]> {
+    const chunks = chapter ? await loadBlocks(await blocksForChapter(chapter))
+      : words ? await loadMatching(words, 'retrieval') : await loadAllChunks()
     for (const c of chunks) {
+      if (weights.has(c)) continue
       const tf = new Map<string, number>()
       for (const [field, weight] of [[c.text, 1], [c.section, 2], [c.terms.join(' '), 3]] as const)
         for (const t of tokens(field)) tf.set(t, (tf.get(t) ?? 0) + weight)
       weights.set(c, tf)
     }
     return chunks
-  }).catch(error => { pending = undefined; throw error })
 }
 export async function search(query: string, k = 6, chapter?: string): Promise<Chunk[]> {
   const words = tokens(query)
   if (!words.length || k <= 0) return []
-  return (await loadChunks()).filter(c => !chapter || c.chapter === chapter)
+  return (await loadChunks(words, chapter)).filter(c => !chapter || c.chapter === chapter)
     .map(c => ({ c, score: words.reduce((sum, t) => sum + (weights.get(c)?.get(t) ?? 0), 0) }))
     .filter(r => r.score > 0).sort((a, b) => b.score - a.score).slice(0, k).map(r => r.c)
 }

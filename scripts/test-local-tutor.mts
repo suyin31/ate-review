@@ -7,7 +7,11 @@ import { answerLocal, setTutorLoader, type LocalAnswer } from '../src/lib/localT
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = join(root, 'public')
-setTutorLoader(async path => readFileSync(join(pub, path), 'utf8'))
+setTutorLoader(async path => {
+  if (path !== 'rag/chunks.jsonl') return readFileSync(join(pub, path), 'utf8')
+  const manifest = JSON.parse(readFileSync(join(pub, 'rag/manifest.json'), 'utf8'))
+  return Object.keys(manifest.blocks).map(id => readFileSync(join(pub, 'rag', manifest.blocks[id].file), 'utf8')).join('')
+})
 
 const cases: [string, string[]][] = [
   ['LDO 压差怎么测', ['2.3']],

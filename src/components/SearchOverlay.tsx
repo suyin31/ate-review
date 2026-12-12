@@ -1,9 +1,26 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { search } from '../lib/search.ts'
+import { chapters } from '../lib/catalog.ts'
 import { SearchIcon } from './Panels.tsx'
 
-const SUGGESTIONS = ['LDO', 'Kelvin', 'dc_measure', 'Cpk']
+// 复用首页精选章节，空面板无需加载全文索引。
+const suggestions = chapters.filter(c => ['2.1', '2.6', '2.13'].includes(c.id))
+const RECENT = 'ate.v5.search.recent'
+function readRecent(): string[] {
+  try {
+    const items = JSON.parse(localStorage.getItem(RECENT) ?? '[]')
+    if (Array.isArray(items)) return items.filter(q => typeof q === 'string' && q.trim() && q.length <= 80).slice(0, 5)
+  } catch { /* 本机存储不可用 */ }
+  return []
+}
+
+type SearchModule = typeof import('../lib/search.ts')
+let pending: Promise<SearchModule> | undefined
+async function loadSearch() {
+  pending ??= import('../lib/search.ts')
+  try { return await pending }
+  catch (err) { pending = undefined; throw err }
+}
 
 export default function SearchOverlay({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('')
@@ -11,7 +28,21 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const navigate = useNavigate()
-  const results = useMemo(() => search(query, 20), [query])
+  const [recent] = useState(readRecent)
+  const [engine, setEngine] = useState<SearchModule | null>(null)
+  const [failed, setFailed] = useState(false)
+  const term = query.trim()
+  const needsIndex = !!term && !engine && !failed
+  useEffect(() => {
+    if (!needsIndex) return
+    let cancelled = false
+    loadSearch().then(
+      mod => { if (!cancelled) setEngine(mod) },
+      () => { if (!cancelled) setFailed(true) },
+    )
+    return () => { cancelled = true }
+  }, [needsIndex])
+  const results = useMemo(() => term && engine ? engine.search(term, 20) : [], [term, engine])
 
   useEffect(() => { inputRef.current?.focus() }, [])
   useEffect(() => { setActive(0) }, [query])
@@ -19,7 +50,14 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
     listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [active])
 
-  const go = (id: string) => { onClose(); navigate(`/c/${id}`) }
+  const go = (id: string) => {
+    if (term && term.length <= 80) {
+      const items = [term, ...recent.filter(q => q !== term)].slice(0, 5)
+      try { localStorage.setItem(RECENT, JSON.stringify(items)) } catch { /* 仍可跳转 */ }
+    }
+    onClose()
+    navigate(`/c/${id}`)
+  }
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') { e.preventDefault(); onClose() }
@@ -36,7 +74,7 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
           <input
             ref={inputRef}
             value={query}
-            onChange={e => setQuery(e.target.value)}
+            onChange={e => { setQuery(e.target.value); setFailed(false) }}
             placeholder="搜索章节、测试项或函数"
             aria-label="搜索"
             role="combobox"
@@ -48,17 +86,32 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
           />
           <button className="kbd" onClick={onClose} aria-label="关闭搜索">ESC</button>
         </div>
-        {query.trim() === '' ? (
+        {!term ? (
           <div className="spot-empty">
-            <p>试试这些</p>
+            <p>热门章节</p>
             <div className="spot-suggest">
-              {SUGGESTIONS.map(s => (
-                <button key={s} onClick={() => { setQuery(s); inputRef.current?.focus() }}>{s}</button>
-              ))}
+              {suggestions.map(c => <button key={c.id} onClick={() => go(c.id)}>{c.num} {c.title}</button>)}
             </div>
+            {recent.length > 0 && (
+              <>
+                <p>最近搜索</p>
+                <div className="spot-suggest">
+                  {recent.map(q => (
+                    <button key={q} onClick={() => { setQuery(q); inputRef.current?.focus() }}>{q}</button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
+        ) : failed ? (
+          <div className="spot-empty" role="alert">
+            <p>搜索索引加载失败</p>
+            <button className="btn-text" onClick={() => { setFailed(false); inputRef.current?.focus() }}>重试</button>
+          </div>
+        ) : !engine ? (
+          <div className="spot-empty" role="status">正在加载搜索索引…</div>
         ) : results.length === 0 ? (
-          <div className="spot-empty"><p>没有找到「{query}」相关的章节</p></div>
+          <div className="spot-empty" role="status"><p>没有找到「{query}」相关的章节</p></div>
         ) : (
           <ul className="spot-results" id="spot-results" role="listbox" ref={listRef}>
             {results.map((r, i) => (

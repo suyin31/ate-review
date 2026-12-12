@@ -6,7 +6,7 @@ const TermsSheet = lazy(() => import('./TermsSheet.tsx'))
 const TutorSheet = lazy(() => import('./TutorSheet.tsx'))
 
 type Panel = 'search' | 'terms' | 'tutor' | null
-type PanelsApi = { openSearch: () => void, openTerms: () => void, openTutor: () => void, close: () => void }
+type PanelsApi = { openSearch: () => void, openTerms: () => void, openTutor: { (): void; (quote: string): void }, close: () => void }
 
 const PanelsContext = createContext<PanelsApi | null>(null)
 
@@ -25,7 +25,11 @@ export function PanelsProvider({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<Panel>(null)
   const openSearch = useCallback(() => setPanel('search'), [])
   const openTerms = useCallback(() => setPanel('terms'), [])
-  const openTutor = useCallback(() => setPanel('tutor'), [])
+  const [quote, setQuote] = useState('')
+  const openTutor = useCallback((value?: unknown) => {
+    setQuote(typeof value === 'string' ? value : '')
+    setPanel('tutor')
+  }, [])
   const close = useCallback(() => setPanel(null), [])
 
   useEffect(() => {
@@ -58,7 +62,7 @@ export function PanelsProvider({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         {panel === 'search' && <SearchOverlay onClose={close} />}
         {panel === 'terms' && <TermsSheet onClose={close} />}
-        {panel === 'tutor' && <TutorSheet onClose={close} />}
+        {panel === 'tutor' && <TutorSheet quote={quote} onClose={close} />}
       </Suspense>
     </PanelsContext.Provider>
   )

@@ -23,13 +23,17 @@ export default function StudyBar({ chapterId, due, onRate }: Props) {
   const quiz = readQuizResult(chapterId)
   const quizToday = quiz && quiz.date === todayKey() ? quiz : null
   return (
-    <div className="review">
+    <section className="study-section">
+      <header className="study-heading">
+        <h3>这一章记住了吗</h3>
+        <span>{due ? '已评分：' + GRADES.find(g => g.key === due.grade)?.label : '请自评'}</span>
+      </header>
+      <div className="review">
       {quizToday && (
         <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
           今日自测 <span className="num">{quizToday.correct}/{quizToday.total}</span>
         </span>
       )}
-      <span className="review-q">这一章记住了吗？</span>
       <span className="review-btns">
         {GRADES.map(g => (
           <button type="button" key={g.key} className={'btn-text' + (due?.grade === g.key ? ' is-on' : '')}
@@ -37,6 +41,7 @@ export default function StudyBar({ chapterId, due, onRate }: Props) {
         ))}
       </span>
       {due && <span className="review-due" role="status">下次复习：<span className="num">{fmtDue(due.at)}</span></span>}
-    </div>
+      </div>
+    </section>
   )
 }

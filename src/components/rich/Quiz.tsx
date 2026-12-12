@@ -68,11 +68,13 @@ export default function Quiz({ chapterId }: { chapterId: string }) {
 
   const bodyId = `quiz-body-${chapterId}`
   return (
-    <section className={'quiz-card' + (open ? ' is-open' : '')} aria-label="随堂自测">
+    <section className="study-section">
+      <header className="study-heading"><h3>随堂自测</h3><span>{total} 题 · 约 1 分钟</span></header>
+      <div className={'quiz-card' + (open ? ' is-open' : '')} aria-label="随堂自测">
       <button type="button" className="quiz-toggle" aria-expanded={open} aria-controls={bodyId}
         onClick={() => setOpen(v => !v)}>
-        <span>随堂自测 · <span className="num">{total}</span> 题 · 约 1 分钟</span>
-        <span className="quiz-toggle-act">{open ? '收起' : '展开'}</span>
+        <span>{open ? '收起自测' : result ? '查看结果' : answered ? '继续自测' : '开始自测'}</span>
+        <span className="quiz-toggle-act">{open ? '−' : '＋'}</span>
       </button>
 
       <div className="quiz-collapse" id={bodyId} inert={!open}>
@@ -134,6 +136,7 @@ export default function Quiz({ chapterId }: { chapterId: string }) {
             </div>
           )}
         </div>
+      </div>
       </div>
     </section>
   )

@@ -1,11 +1,11 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   blocks, blockOfChapter, doneCount, findChapter, isDone, neighbors, pad2, type Block,
 } from '../lib/catalog.ts'
 import { loadChapter, preloadChapter, type ChapterDoc } from '../lib/markdown.ts'
-import { getCard, markLast, review } from '../lib/study.ts'
+import { markLast, review } from '../lib/study.ts'
 import { notifyStudyChange, useStudyVersion } from '../lib/useStudy.ts'
 import { CloseIcon, usePanels } from '../components/Panels.tsx'
 import { LabFallback, labs } from '../labs/registry.tsx'
@@ -15,6 +15,7 @@ import Figure from '../components/rich/Figure.tsx'
 import StudyBar, { type Grade } from '../components/rich/StudyBar.tsx'
 import Quiz from '../components/rich/Quiz.tsx'
 import FlashDeck from '../components/rich/FlashDeck.tsx'
+import { useReading } from '../components/reading/useReading.ts'
 import './reader.css'
 
 
@@ -27,15 +28,81 @@ function Check() {
 }
 
 /** 章节导航：当前模块展开，其余模块折叠。 */
-type Sections = { items: { id: string; text: string }[]; active: string; jump: (id: string) => void }
+// 与 loadChapter 共用同一份懒加载模块，按原文而非 HTML 计算字节。
+const sources = import.meta.glob<string>('../data/chapters/*.md', { query: '?raw', import: 'default' })
+type ReadingDoc = ChapterDoc & { long: boolean; conclusion: string }
+
+function prepare(doc: ChapterDoc, raw: string): ReadingDoc {
+  const template = document.createElement('template')
+  template.innerHTML = doc.html
+  const root = template.content
+  const conclusion = root.querySelector('.conclusion')
+  conclusion?.remove()
+  root.querySelectorAll('h2[id]').forEach(h => {
+    const button = document.createElement('button')
+    button.className = 'section-anchor'
+    button.dataset.anchor = h.id
+    button.title = '复制小节链接'
+    button.setAttribute('aria-label', '复制小节链接：' + h.textContent)
+    h.append(button)
+  })
+
+  // 5.5 的参数卡把第四列提成了风险提示。按原列序重组，保留行内代码与窄屏标签。
+  const cards = doc.meta.id === '5.5' && root.querySelector('.param-cards')
+  if (cards) {
+    const wrap = document.createElement('div')
+    wrap.className = 'table-wrap'
+    const table = document.createElement('table')
+    table.className = 'data-table'
+    const head = table.createTHead().insertRow()
+    const body = table.createTBody()
+    cards.querySelectorAll('.param-card').forEach((card, index) => {
+      const labels = [...card.querySelectorAll('dt'), card.querySelector('.param-risk-label')]
+      const values = [...card.querySelectorAll('dd'), card.querySelector('.param-risk-body')]
+      const row = body.insertRow()
+      values.forEach((value, i) => {
+        const label = labels[i]?.textContent ?? ''
+        if (!index) {
+          const th = document.createElement('th')
+          th.scope = 'col'
+          th.textContent = label
+          head.append(th)
+        }
+        const cell = row.insertCell()
+        cell.dataset.label = label
+        const title = card.querySelector('.param-title')
+        if (!i && title) cell.append(...title.childNodes, '，')
+        if (value) cell.append(...value.childNodes)
+      })
+    })
+    wrap.append(table)
+    cards.replaceWith(wrap)
+  }
+  return { ...doc, html: template.innerHTML, conclusion: conclusion?.outerHTML ?? '',
+    long: new TextEncoder().encode(raw).length >= 15000 }
+}
+
+type Sections = { items: ChapterDoc['toc']; active: string; jump: (id: string) => void; long: boolean }
+
+function groupLabel(items: ChapterDoc['toc'], i: number) {
+  const group = [0, 1, 2, 3].findIndex(n => Math.round(n * items.length / 4) === i)
+  if (group < 0) return ''
+  const text = items.slice(i, i + 2).map(t => t.text).join(' ')
+  const topic = text.match(/失效原因|测量系统|重复性|标记线|接地与屏蔽|读数和单位|判限|释放引脚|工位取值/)?.[0]
+  return '一二三四'[group] + '、' + (topic ?? items[i].text.slice(0, 6))
+}
 
 function Toc({ current, onPick, sections }: { current: string; onPick?: () => void; sections?: Sections }) {
   const block = blockOfChapter(current)
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [secOpen, setSecOpen] = useState(false)
-  useEffect(() => { setSecOpen(false) }, [current])
+  useEffect(() => { setSecOpen(!!sections?.long || !!onPick) }, [current, sections?.long, !!onPick])
   const activeRef = useRef<HTMLAnchorElement>(null)
-  useEffect(() => { activeRef.current?.scrollIntoView({ block: 'nearest' }) }, [current])
+  useEffect(() => {
+    const item = activeRef.current
+    const sidebar = item?.closest('.reader-side, .drawer-body')
+    if (item && sidebar) sidebar.scrollTop = item.getBoundingClientRect().top - sidebar.getBoundingClientRect().top - 120
+  }, [current])
   if (!block) return null
   const ids = block.chapters.map(c => c.id)
   const done = doneCount(ids)
@@ -61,8 +128,9 @@ function Toc({ current, onPick, sections }: { current: string; onPick?: () => vo
             )}
             {active && secOpen && sections && sections.items.length > 1 && (
               <ul className="toc-secs">
-                {sections.items.map(t => (
+                {sections.items.map((t, i) => (
                   <li key={t.id}>
+                    {sections.long && <strong className="toc-topic">{groupLabel(sections.items, i)}</strong>}
                     <button type="button" className={'toc-sec' + (sections.active === t.id ? ' is-on' : '')}
                       onClick={() => { sections.jump(t.id); onPick?.() }}>{t.text}</button>
                   </li>
@@ -104,16 +172,21 @@ function Toc({ current, onPick, sections }: { current: string; onPick?: () => vo
 
 export default function Chapter() {
   const { chapterId = '' } = useParams()
-  const { openTerms, openTutor } = usePanels()
+  return <Reader key={chapterId} chapterId={chapterId} />
+}
+
+function Reader({ chapterId }: { chapterId: string }) {
+  const { openSearch, openTutor } = usePanels()
   useStudyVersion()
   const info = findChapter(chapterId)
   const block = blockOfChapter(chapterId)
   // 章节正文按需加载；loadedId 标记 doc 属于哪一章，切章时旧正文不会串到新章
-  const [loaded, setLoaded] = useState<ChapterDoc | null>(null)
+  const [loaded, setLoaded] = useState<ReadingDoc | null>(null)
   const [loadedId, setLoadedId] = useState<string | null>(null)
   useEffect(() => {
     let cancelled = false
-    loadChapter(chapterId).then(
+    Promise.all([loadChapter(chapterId), sources[`../data/chapters/${chapterId}.md`]?.()])
+      .then(([d, raw]) => d && prepare(d, raw ?? '')).then(
       d => { if (!cancelled) { setLoaded(d); setLoadedId(chapterId) } },
       () => { if (!cancelled) { setLoaded(null); setLoadedId(chapterId) } },
     )
@@ -123,8 +196,7 @@ export default function Chapter() {
   const doc = loading ? null : loaded
   const { prev, next } = neighbors(chapterId)
   const bodyRef = useRef<HTMLDivElement>(null)
-  const [progress, setProgress] = useState(0)
-  const [section, setSection] = useState('')
+  const { progress, section, previous, resume, jump } = useReading(chapterId, doc, bodyRef)
   const [drawer, setDrawer] = useState(false)
   const [labSlots, setLabSlots] = useState<{ el: Element; id: string }[]>([])
   const [due, setDue] = useState<{ id: string; at: Date; grade: Grade } | null>(null)
@@ -137,6 +209,119 @@ export default function Chapter() {
     window.scrollTo(0, 0)
     setDrawer(false)
   }, [info])
+
+  const { hash } = useLocation()
+  const [quote, setQuote] = useState<{ x: number; y: number; text: string } | null>(null)
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(''), 1500)
+    return () => clearTimeout(timer)
+  }, [notice])
+
+  // HashRouter 的第二个井号属于路由内的 hash，等正文渲染后再定位。
+  useEffect(() => {
+    const target = doc?.toc.find(t => '#' + t.id === hash)
+    if (!target) return
+    const frame = requestAnimationFrame(() => document.getElementById(target.id)?.scrollIntoView())
+    return () => cancelAnimationFrame(frame)
+  }, [doc, hash, figSlot])
+
+  useEffect(() => {
+    const root = bodyRef.current
+    if (!root || !doc) return
+    const update = () => {
+      const selection = window.getSelection()
+      if (!selection?.rangeCount || selection.isCollapsed) return setQuote(null)
+      const range = selection.getRangeAt(0)
+      if (!root.contains(range.commonAncestorContainer)) return setQuote(null)
+      const chars = Array.from(selection.toString().trim())
+      if (chars.length < 5) return setQuote(null)
+      const rect = range.getBoundingClientRect()
+      const mobile = matchMedia('(max-width: 960px)').matches
+      const y = mobile ? rect.bottom + 8 : rect.top - 44
+      if (y < 0 || y > innerHeight - 36) return setQuote(null)
+      const x = Math.max(48, Math.min(innerWidth - 48, rect.left + rect.width / 2))
+      const head = [...root.querySelectorAll('h2[id]')].findLast(h => range.comparePoint(h, 0) <= 0)
+      const title = doc.toc.find(t => t.id === head?.id)?.text ?? doc.meta.title
+      setQuote({ x, y, text: `【${chapterId} · ${title}】「${chars.slice(0, 120).join('')}」\n` })
+    }
+    document.addEventListener('selectionchange', update)
+    window.addEventListener('scroll', update, { passive: true })
+    return () => {
+      document.removeEventListener('selectionchange', update)
+      window.removeEventListener('scroll', update)
+    }
+  }, [doc, chapterId])
+
+  // 目录按钮独占一列。右边缘放不下的标签整枚淡出，避免截断文字。
+  const chipsRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const chips = chipsRef.current
+    const more = chips?.nextElementSibling
+    if (!chips || !more) return
+    const resize = new ResizeObserver(() => {
+      chips.style.scrollPaddingRight = more.getBoundingClientRect().width + 12 + 'px'
+    })
+    resize.observe(more)
+    const edges = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute('data-clipped', entry.intersectionRatio < .999)
+      }
+    }, { root: chips, rootMargin: '0px -12px 0px 0px', threshold: [0, .999] })
+    for (const chip of chips.children) edges.observe(chip)
+    return () => { edges.disconnect(); resize.disconnect() }
+  }, [doc])
+
+  // 按 iframe 内容自身高度收放，避免 documentElement.scrollHeight 把旧视口高度当成内容高度。
+  useEffect(() => {
+    const root = bodyRef.current
+    if (!root || !info?.lab) return
+    let contentSize: ResizeObserver | undefined
+    const frameStyle = () => {
+      const frame = root.querySelector<HTMLIFrameElement>('[data-lab="pushpull"] iframe')
+      const inner = frame?.contentDocument
+      const stage = inner?.getElementById('stage')
+      const controls = inner?.getElementById('controls')
+      if (!frame || !inner || !stage || !controls) return
+      contentSize?.disconnect()
+      if (!matchMedia('(max-width: 720px)').matches) {
+        if (stage.previousElementSibling !== controls) stage.before(controls)
+        frame.style.removeProperty('--reading-frame-height')
+        return
+      }
+      if (stage.nextElementSibling !== controls) stage.after(controls)
+      const measure = () => {
+        const height = Math.ceil(inner.body.getBoundingClientRect().height)
+        if (height) frame.style.setProperty('--reading-frame-height', height + 'px')
+      }
+      measure()
+      contentSize = new ResizeObserver(measure)
+      contentSize.observe(inner.body)
+    }
+    const wrapCircuit = () => {
+      const svg = root.querySelector('[data-lab="ldo"] .v-lab > .lab-circuit')
+      const scope = svg?.nextElementSibling
+      if (!svg || !scope?.querySelector('.lab-scope')) return
+      const group = document.createElement('div')
+      group.className = 'reading-circuit'
+      svg.before(group)
+      group.append(svg, scope)
+    }
+    const observer = new MutationObserver(wrapCircuit)
+    const lab = root.querySelector('[data-lab="ldo"]')
+    if (lab) observer.observe(lab, { childList: true })
+    wrapCircuit()
+    frameStyle()
+    root.addEventListener('load', frameStyle, true)
+    window.addEventListener('resize', frameStyle)
+    return () => {
+      observer.disconnect()
+      contentSize?.disconnect()
+      root.removeEventListener('load', frameStyle, true)
+      window.removeEventListener('resize', frameStyle)
+    }
+  }, [doc, info])
 
   // :::lab 占位 → 挂载实验组件（占位容器去掉自己的边框，交给组件）
   useLayoutEffect(() => {
@@ -174,22 +359,6 @@ export default function Chapter() {
     return () => { cancelled = true }
   }, [doc, chapterId])
 
-  // 阅读进度 + 当前小节
-  useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(max > 0 ? Math.min(100, (100 * window.scrollY) / max) : 0)
-      const heads = bodyRef.current?.querySelectorAll<HTMLElement>('h2[id]') ?? []
-      let cur = ''
-      for (const h of heads) if (h.getBoundingClientRect().top < 140) cur = h.id
-      setSection(cur)
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
-  }, [doc])
-
   // 手机端只保留章节顶栏：隐藏全局导航（见 reader.css body.is-reading）
   useEffect(() => {
     document.body.classList.add('is-reading')
@@ -205,6 +374,14 @@ export default function Chapter() {
 
   // 复制按钮（事件委托，覆盖代码卡与参数卡）
   const onBodyClick = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const anchor = (e.target as Element).closest<HTMLButtonElement>('[data-anchor]')
+    if (anchor) {
+      const url = new URL(window.location.href)
+      url.hash = `/c/${chapterId}#${anchor.dataset.anchor}`
+      if (!navigator.clipboard?.writeText) setNotice('剪贴板不可用')
+      else navigator.clipboard.writeText(url.href).then(() => setNotice('已复制'), () => setNotice('复制失败'))
+      return
+    }
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]')
     if (!btn) return
     const host = btn.closest('.code-card, .param-call, .table-code-item')
@@ -217,13 +394,6 @@ export default function Chapter() {
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => {})
   }
 
-  const jump = (id: string) => {
-    const el = document.getElementById(id)
-    if (!el) return
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    setSection(id)
-  }
-
   if (!info || !block) {
     return (
       <main className="page page-enter reader-missing">
@@ -234,14 +404,13 @@ export default function Chapter() {
     )
   }
 
-  const learned = getCard(info.id).reps > 0
-  const keywords = (doc?.meta.keywords.length ? doc.meta.keywords : info.keywords).slice(0, 3)
+  const active = Math.max(0, doc?.toc.findIndex(t => t.id === section) ?? 0)
   const rate = (g: Grade) => {
     const at = review(info.id, g)
     setDue({ id: info.id, at, grade: g })
     notifyStudyChange()
   }
-  const sections: Sections | undefined = doc ? { items: doc.toc, active: section, jump } : undefined
+  const sections: Sections | undefined = doc ? { items: doc.toc, active: section, jump, long: doc.long } : undefined
   const shownDue = due?.id === info.id ? due : null
   // 章节声明了 lab 但正文没有 :::lab 占位时，把实验接在正文末尾（数据线重洗后也不会丢）
   const trailingLab = !loading && info.lab && labs[info.lab] && !(doc?.html.includes(`data-lab="${info.lab}"`)) ? info.lab : null
@@ -249,6 +418,15 @@ export default function Chapter() {
 
   return (
     <>
+      {quote && (
+        <button className="ask-selection" style={{ left: quote.x, top: quote.y }}
+          onPointerDown={e => e.preventDefault()} onClick={() => {
+            openTutor(quote.text)
+            window.getSelection()?.removeAllRanges()
+            setQuote(null)
+          }}>问助教</button>
+      )}
+      {notice && <div className="anchor-notice" role="status">{notice}</div>}
       <div className="read-progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
 
       <div className="m-bar">
@@ -257,9 +435,9 @@ export default function Chapter() {
         <span className="m-dot" aria-hidden="true">·</span>
         <button type="button" className="m-btn" onClick={() => setDrawer(true)} aria-expanded={drawer}>目录</button>
         <span className="m-dot" aria-hidden="true">·</span>
-        <button type="button" className="m-btn" onClick={openTutor}>助教</button>
+        <button type="button" className="m-btn" onClick={openSearch}>搜索</button>
         <span className="m-dot" aria-hidden="true">·</span>
-        <button type="button" className="m-btn" onClick={openTerms}>术语</button>
+        <button type="button" className="m-btn" onClick={openTutor}>助教</button>
       </div>
 
       <div className="page reader page-enter" key={info.id}>
@@ -274,14 +452,32 @@ export default function Chapter() {
             </p>
             <h1 className="ch-title"><span className="num">{info.num}</span> {info.title}</h1>
             {info.question && <p className="ch-q">{info.question}</p>}
-            <div className="ch-meta">
-              <span className="ch-min"><span className="num">{doc?.meta.minutes || info.minutes}</span> 分钟</span>
-              {keywords.map(k => <span className="chip" key={k}>{k}</span>)}
-              <span className={'ch-state' + (learned ? ' is-done' : '')}>
-                <i aria-hidden="true" />{learned ? '已完成' : '未学'}
-              </span>
-            </div>
+            {doc && (
+              <div className="ch-overview">
+                <div className="ch-meta">
+                  约 {doc.meta.minutes || info.minutes} 分钟 · {doc.toc.length} 个小节{info.lab && ' · 含交互电路'}
+                </div>
+                {doc.conclusion && <div dangerouslySetInnerHTML={{ __html: doc.conclusion }} />}
+                <nav className="section-nav" aria-label="本章小节">
+                  <div className="ch-chips" ref={chipsRef}
+                    onFocus={e => e.target.scrollIntoView({ block: 'nearest', inline: 'center' })}>
+                  {doc.toc.map((t, i) => (
+                    <button key={t.id} className={i < active ? 'passed' : ''}
+                      aria-current={i === active ? 'location' : undefined} onClick={() => jump(t.id)}>{t.text}</button>
+                  ))}
+                  </div>
+                  <button className="all-sections" aria-expanded={drawer} onClick={() => setDrawer(true)}>全部 {doc.toc.length} 节 ›</button>
+                </nav>
+                {previous && <button className="ch-continue" onClick={resume}>上次读到：{previous.text} · 继续</button>}
+              </div>
+            )}
           </header>
+          {doc?.long && (
+            <div className="ch-position">
+              {progress >= 100 ? '已读完' : `第 ${active + 1}/${doc.toc.length} 节 · ${doc.toc[active]?.text}`}
+              <span style={{ width: `${progress}%` }} />
+            </div>
+          )}
 
           {doc
             ? <div className="prose" ref={bodyRef} onClick={onBodyClick} dangerouslySetInnerHTML={{ __html: doc.html }} />
@@ -308,6 +504,8 @@ export default function Chapter() {
           <Quiz chapterId={info.id} />
           <FlashDeck chapterId={info.id} />
 
+          <StudyBar chapterId={info.id} due={shownDue} onRate={rate} />
+
           <nav className="pager" aria-label="上一章与下一章">
             {prev ? (
               <Link to={`/c/${prev.id}`} className="pager-card"
@@ -325,7 +523,6 @@ export default function Chapter() {
             ) : <span />}
           </nav>
 
-          <StudyBar chapterId={info.id} due={shownDue} onRate={rate} />
         </article>
       </div>
 
